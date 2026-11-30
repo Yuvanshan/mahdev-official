@@ -35,8 +35,13 @@ import productReviewsHandler from './handlers/productReviews.js';
 import searchHistoryHandler from './handlers/searchHistory.js';
 import translateHandler from './handlers/translate.js';
 import adminTranslateBackfillHandler from './handlers/admin/translateBackfill.js';
+import authBridgeHandler from './handlers/authBridge.js';
 
 const apiRouter = Router();
+
+apiRouter.post('/auth/bridge', async (req: Request, res: Response) => {
+  await authBridgeHandler(req, res);
+});
 
 apiRouter.post(
   '/careers/cv',

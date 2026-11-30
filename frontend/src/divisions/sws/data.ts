@@ -1,0 +1,137 @@
+import { useMemo } from 'react';
+import { servicePagePath } from '../../config/itemSeo';
+import { SWS_SERVICES, type RentalCategory, type SWSGalleryItem, type SWSRentalItem, type SWSService } from '../../data/swsData';
+import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
+import { isSameDivision } from '../../services/firestore/divisions';
+import { getDefaultGallery } from '../../services/firestore/gallery';
+import { branchLocationTag } from '../../config/imageAlt';
+import { formatCurrency } from '../../utils/currency';
+import { getImageSourceCandidates } from '../../utils/imageSources';
+import { newestListedFirst } from '../../utils/listingOrder';
+import { getServiceStartingPrice } from '../../components/common/StartingPriceTag';
+
+// Admin-saved records carry loosely-typed extras; read them through one narrow helper instead of `any`.
+type Loose = Record<string, unknown>;
+const loose = (value: unknown): Loose => value as Loose;
+const text = (value: unknown, fallback = ''): string => (typeof value === 'string' && value ? value : fallback);
+
+const FALLBACK_SERVICE_FEATURES = ['Professional Consultation', 'Dedicated Stage Crew'];
+
+/** Live SWS services from the admin portal (admin order, newest first), else the saved examples. */
+export function useSwsServices(): SWSService[] {
+  const { services: raw } = useFirestoreDataContext();
+  return useMemo<SWSService[]>(() => {
+    const live = newestListedFirst(
+      (raw || [])
+        .filter((s) => isSameDivision(s.division, 'sws') || isSameDivision(loose(s).divisionId as string, 'sws'))
+        .sort((a, b) => Number(loose(a).order ?? loose(a).sortOrder ?? 0) - Number(loose(b).order ?? loose(b).sortOrder ?? 0)),
+    );
+    if (live.length === 0) return SWS_SERVICES;
+    return live.map((s) => {
+      const extra = loose(s);
+      const price = getServiceStartingPrice(extra);
+      const images = getImageSourceCandidates(s.images, s.imageUrl, extra.image, extra.galleryImages, extra.media);
+      return {
+        id: s.id,
+        imageAlt: text(extra.imageAlt) || undefined,
+        pagePath: servicePagePath(s),
+        name: s.name,
+        category: text(s.category || extra.categoryId, 'General') as SWSService['category'],
+        tagline: text(extra.tagline) || s.description?.slice(0, 60) || '',
+        description: s.description || '',
+        detailedDescription: text(extra.detailedDescription) || s.description || '',
+        startingPrice: price !== null ? formatCurrency(price, 'LKR') : '',
+        price,
+        priceNote: text(extra.priceNote, 'Customized to event scale'),
+        imageUrl: images[0] || '',
+        gallery: images.slice(0, 5),
+        features: s.features || FALLBACK_SERVICE_FEATURES,
+        specs: (extra.specs as SWSService['specs']) || [],
+        badge: s.badge || 'Featured Service',
+      };
+    });
+  }, [raw]);
+}
+
+/** Specifications arrive as a list, an object or a string; flatten to display lines. */
+function specLines(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map((s) => (typeof s === 'string' ? s : `${text(loose(s).label || loose(s).name || loose(s).key)}: ${text(loose(s).value)}`));
+  }
+  if (raw && typeof raw === 'object') return Object.entries(raw as Loose).map(([k, v]) => `${k}: ${String(v)}`);
+  if (typeof raw === 'string' && raw.trim()) return [raw.trim()];
+  return [];
+}
+
+/** SWS rental products; unassigned `rentals` products count as SWS, other divisions' never do. */
+export function useSwsRentals(): SWSRentalItem[] {
+  const { products: raw } = useFirestoreDataContext();
+  return useMemo<SWSRentalItem[]>(() => {
+    return (raw || [])
+      .filter((p) => {
+        const extra = loose(p);
+        return (
+          isSameDivision(p.division, 'sws') ||
+          isSameDivision(extra.divisionId as string, 'sws') ||
+          (extra.category === 'rentals' && !p.division && !extra.divisionId)
+        );
+      })
+      .map((p) => {
+        const extra = loose(p);
+        const images = getImageSourceCandidates(p.imageUrl, p.images, p.galleryImages, extra.image, extra.media);
+        return {
+          id: p.id,
+          imageAlt: text(extra.imageAlt) || undefined,
+          name: p.name,
+          category: text(extra.rentalCategory, 'seating') as RentalCategory,
+          categoryLabel: text(extra.categoryLabel, 'Equipment & Rentals'),
+          tagline: p.shortDescription || p.description?.slice(0, 60) || '',
+          description: p.description || '',
+          dailyRate: typeof p.price === 'number'
+            ? `${formatCurrency(p.price, 'LKR')}/day`
+            : String(p.price || 'Rs. 50/day').replace(/\bUSD\b|\$/gi, 'Rs.'),
+          unit: 'Day',
+          price: typeof p.price === 'number' ? p.price : null,
+          availableStock: typeof p.stock === 'number' ? p.stock : 10,
+          minOrderQuantity: 1,
+          imageUrl: images[0] || '',
+          gallery: images,
+          features: specLines(extra.specifications),
+          specs: [],
+          badge: text(extra.badge) || undefined,
+          popular: !!extra.isFeatured,
+        };
+      });
+  }, [raw]);
+}
+
+/** SWS gallery frames (live, else the built-in defaults). */
+export function useSwsGallery(): SWSGalleryItem[] {
+  const { gallery: raw } = useFirestoreDataContext();
+  return useMemo<SWSGalleryItem[]>(() => {
+    const live = (raw || []).filter((i) => isSameDivision(i.division, 'sws') || isSameDivision(loose(i).divisionId as string, 'sws'));
+    const source = live.length > 0 ? live : getDefaultGallery().filter((i) => isSameDivision(i.division, 'sws'));
+    return source.map((item) => {
+      const extra = loose(item);
+      const category = text(extra.category || extra.tag, 'Weddings');
+      const year = text(extra.year);
+      const single = text(extra.imageUrl || extra.mediaUrl || extra.url || extra.image);
+      const images = Array.isArray(extra.images) && extra.images.length > 0
+        ? (extra.images as string[]).filter(Boolean).slice(0, 3)
+        : single ? [single] : [];
+      return {
+        id: item.id,
+        imageAlt: text(extra.imageAlt) || undefined,
+        title: item.title,
+        category: category as SWSGalleryItem['category'],
+        imageUrl: images[0] || single,
+        images,
+        location: branchLocationTag(text(extra.location)),
+        year: !year || year === '2024' ? '2026' : year,
+        description: text(extra.description || extra.caption),
+        tags: Array.isArray(extra.tags) ? (extra.tags as string[]) : [category],
+        price: item.price,
+      };
+    });
+  }, [raw]);
+}

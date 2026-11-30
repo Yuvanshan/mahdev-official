@@ -1,0 +1,51 @@
+import React from 'react';
+import { Product } from '../../../data/martData';
+import { formatLKR } from '../../../utils/currency';
+import { useMartNav } from '../MartNavContext';
+import { Carousel } from './Carousel';
+import { ProductImage } from './ProductImage';
+
+interface BannerSliderProps {
+  /** Products to feature; only the ones with a photo are used. */
+  products: Product[];
+}
+
+const MAX_SLIDES = 6;
+const AUTOPLAY_MS = 3000;
+
+/** Home banner. There is no admin-managed banner for Mart, so each slide is a real product (no invented copy). */
+export const BannerSlider: React.FC<BannerSliderProps> = ({ products }) => {
+  const { go, hrefFor } = useMartNav();
+  const slides = products.filter((p) => p.imageUrl).slice(0, MAX_SLIDES);
+  if (slides.length === 0) return null;
+
+  return (
+    <section className="mx-banner" aria-label="Featured products">
+      <Carousel
+        label="Featured products"
+        count={slides.length}
+        delay={AUTOPLAY_MS}
+        renderSlide={(i, active) => {
+          const product = slides[i];
+          const route = { view: 'product', id: product.slug || product.id } as const;
+          return (
+            <a
+              className="mx-slide"
+              href={hrefFor(route)}
+              tabIndex={active ? 0 : -1}
+              onClick={(event) => { event.preventDefault(); go(route); }}
+            >
+              <span className="mx-slide-copy">
+                <span className="mx-slide-eyebrow">{product.categoryName}</span>
+                <span className="mx-slide-title">{product.name}</span>
+                <span className="mx-slide-price">{formatLKR(product.price)}</span>
+                <span className="mx-slide-cta">Shop now</span>
+              </span>
+              <span className="mx-slide-media"><ProductImage src={product.imageUrl} alt="" eager={i === 0} /></span>
+            </a>
+          );
+        }}
+      />
+    </section>
+  );
+};

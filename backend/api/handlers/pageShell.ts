@@ -4,8 +4,7 @@ import { handleTursoAction } from '../tursoRoutes.js';
 import { APP_ROUTE_SEGMENTS, PRERENDERED_ROUTES, PRIVATE_ROUTE_SEGMENTS, RETIRED_ADMIN_SEGMENTS } from '../../seo/publicRoutes.js';
 import { resolveDynamicRouteSeo } from '../../seo/dynamicRouteSeo.js';
 import { renderSeoHtml } from '../../seo/renderSeoHtml.js';
-import {
-} from '../../../shared/config/divisionSites.js';
+import { getDivisionSiteForHost } from '../../../shared/config/divisionSites.js';
 
 /**
  * GET /api/page-shell?route=/some/route (or the original page URL via a rewrite)
@@ -79,10 +78,12 @@ async function serveShell(req: IncomingMessage, res: ServerResponse, forcedStatu
   const url = new URL(req.url || '/', 'http://localhost');
   // Vercel passes the original page URL to rewritten requests; a direct call
   // uses ?route=. ("path" is avoided: Vercel injects it for api/[...path].ts.)
-  const path = url.pathname.startsWith('/api/') ? url.searchParams.get('route') || '/' : url.pathname;
+  const requestedPath = url.pathname.startsWith('/api/') ? url.searchParams.get('route') || '/' : url.pathname;
   const host = (Array.isArray(req.headers['x-forwarded-host']) ? req.headers['x-forwarded-host'][0] : req.headers['x-forwarded-host'])
     || req.headers.host || 'localhost';
   const origin = `${host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https'}://${host}`;
+  const hostDivision = getDivisionSiteForHost(new URL(origin).hostname);
+  const path = requestedPath === '/' && hostDivision ? `/${hostDivision}` : requestedPath;
   const seoPath = path;
 
   let status: 200 | 404 = forcedStatus ?? 200;

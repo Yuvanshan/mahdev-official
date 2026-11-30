@@ -1,0 +1,60 @@
+import React from 'react';
+import type { SWSService } from '../../data/swsData';
+import { SWS_PRIMARY_HEADING } from '../../data/swsLocalSeo';
+import { Aos } from './Aos';
+import { ServiceStack } from './ServiceStack';
+import { WhySection } from './WhySection';
+import { siteIdentity } from './site';
+import { pageHref } from './nav';
+
+export const HERO_IMAGE = '/assets/hero_main_poster.webp';
+
+interface HomeProps {
+  services: SWSService[];
+  onOpenService: (service: SWSService) => void;
+  /** Optional block rendered straight after the hero (the /sws/<slug> landing intro). */
+  afterHero?: React.ReactNode;
+}
+
+/** Home: glass hero, why choose us, sticky service stack, fixed-background statement. */
+export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }) => {
+  const statementImage = services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
+
+  return (
+    <>
+      <section className="sws-hero">
+        <div className="sws-hero__bg" aria-hidden="true">
+          <img src={HERO_IMAGE} alt="" fetchPriority="high" decoding="async" />
+        </div>
+        <div className="sws-container sws-hero__wrap">
+          <Aos variant="fade-down" duration={1500} className="sws-hero__text">
+            <h1 className="sr-only">{SWS_PRIMARY_HEADING}</h1>
+            <p className="sws-hero__title" aria-label="We Create Moments. You Make Memories.">
+              <span className="sws-shine">We Create Moments.</span>
+              <br />
+              <span className="sws-highlight">You Make Memories.</span>
+            </p>
+            <p className="sws-hero__sub">{siteIdentity.description}</p>
+            <a className="sws-cta" href={pageHref('services')}>Explore Events</a>
+          </Aos>
+        </div>
+        <a className="sws-scrolldown" href="#sws-why" aria-label="Scroll to content" onClick={(e) => { e.preventDefault(); document.getElementById('sws-why')?.scrollIntoView({ behavior: 'smooth' }); }}>
+          <span>Scroll</span>
+          <span className="sws-scrolldown__arrow" aria-hidden="true">↓</span>
+        </a>
+      </section>
+
+      {afterHero}
+      <WhySection services={services} />
+      <ServiceStack services={services} onOpen={onOpenService} />
+
+      {/* background-attachment: fixed gives the parallax; the text zooms in over 2.5s. */}
+      <section className="sws-statement" style={{ '--sws-statement-img': `url("${statementImage}")` } as React.CSSProperties}>
+        <Aos variant="zoom-in" duration={2500} className="sws-container sws-statement__text">
+          <span>We Create Moments.</span>
+          <div>You Make Memories.</div>
+        </Aos>
+      </section>
+    </>
+  );
+};

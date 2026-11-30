@@ -1,4 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { getCurrentSiteScope, getSiteStorageKey } from '../utils/siteScope';
 
 export interface WishlistItem {
   id: string;
@@ -20,10 +21,10 @@ interface WishlistContextType {
 // Kept on this device, like the cart.
 const WISHLIST_STORAGE_KEY = 'mahdev_wishlist_v1';
 
-function loadWishlist(): WishlistItem[] {
+function loadWishlist(key = WISHLIST_STORAGE_KEY): WishlistItem[] {
   if (typeof window === 'undefined') return [];
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(WISHLIST_STORAGE_KEY) || '[]');
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) || '[]');
     return Array.isArray(parsed)
       ? parsed.filter((item): item is WishlistItem =>
           Boolean(item) && typeof item === 'object' &&
@@ -39,15 +40,30 @@ function loadWishlist(): WishlistItem[] {
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
 export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>(loadWishlist);
+  const [siteScope, setSiteScope] = useState(getCurrentSiteScope);
+  const siteScopeRef = useRef(siteScope);
+  const storageKey = getSiteStorageKey(WISHLIST_STORAGE_KEY, siteScope);
+  const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>(() => loadWishlist(getSiteStorageKey(WISHLIST_STORAGE_KEY, getCurrentSiteScope())));
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlistItems));
+      window.localStorage.setItem(storageKey, JSON.stringify(wishlistItems));
     } catch {
       // Storage may be full or blocked (private mode); the wishlist still works for this visit.
     }
-  }, [wishlistItems]);
+  }, [wishlistItems, storageKey]);
+
+  useEffect(() => {
+    const handleSiteChange = () => {
+      const nextScope = getCurrentSiteScope();
+      if (siteScopeRef.current === nextScope) return;
+      siteScopeRef.current = nextScope;
+      setSiteScope(nextScope);
+      setWishlistItems(loadWishlist(getSiteStorageKey(WISHLIST_STORAGE_KEY, nextScope)));
+    };
+    window.addEventListener('mahdev:routechange', handleSiteChange);
+    return () => window.removeEventListener('mahdev:routechange', handleSiteChange);
+  }, []);
 
   const isInWishlist = useCallback((id: string) => wishlistItems.some((item) => item.id === id), [wishlistItems]);
   const removeFromWishlist = useCallback((id: string) => {

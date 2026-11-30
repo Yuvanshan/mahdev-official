@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { CalendarCheck, MapPin, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarCheck, MapPin, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
 
 interface AuthShellProps {
   title: string;
@@ -32,6 +33,21 @@ const STATS = [
  */
 export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, children, footer }) => {
   const reduceMotion = useReducedMotion();
+  const divisionId = typeof window !== 'undefined'
+    ? getDivisionSiteForHost(window.location.hostname)
+      || (window.location.pathname.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] as keyof typeof DIVISION_SITE_BRANDING | undefined)
+    : undefined;
+  const divisionBrand = divisionId ? DIVISION_SITE_BRANDING[divisionId] : undefined;
+  const brandLink = divisionBrand ? (
+    <div className="mb-6 flex items-center justify-center gap-3 sm:gap-5" aria-label={`${divisionBrand.name} and Mahdev are connected` }>
+      <img src={divisionBrand.logoPath} alt={`${divisionBrand.name} logo`} className="h-12 w-24 rounded-lg object-contain sm:h-14 sm:w-28" />
+      <span className="flex items-center gap-0.5 text-[#861F31]" aria-hidden="true">
+        <ArrowLeft className="h-5 w-5" />
+        <ArrowRight className="h-5 w-5" />
+      </span>
+      <img src="/logo.png" alt="Mahdev logo" className="h-12 w-24 object-contain sm:h-14 sm:w-28" />
+    </div>
+  ) : null;
   const rise = (delay: number) => ({
     initial: reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18 },
     animate: { opacity: 1, y: 0 },
@@ -39,7 +55,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
   });
 
   return (
-    <div className="relative min-h-[88vh] overflow-hidden bg-[#FAF6EF]">
+    <div className={`auth-shell auth-shell--${divisionId || 'mahdev'} relative min-h-[88vh] overflow-hidden bg-[#FAF6EF]`}>
       {/* Soft animated colour fields behind the card. */}
       <motion.div
         aria-hidden="true"
@@ -57,7 +73,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
       <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-14 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-12 lg:px-8">
         {/* Brand panel */}
         <motion.aside {...rise(0)} className="hidden lg:block">
-          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2A0810] via-[#4A0F1C] to-[#861F31] p-10 text-white shadow-2xl shadow-[#861F31]/25">
+          <div className="auth-shell__brand-panel relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2A0810] via-[#4A0F1C] to-[#861F31] p-10 text-white shadow-2xl shadow-[#861F31]/25">
             <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
             <div aria-hidden="true" className="absolute -right-4 top-10 h-32 w-32 rounded-full border border-white/10" />
             <div aria-hidden="true" className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full border border-white/10" />
@@ -112,11 +128,12 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
             className="rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-xl shadow-[#861F31]/10 backdrop-blur sm:p-9"
           >
             <div className="mb-6 text-center">
+              {brandLink}
               <motion.div
                 initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -8 }}
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.15 }}
-                className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#861F31] to-[#B23A4E] text-white shadow-lg shadow-[#861F31]/30"
+                className="auth-shell__icon-mark mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#861F31] to-[#B23A4E] text-white shadow-lg shadow-[#861F31]/30"
               >
                 {icon}
               </motion.div>

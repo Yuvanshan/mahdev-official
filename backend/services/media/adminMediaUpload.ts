@@ -70,13 +70,15 @@ export function getFirebaseAdminApp() {
   const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
 
   if (!getApps().length) {
+    const configuredBucket = process.env.FIREBASE_STORAGE_BUCKET || process.env.VITE_FIREBASE_STORAGE_BUCKET;
+    const storageOptions = configuredBucket ? { storageBucket: configuredBucket } : {};
     if (serviceAccountJson) {
       const serviceAccount = parseServiceAccount(serviceAccountJson);
-      initializeApp({ credential: cert(serviceAccount), storageBucket: storageBucketName() });
+      initializeApp({ credential: cert(serviceAccount), ...storageOptions });
     } else if (process.env.NODE_ENV === 'production') {
       throw new Error('Server database storage is not configured. Set FIREBASE_SERVICE_ACCOUNT_JSON.');
     } else {
-      initializeApp({ storageBucket: storageBucketName() });
+      initializeApp(storageOptions);
     }
   }
 

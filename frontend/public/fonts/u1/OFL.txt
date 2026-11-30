@@ -1,0 +1,3 @@
+Montserrat (The Montserrat Project Authors) and Cormorant Garamond (The Cormorant Project Authors)
+are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Latin subsets were downloaded from Google Fonts and are served from this folder only.

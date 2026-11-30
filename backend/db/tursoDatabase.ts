@@ -5,6 +5,7 @@ import type { FirebaseIdentity } from '../auth/firebaseIdToken.js';
 const CORE_COLLECTIONS = [
   'admins',
   'accountRecoveryChallenges',
+  'authBridgeTickets',
   'announcements',
   'auditLogs',
   'blog',
@@ -353,6 +354,35 @@ export async function markAccountRecoveryChallengeUsed(id: string): Promise<bool
     args: [id],
   });
   return result.rows.length > 0;
+}
+
+/** Atomically consumes a short-lived cross-subdomain sign-in ticket. */
+export async function consumeAuthBridgeTicket(
+  id: string,
+  now: string,
+  targetOrigin: string,
+): Promise<TursoDocument | null> {
+  const table = await ensureCollectionTable('authBridgeTickets');
+  const result = await getTursoClient().execute({
+    sql: `UPDATE "${table}"
+      SET data = json_set(data, '$.used', 1), updated_at = CURRENT_TIMESTAMP
+      WHERE parent_path = '' AND id = ?
+        AND COALESCE(json_extract(data, '$.used'), 0) = 0
+        AND json_extract(data, '$.expiresAt') > ?
+        AND json_extract(data, '$.targetOrigin') = ?
+      RETURNING id, data`,
+    args: [id, now, targetOrigin],
+  });
+  const row = result.rows[0];
+  return row ? { id: String(row.id), data: JSON.parse(String(row.data)) as Record<string, unknown> } : null;
+}
+
+export async function pruneAuthBridgeTickets(now: string): Promise<void> {
+  const table = await ensureCollectionTable('authBridgeTickets');
+  await getTursoClient().execute({
+    sql: `DELETE FROM "${table}" WHERE parent_path = '' AND json_extract(data, '$.expiresAt') <= ?`,
+    args: [now],
+  });
 }
 
 export async function pruneExpiredAccountRecoveryChallenges(now: string): Promise<void> {

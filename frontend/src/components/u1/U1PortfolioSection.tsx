@@ -10,7 +10,7 @@ import { U1PortfolioItem } from '../../data/u1Data';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { GallerySectionShimmer } from '../common/GallerySectionShimmer';
 import { SectionContainer } from '../ui/SectionContainer';
-import { H2, Body } from '../ui/Heading';
+import { H2 } from '../ui/Heading';
 import { Badge } from '../ui/Badge';
 import { ScrollReveal } from '../motion/MotionWrappers';
 import { shareMediaAsset, inquireMediaAssetOnWhatsApp } from '../../utils/mediaShare';
@@ -35,7 +35,7 @@ const U1PortfolioCardImage: React.FC<{ item: U1PortfolioItem }> = ({ item }) => 
         alt={getU1ImageAlt(item.title, item.category)}
         className="absolute inset-0"
         objectFit="cover"
-        imageClassName="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+        imageClassName="division-parallax-image object-cover transition-transform duration-500 group-hover:scale-[1.02]"
       />
       <ImageWatermark label="U1 STUDIO" />
       {images.length > 1 && (
@@ -67,6 +67,7 @@ export const U1PortfolioSection: React.FC = () => {
     loadMediaAssets,
   } = useFirestoreDataContext();
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
+  const [activeGalleryCategory, setActiveGalleryCategory] = useState('All');
   const [shareToast, setShareToast] = useState<string | null>(null);
   const [cardCopiedId, setCardCopiedId] = useState<string | null>(null);
 
@@ -211,6 +212,17 @@ export const U1PortfolioSection: React.FC = () => {
     text: [item.client, item.location, item.year, item.description, ...(item.tags || [])].join(' '),
   }));
 
+  const galleryCategories = useMemo(
+    () => ['All', ...new Set(portfolioItems.map((item) => item.category).filter(Boolean))],
+    [portfolioItems]
+  );
+  const displayedItems = useMemo(
+    () => activeGalleryCategory === 'All'
+      ? filteredItems
+      : filteredItems.filter((item) => item.category === activeGalleryCategory),
+    [activeGalleryCategory, filteredItems]
+  );
+
   if (portfolioItems.length === 0) {
     if (isInitialLoading || !isDivisionGalleryLoaded('u1')) {
       if (divisionLoadErrors.u1) {
@@ -234,26 +246,42 @@ export const U1PortfolioSection: React.FC = () => {
     return null;
   }
 
-  const activeItem = activeLightboxIndex !== null ? filteredItems[activeLightboxIndex] : null;
+  const activeItem = activeLightboxIndex !== null ? displayedItems[activeLightboxIndex] : null;
 
   return (
-    <SectionContainer id="portfolio" background="subtle" paddingY="xl" hasBorderBottom>
+    <SectionContainer id="portfolio" background="white" paddingY="xl" hasBorderBottom>
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div className="mb-7 flex flex-col gap-3 sm:mb-9">
         <div>
           <ScrollReveal direction="up">
-            <H2 className="text-slate-900">
-              The U1 Visual Portfolio
-            </H2>
+            <H2 className="font-editorial text-[#171717]">Gallery</H2>
           </ScrollReveal>
         </div>
+      </div>
 
+      <div className="mb-8 flex gap-2 overflow-x-auto pb-2" aria-label="Filter portraits by category">
+        {galleryCategories.map((category) => (
+          <button
+            key={category}
+            type="button"
+            onClick={() => {
+              setActiveGalleryCategory(category);
+              setActiveLightboxIndex(null);
+            }}
+            aria-pressed={activeGalleryCategory === category}
+            className={`shrink-0 rounded-full border px-4 py-2 text-xs font-semibold transition sm:text-sm ${activeGalleryCategory === category
+              ? 'border-[#171717] bg-[#171717] text-white'
+              : 'border-[#DEDDD5] bg-white text-[#4E4D47] hover:border-[#D7C64A] hover:bg-[#FFFBE8]'} `}
+          >
+            {category}
+          </button>
+        ))}
       </div>
 
       {/* Visual Masonry / Dynamic Grid */}
-      {filteredItems.length === 0 && <DivisionFilterEmptyState label="portfolio items" />}
+      {displayedItems.length === 0 && <DivisionFilterEmptyState label="gallery images" />}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        {filteredItems.map((item, index) => (
+        {displayedItems.map((item, index) => (
           <div
             key={item.id}
             role="button"
@@ -375,10 +403,10 @@ export const U1PortfolioSection: React.FC = () => {
         watermarkLabel="U1 STUDIO"
         onClose={() => setActiveLightboxIndex(null)}
         bookOnline={activeItem ? { kind: 'gallery', id: activeItem.id, price: activeItem.price, divisionId: 'u1' } : undefined}
-        itemNavigation={activeLightboxIndex !== null && filteredItems.length > 1 ? {
-          onPrevious: () => setActiveLightboxIndex((index) => wrapIndex(index ?? 0, -1, filteredItems.length)),
-          onNext: () => setActiveLightboxIndex((index) => wrapIndex(index ?? 0, 1, filteredItems.length)),
-          positionLabel: `${activeLightboxIndex + 1} of ${filteredItems.length}`,
+        itemNavigation={activeLightboxIndex !== null && displayedItems.length > 1 ? {
+          onPrevious: () => setActiveLightboxIndex((index) => wrapIndex(index ?? 0, -1, displayedItems.length)),
+          onNext: () => setActiveLightboxIndex((index) => wrapIndex(index ?? 0, 1, displayedItems.length)),
+          positionLabel: `${activeLightboxIndex + 1} of ${displayedItems.length}`,
         } : undefined}
         whatsappInquiry={activeItem ? {
           itemId: activeItem.id,

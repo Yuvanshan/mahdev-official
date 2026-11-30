@@ -12,7 +12,7 @@ import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { getDivisionWhatsAppUrl } from '../../utils/whatsapp';
 import { SocialLinks } from '../common/SocialLinks';
 import { CANONICAL_SITE_ORIGIN } from '../../config/site';
-import { DIVISION_SITE_IDS, type DivisionSiteId } from '../../config/divisionSites';
+import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteForHost, type DivisionSiteId } from '../../config/divisionSites';
 import { DIVISIONS } from '../../config/divisions';
 
 interface FooterProps {
@@ -84,6 +84,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
   const trincomaleeMapQuery = companySettings?.offices?.trincomalee?.mapQuery || '95/15 Iluppaikkulam, Kanniya Road, Trincomalee, Sri Lanka';
 
   const currentYear = new Date().getFullYear();
+  const hostDivisionId = typeof window !== 'undefined' ? getDivisionSiteForHost(window.location.hostname) : undefined;
+  const copyrightBrand = DIVISION_SITE_BRANDING[hostDivisionId || divisionId || routeDivisionId || 'sws'];
   const legalName = companySettings?.name
     ? (companySettings.name.includes('(Pvt) Ltd') || companySettings.name.includes('Pvt Ltd') ? companySettings.name : `${companySettings.name} (Pvt) Ltd`)
     : 'Mahdev (Pvt) Ltd';
@@ -220,6 +222,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
                           if (link.href.startsWith('/')) {
                             e.preventDefault();
                             onNavigate(link.href);
+                          } else if (link.label === 'Mahdev corporate website') {
+                            e.preventDefault();
+                            onNavigate(link.href);
                           } else if (link.href.startsWith('#')) {
                             handleLegalClick(e, link.label);
                           }
@@ -243,7 +248,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
           {/* Bottom Bar: Clean Copyright */}
           <div className="mt-12 flex flex-col items-center justify-center gap-4 border-t pt-6 text-center text-xs text-slate-500 sm:mt-16 sm:flex-row sm:justify-between sm:pt-8">
             <span>
-              © 2026 Mahdev Private Limited. All rights reserved.
+              © {currentYear} {hostDivisionId || divisionId || routeDivisionId
+                ? `${copyrightBrand.name} by Mahdev Pvt Ltd`
+                : 'Mahdev Pvt Ltd'}. All rights reserved.
             </span>
             <div className="flex items-center gap-2">
               <LanguageSwitcher variant="segmented" className="w-56" />

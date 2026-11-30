@@ -34,6 +34,7 @@ import { getServiceStartingPrice } from '../components/common/StartingPriceTag';
 import { ServiceTile } from '../components/services/ServiceTile';
 import { ServiceDetailsModal, toServiceDetails } from '../components/services/ServiceDetailsModal';
 import { COMPANY_INFO, getTelLink } from '../config/company';
+import { CANONICAL_SITE_ORIGIN } from '../config/site';
 import { firestoreInquiriesService } from '../services/firestore/inquiries';
 import { firestoreContactsService } from '../services/firestore/contacts';
 import { notificationService } from '../services/notificationService';
@@ -41,7 +42,7 @@ import { DataLoadingOverlay } from '../components/common/DataLoadingOverlay';
 import { HeroVideoBackground } from '../components/common/HeroVideoBackground';
 import { DivisionBelowHeroShimmer } from '../components/common/DivisionBelowHeroShimmer';
 import { getRecordImageAlt } from '../config/imageAlt';
-import { CANONICAL_SITE_ORIGIN } from '../config/site';
+import { getDivisionSiteUrl } from '../config/divisionSites';
 import { canonicalizeDivisionRoute } from '../config/divisionRoutes';
 
 interface DivisionViewProps {
@@ -106,7 +107,7 @@ export const DivisionView: React.FC<DivisionViewProps> = ({ divisionId, onNaviga
     description: 'Specialized services and enterprise solutions by Mahdev Pvt Ltd.',
     badge: 'Specialized Division',
     route: `/${divisionId}`,
-    domainUrl: `${CANONICAL_SITE_ORIGIN}/${divisionId}`,
+    domainUrl: getDivisionSiteUrl(divisionId as import('../config/divisionSites').DivisionSiteId),
     accentColor: '#861F31',
     gradient: 'from-blue-600 to-indigo-700',
     heroHeadline: 'Delivering Innovation & Specialized Services',

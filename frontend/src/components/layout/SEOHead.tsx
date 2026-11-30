@@ -14,6 +14,7 @@ import {
 import { ADMIN_PORTAL_PATH } from '../../config/adminRoutes';
 import { getPageTitle } from '../../config/pageTitles';
 import { withServiceArea } from '../../config/itemSeo';
+import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
 
 const SEO_CACHE_KEY = 'mahdev_cached_seo_configs';
 const SEO_ORIGIN = CANONICAL_SITE_ORIGIN;
@@ -110,7 +111,11 @@ export const SEOHead: React.FC<SEOMetaData> = ({
 
   useEffect(() => {
     // 1. Dynamic Favicon synchronization from Firestore
-    const favicon = siteSettings?.faviconUrl || companySettings?.faviconUrl || '/favicon.png';
+    const requestDivision = getDivisionSiteForHost(window.location.hostname)
+      || (window.location.pathname.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] as keyof typeof DIVISION_SITE_BRANDING | undefined);
+    const favicon = requestDivision
+      ? DIVISION_SITE_BRANDING[requestDivision].faviconPath
+      : siteSettings?.faviconUrl || companySettings?.faviconUrl || '/favicon.png';
     if (favicon && favicon.trim()) {
       const rels = ['icon', 'shortcut icon', 'apple-touch-icon'];
       rels.forEach((rel) => {
@@ -138,8 +143,9 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     // Fixed pages use the shared title ("About Us - Mahdev (Pvt) Ltd") whatever the view passes.
     // A single item shown on a fixed page's URL (canonical "/gallery?id=…") is its own page:
     // it keeps its own title and is not overridden by the fixed page's SEO settings.
+    const hostDivision = getDivisionSiteForHost(window.location.hostname);
     const isItemUrl = Boolean(canonicalUrl && new URL(canonicalUrl, window.location.origin).search);
-    const routeTitle = isItemUrl ? null : getPageTitle(window.location.pathname);
+    const routeTitle = isItemUrl || hostDivision ? null : getPageTitle(window.location.pathname);
     const dynamicFullTitle = routeTitle
       ?? (/mahdev/i.test(sanitizedTitle) ? sanitizedTitle : `${sanitizedTitle} - ${SITE_NAME}`);
     document.title = dynamicFullTitle;
@@ -153,7 +159,7 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     const currentPath = window.location.pathname || '/';
     // 1200x630 share images (Facebook/WhatsApp/X): division pages use their own,
     // others the admin-configured image or the default. Must be absolute URLs.
-    const activeSiteOrigin = SEO_ORIGIN;
+    const activeSiteOrigin = hostDivision ? window.location.origin : SEO_ORIGIN;
     const divisionShareImage = /^\/sws(\/|$)/.test(currentPath)
       ? '/assets/og/og-sws.jpg'
       : /^\/u1(\/|$)/.test(currentPath) ? '/assets/og/og-u1.jpg' : '';
@@ -180,7 +186,7 @@ export const SEOHead: React.FC<SEOMetaData> = ({
       if (!ogDescription && matched.description) effectiveOgDesc = matched.description;
     }
 
-    if (currentPath === '/') {
+    if (currentPath === '/' && !hostDivision) {
       effectiveTitle =
         routeTitle || HOME_TITLE;
       const requiredDescriptionTerms = ['mahdev', 'trincomalee', 'colombo'];
@@ -202,7 +208,13 @@ export const SEOHead: React.FC<SEOMetaData> = ({
 
     // Path plus any query the view declares (gallery items are /gallery?id=…).
     const canonicalTarget = effectiveCanonical ? new URL(effectiveCanonical, window.location.origin) : null;
-    const canonicalPath = canonicalTarget ? `${canonicalTarget.pathname}${canonicalTarget.search}` : currentPath;
+    let canonicalPath = canonicalTarget ? `${canonicalTarget.pathname}${canonicalTarget.search}` : currentPath;
+    if (hostDivision) {
+      const divisionPrefix = `/${hostDivision}`;
+      if (canonicalPath === divisionPrefix || canonicalPath.startsWith(`${divisionPrefix}/`)) {
+        canonicalPath = canonicalPath.slice(divisionPrefix.length) || '/';
+      }
+    }
     effectiveCanonical = `${activeSiteOrigin}${canonicalPath === '/' ? '' : canonicalPath}`;
 
     const privateRoutePrefixes = [
@@ -283,7 +295,8 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     setMetaTag('property', 'og:type', ogType);
     setMetaTag('property', 'og:url', effectiveCanonical);
     // Fixed (not admin-editable) so Google sees one consistent site name.
-    const socialSiteName = /^\/sws(\/|$)/.test(currentPath) ? 'SWS Event Management' : SITE_NAME;
+    const pathDivision = (currentPath.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] || hostDivision) as keyof typeof DIVISION_SITE_BRANDING | undefined;
+    const socialSiteName = pathDivision ? DIVISION_SITE_BRANDING[pathDivision].name : SITE_NAME;
     setMetaTag('property', 'og:site_name', socialSiteName);
     setMetaTag('property', 'og:locale', 'en_LK');
     setMetaTag('property', 'og:image:alt', effectiveOgTitle);
@@ -356,10 +369,10 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     const websiteSchema = {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      '@id': `${SEO_ORIGIN}/#website`,
-      url: `${SEO_ORIGIN}/`,
-      name: SITE_NAME,
-      alternateName: SITE_ALTERNATE_NAMES,
+      '@id': `${activeSiteOrigin}/#website`,
+      url: `${activeSiteOrigin}/`,
+      name: hostDivision ? DIVISION_SITE_BRANDING[hostDivision].name : SITE_NAME,
+      alternateName: hostDivision ? [DIVISION_SITE_BRANDING[hostDivision].legalName] : SITE_ALTERNATE_NAMES,
       publisher: { '@id': `${SEO_ORIGIN}/#organization` },
       inLanguage: 'en-LK',
     };

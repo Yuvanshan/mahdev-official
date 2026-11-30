@@ -9,7 +9,7 @@
 import type { RouteSeo } from './publicRoutes.js';
 import { SOCIAL_PROFILES } from '../../shared/config/company.js';
 import { withServiceArea } from '../../shared/config/itemSeo.js';
-import { getCanonicalPublicUrl } from '../../shared/config/divisionSites.js';
+import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getCanonicalPublicUrl, getDivisionSiteForHost } from '../../shared/config/divisionSites.js';
 
 // Official profiles as plain links, so crawlers that do not run JavaScript still find them.
 const SOCIAL_LINKS_HTML = SOCIAL_PROFILES
@@ -37,10 +37,20 @@ function upsertTag(html: string, pattern: RegExp, tag: string): string {
 const absoluteUrl = (value: string, origin: string) => (/^https?:\/\//i.test(value) ? value : `${origin}${value}`);
 
 export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string): string {
-  const url = escapeHtml(getCanonicalPublicUrl(route.path, origin));
+  const hostDivision = getDivisionSiteForHost(new URL(origin).hostname);
+  const divisionRoutePrefix = hostDivision ? `/${hostDivision}` : '';
+  const canonicalPath = divisionRoutePrefix && (route.path === divisionRoutePrefix || route.path.startsWith(`${divisionRoutePrefix}/`))
+    ? route.path.slice(divisionRoutePrefix.length) || '/'
+    : route.path;
+  const url = escapeHtml(getCanonicalPublicUrl(canonicalPath, origin));
   const title = escapeHtml(route.title);
   const description = escapeHtml(withServiceArea(route.description));
   let html = baseHtml;
+  const divisionId = hostDivision || DIVISION_SITE_IDS.find((id) => route.path === `/${id}` || route.path.startsWith(`/${id}/`));
+  if (divisionId) {
+    const divisionLogo = escapeHtml(DIVISION_SITE_BRANDING[divisionId].logoPath);
+    html = html.replace(/(rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*href=")[^"]+("[^>]*\/>)/g, `$1${divisionLogo}$2`);
+  }
   html = replaceTag(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`, '<title>');
   html = replaceTag(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`, 'meta description');
   html = upsertTag(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`);

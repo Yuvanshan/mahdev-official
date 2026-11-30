@@ -1,19 +1,14 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
   Briefcase,
   Building2,
   CalendarDays,
-  Check,
-  PackageCheck,
-  ShoppingBag,
   Users,
 } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { MAHDEV_WHATSAPP_NUMBER } from '../../utils/whatsapp';
-import { formatCurrency } from '../../utils/currency';
 import { OptimizedImage } from '../ui/OptimizedImage';
 import { DIVISION_LIST } from '../../config/divisions';
 
@@ -33,7 +28,6 @@ const PROCESS = ['Explore services', 'Contact us', 'Confirm your booking', 'Enjo
 const WHATSAPP_URL =
   `https://wa.me/${MAHDEV_WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi Mahdev, I would like to plan an event.')}`;
 const HOME_GALLERY_PLACEHOLDERS = [0, 1, 2, 3];
-const HOME_PRODUCT_PLACEHOLDERS = [0, 1, 2, 3];
 
 interface HomeDiscoverySectionsProps {
   onNavigate: (route: string) => void;
@@ -178,94 +172,8 @@ interface HomeConversionSectionsProps {
 }
 
 export const HomeConversionSections: React.FC<HomeConversionSectionsProps> = ({ onNavigate }) => {
-  const { products, isProductsLoading } = useFirestoreDataContext();
-  const { addToCart, cartItems } = useCart();
-  const [cartNotice, setCartNotice] = useState('');
-  const featuredProducts = useMemo(
-    () =>
-      products
-        .filter((product) => {
-          const division = (product.divisionId || product.division || '').toLowerCase();
-          return (division === 'mart' || division === 'online-mart') &&
-            product.status !== 'archived' &&
-            product.status !== 'draft' &&
-            product.isAvailable !== false;
-        })
-        .slice(0, 4),
-    [products]
-  );
-
   return (
     <>
-      <section className="home-section home-products">
-        <div className="home-section-heading home-section-heading--split">
-          <div>
-            <p className="home-eyebrow">A little something extra</p>
-            <h2>Party essentials, <em>delivered.</em></h2>
-          </div>
-          <button type="button" className="home-text-link" onClick={() => onNavigate('/mart')}>
-            Visit the shop <ArrowRight aria-hidden="true" />
-          </button>
-        </div>
-        {featuredProducts.length ? (
-          <div className="home-product-grid">
-            {featuredProducts.map((product) => {
-              const isAdded = cartItems.some((item) => item.productId === product.id);
-              const image = product.imageUrl || product.images?.[0] || '';
-              return (
-                <article className="home-product-card" key={product.id}>
-                  <button
-                    type="button"
-                    className="home-product-image"
-                    onClick={() => onNavigate(`/mart?product=${encodeURIComponent(product.id)}`)}
-                    aria-label={`View ${product.name}`}
-                  >
-                    {image && <OptimizedImage src={image} alt={product.imageAlt || product.name} optimizedWidth={320} sizes="(max-width: 640px) 45vw, 220px" loading="lazy" />}
-                    <span>Online Mart</span>
-                  </button>
-                  <div className="home-product-details">
-                    <div>
-                      <h3>{product.name}</h3>
-                      <p>{formatCurrency(product.discountPrice ?? product.price, product.currency || 'LKR')}</p>
-                    </div>
-                    <button
-                      type="button"
-                      className={`home-product-add${isAdded ? ' is-added' : ''}`}
-                      onClick={() => {
-                        if (!isAdded) {
-                          addToCart(product);
-                          setCartNotice(`${product.name} added to your cart`);
-                        }
-                      }}
-                      disabled={isAdded}
-                      aria-label={isAdded ? `${product.name} added to cart` : `Add ${product.name} to cart`}
-                    >
-                      {isAdded ? <><Check aria-hidden="true" /> Added</> : <><ShoppingBag aria-hidden="true" /> Add to cart</>}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : isProductsLoading ? (
-          <div className="home-product-grid" aria-hidden="true">
-            {HOME_PRODUCT_PLACEHOLDERS.map((item) => (
-              <div className="home-product-card animate-pulse" key={item}>
-                <div className="home-product-image bg-slate-200" />
-                <div className="home-product-details bg-white" />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="home-product-empty">
-            <PackageCheck aria-hidden="true" />
-            <span>New finds are on their way.</span>
-            <button type="button" className="home-text-link" onClick={() => onNavigate('/mart')}>Explore the Mart <ArrowRight aria-hidden="true" /></button>
-          </div>
-        )}
-        <p className="sr-only" aria-live="polite">{cartNotice}</p>
-      </section>
-
       <section className="home-process-section">
         <div className="home-section-heading">
           <p className="home-eyebrow">Simple from the start</p>

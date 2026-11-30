@@ -10,7 +10,6 @@ import { DEFAULT_HOMEPAGE_SECTIONS } from '../services/firestore/settings';
 import { DynamicSectionItem } from '../types/cms';
 import { motion, useReducedMotion } from 'motion/react';
 import { CANONICAL_SITE_ORIGIN, HOME_DESCRIPTION, HOME_TITLE } from '../config/site';
-import { ShopHome } from '../components/shop/ShopHome';
 import { FaqSection } from '../components/common/FaqSection';
 import { usePageFaqs } from '../hooks/usePageFaqs';
 
@@ -104,7 +103,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
   const defaultHomeDescription =
     HOME_DESCRIPTION;
   return (
-    <div className="w-full flex flex-col pb-24 lg:pb-0">
+    <div className="mahdev-portfolio w-full flex flex-col pb-24 lg:pb-0">
       <SEOHead
         title={effectivePageTitle}
         description={homepageConfig?.seo?.metaDescription || defaultHomeDescription}
@@ -113,7 +112,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
         ogDescription={homepageConfig?.seo?.metaDescription}
       />
 
-      <ShopHome onNavigate={onNavigate} />
       <HeroSection
         onNavigate={onNavigate}
         onExploreMahdev={() => onNavigate('/services')}

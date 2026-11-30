@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Sparkles,
   Compass,
-  ShoppingCart,
   User,
   LogOut,
   ShoppingBag,
@@ -28,30 +27,28 @@ import { BrandLogo } from './BrandLogo';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { MAIN_NAV_ITEMS as ALL_NAV_ITEMS } from '../../config/navigation';
-import { DIVISION_SITE_IDS, getDivisionSiteHref, type DivisionSiteId } from '../../config/divisionSites';
+import { DIVISION_SITE_IDS, getDivisionSiteForHost, getDivisionSiteHref, type DivisionSiteId } from '../../config/divisionSites';
 
 const MAIN_NAV_ITEMS = ALL_NAV_ITEMS;
 const DIVISION_SITE_NAV_ITEMS: Record<DivisionSiteId, Array<{ id: string; label: string; href: string }>> = {
   sws: [
     { id: 'home', label: 'Home', href: '/' },
-    { id: 'services', label: 'Events', href: '/#services' },
+    { id: 'services', label: 'Wedding & Events', href: '/#services' },
+    { id: 'florist', label: 'Florist', href: '/#services' },
     { id: 'gallery', label: 'Gallery', href: '/#gallery' },
-    { id: 'rentals', label: 'Rentals', href: '/#rentals' },
+    { id: 'rentals', label: 'Rental', href: '/#rentals' },
   ],
   u1: [
     { id: 'home', label: 'Home', href: '/' },
     { id: 'services', label: 'Services', href: '/#services' },
-    { id: 'portfolio', label: 'Portfolio', href: '/#portfolio' },
+    { id: 'portfolio', label: 'Gallery', href: '/#portfolio' },
   ],
   it: [
     { id: 'home', label: 'Home', href: '/' },
-    { id: 'services', label: 'Services', href: '/#services' },
-    { id: 'case-studies', label: 'Case studies', href: '/#case-studies' },
+    { id: 'projects', label: 'Projects', href: '/#projects' },
   ],
   travels: [
     { id: 'home', label: 'Home', href: '/' },
-    { id: 'destinations', label: 'Destinations', href: '/#destinations' },
-    { id: 'packages', label: 'Packages', href: '/#packages' },
   ],
   mart: [
     { id: 'home', label: 'Home', href: '/' },
@@ -195,8 +192,9 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
   });
 
   const currentDivision = currentDivisionKey ? DIVISIONS[currentDivisionKey] : null;
-  // One website: every page uses the main Mahdev navigation, so no division-specific header.
-  const activeDivisionId: DivisionSiteId | undefined = undefined;
+  const activeDivisionId: DivisionSiteId | undefined = divisionId
+    || (typeof window !== 'undefined' ? getDivisionSiteForHost(window.location.hostname) : undefined)
+    || (currentDivisionKey as DivisionSiteId | undefined);
   const currentDivisionRecord = activeDivisionId
     ? divisions.find((division) =>
         division.id === activeDivisionId ||
@@ -220,8 +218,10 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
       : currentDivisionRecord?.name ||
         (activeDivisionId ? DIVISIONS[activeDivisionId].name : currentDivision?.name);
   const singleLineDivisionName = divisionName?.trim().replace(/\s+/g, ' ');
-  const divisionBasePath =
-    activeDivisionId && (currentPath === `/${activeDivisionId}` || currentPath.startsWith(`/${activeDivisionId}/`))
+  const divisionBasePath = activeDivisionId
+    && getDivisionSiteForHost(typeof window !== 'undefined' ? window.location.hostname : '') === activeDivisionId
+    ? ''
+    : activeDivisionId && (currentPath === `/${activeDivisionId}` || currentPath.startsWith(`/${activeDivisionId}/`))
       ? `/${activeDivisionId}`
       : '';
   const visibleNavItems = activeDivisionId
@@ -310,7 +310,7 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
     if (href.startsWith('/')) {
       onNavigate(href);
     } else if (/^https?:\/\//i.test(href)) {
-      window.location.assign(href);
+      onNavigate(href);
     } else if (href.startsWith('#')) {
       if (currentPath !== '/' && currentPath !== `/${divisionId}`) {
         onNavigate('/' + href);
@@ -362,7 +362,7 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
               </div>
               <button
                 type="button"
-                onClick={() => window.location.assign(CANONICAL_SITE_ORIGIN)}
+                onClick={() => onNavigate(CANONICAL_SITE_ORIGIN)}
                 className="division-return-link inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer"
                 aria-label="Return to the Mahdev company website"
               >
@@ -532,6 +532,16 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
 
             {/* Right: Phone Hotline, WhatsApp & Mobile Hamburger Toggle */}
             <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+              {activeDivisionId === 'sws' && (
+                <a href={dynamicWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="hidden min-[900px]:inline-flex min-h-10 items-center rounded-full bg-[#861F31] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#6E1727] xl:px-5 xl:text-sm">
+                  Request a Quote
+                </a>
+              )}
+              {activeDivisionId === 'u1' && (
+                <button type="button" onClick={() => onNavigate('/#services')} className="hidden min-[900px]:inline-flex min-h-10 items-center rounded-full bg-black px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F1D54A] hover:text-black xl:px-5 xl:text-sm">
+                  Book a Session
+                </button>
+              )}
               {/* Language and theme: here on very wide screens only. Between 900px and 1439px the
                   header is full, so they sit in the search row below it (ShopSubheader); on phones
                   they are at the top of the mobile menu. */}
@@ -562,22 +572,24 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
                 <MessageCircle className="h-4 w-4 shrink-0 text-[#25D366]" />
               </a>
 
-              {/* Cart: item count badge; opens the cart sheet. */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  openCart();
-                }}
-                className="public-nav-action relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white p-0 text-xs font-semibold text-slate-900 shadow-2xs transition-colors hover:bg-blue-50"
-                title="View cart"
-                aria-label={`View cart, ${totalQuantity} ${totalQuantity === 1 ? 'item' : 'items'}`}
-              >
-                <ShoppingCart className="w-4 h-4 text-slate-800 shrink-0" />
-                <span className="absolute -right-1.5 -top-1.5 min-w-5 h-5 px-1 rounded-full bg-[#861F31] text-white text-[10px] font-bold leading-5 text-center shadow">
-                  {totalQuantity > 99 ? '99+' : totalQuantity}
-                </span>
-              </button>
+              {/* Keep the company portfolio free of shopping controls; each division has its own cart. */}
+              {activeDivisionId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    openCart();
+                  }}
+                  className="public-nav-action relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white p-0 text-xs font-semibold text-slate-900 shadow-2xs transition-colors hover:bg-blue-50"
+                  title="View cart"
+                  aria-label={`View cart, ${totalQuantity} ${totalQuantity === 1 ? 'item' : 'items'}`}
+                >
+                  <ShoppingBag className="w-4 h-4 text-slate-800 shrink-0" />
+                  <span className="absolute -right-1.5 -top-1.5 min-w-5 h-5 px-1 rounded-full bg-[#861F31] text-white text-[10px] font-bold leading-5 text-center shadow">
+                    {totalQuantity > 99 ? '99+' : totalQuantity}
+                  </span>
+                </button>
+              )}
 
               {/* Account: sign-in link, or the signed-in customer's menu. */}
               {isAuthLoading ? (

@@ -6,116 +6,6 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "^sws[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/sws",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "^sws[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "^u1[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/u1",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "^u1[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(mahdev-)?it[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/it",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(mahdev-)?it[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(mahdev-)?travels?[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/travels",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(mahdev-)?travels?[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(mahdev-)?mart[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/mart",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(mahdev-)?mart[-a-z0-9]*\\.vercel\\.app$"
-        }
-      ],
-      "destination": "https://mahdev-official.vercel.app/:path*",
-      "permanent": true
-    },
-    {
       "source": "/:alias(sws-event-management|sws-events|sws-event|event-management|events-management|events|decorations|decor)",
       "destination": "/sws",
       "permanent": true
@@ -217,6 +107,56 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^sws[-a-z0-9]*\\\\.vercel\\\\.app$"
+        }
+      ],
+      "destination": "/sws"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^u1[-a-z0-9]*\\\\.vercel\\\\.app$"
+        }
+      ],
+      "destination": "/u1"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(mahdev-)?it[-a-z0-9]*\\\\.vercel\\\\.app$"
+        }
+      ],
+      "destination": "/it"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(mahdev-)?travels?[-a-z0-9]*\\\\.vercel\\\\.app$"
+        }
+      ],
+      "destination": "/travels"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(mahdev-)?mart[-a-z0-9]*\\\\.vercel\\\\.app$"
+        }
+      ],
+      "destination": "/mart"
+    },
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
@@ -326,6 +266,14 @@
     }
   ],
   "headers": [
+    {
+      "source": "/auth/bridge",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

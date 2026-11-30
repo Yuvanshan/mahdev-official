@@ -6,6 +6,7 @@ import { cmsService } from '../services/cmsService';
 import { CmsCoupon } from '../types/cms';
 import { formatCurrency } from '../utils/currency';
 import { useFirestoreDataContext } from './FirestoreDataContext';
+import { getCurrentSiteScope, getSiteStorageKey } from '../utils/siteScope';
 
 interface CartContextType {
   cartItems: CartItem[];
@@ -95,7 +96,11 @@ function loadStoredCart(key: string = CART_STORAGE_KEY): CartItem[] {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cartItems, setCartItems] = useState<CartItem[]>(loadStoredCart);
+  const [siteScope, setSiteScope] = useState(getCurrentSiteScope);
+  const siteScopeRef = useRef(siteScope);
+  const cartStorageKey = getSiteStorageKey(CART_STORAGE_KEY, siteScope);
+  const savedStorageKey = getSiteStorageKey(SAVED_STORAGE_KEY, siteScope);
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => loadStoredCart(getSiteStorageKey(CART_STORAGE_KEY, getCurrentSiteScope())));
   const { siteSettings } = useFirestoreDataContext();
   const shippingRate = typeof siteSettings?.deliveryFee === 'number' ? siteSettings.deliveryFee : DEFAULT_SHIPPING_RATE;
   const freeShippingThreshold = typeof siteSettings?.freeDeliveryThreshold === 'number'
@@ -104,20 +109,35 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+      window.localStorage.setItem(cartStorageKey, JSON.stringify(cartItems));
     } catch {
       // Storage may be full or blocked (private mode); the cart still works for this visit.
     }
-  }, [cartItems]);
-  const [savedItems, setSavedItems] = useState<CartItem[]>(() => loadStoredCart(SAVED_STORAGE_KEY));
+  }, [cartItems, cartStorageKey]);
+  const [savedItems, setSavedItems] = useState<CartItem[]>(() => loadStoredCart(getSiteStorageKey(SAVED_STORAGE_KEY, getCurrentSiteScope())));
   useEffect(() => {
     try {
-      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(savedItems));
+      window.localStorage.setItem(savedStorageKey, JSON.stringify(savedItems));
     } catch {
       // Storage may be full or blocked; saved items still work for this visit.
     }
-  }, [savedItems]);
+  }, [savedItems, savedStorageKey]);
   const [appliedCoupon, setAppliedCoupon] = useState<CouponCode | null>(null);
+
+  useEffect(() => {
+    const handleSiteChange = () => {
+      const nextScope = getCurrentSiteScope();
+      if (siteScopeRef.current === nextScope) return;
+      siteScopeRef.current = nextScope;
+      setSiteScope(nextScope);
+      setCartItems(loadStoredCart(getSiteStorageKey(CART_STORAGE_KEY, nextScope)));
+      setSavedItems(loadStoredCart(getSiteStorageKey(SAVED_STORAGE_KEY, nextScope)));
+      setAppliedCoupon(null);
+      setIsCartDrawerOpen(false);
+    };
+    window.addEventListener('mahdev:routechange', handleSiteChange);
+    return () => window.removeEventListener('mahdev:routechange', handleSiteChange);
+  }, []);
 
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [cmsCoupons, setCmsCoupons] = useState<CmsCoupon[]>(() => cmsService.getAll<CmsCoupon>('coupons'));

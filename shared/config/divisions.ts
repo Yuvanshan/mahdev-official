@@ -1,6 +1,6 @@
 import type { DivisionConfig, DivisionId } from '../types/division.js';
 import { COMPANY_INFO } from './company.js';
-import { CANONICAL_SITE_ORIGIN } from './site.js';
+import { getDivisionSiteUrl } from './divisionSites.js';
 
 export const DIVISIONS: Record<DivisionId, DivisionConfig> = {
   sws: {
@@ -13,7 +13,7 @@ export const DIVISIONS: Record<DivisionId, DivisionConfig> = {
     badge: 'Primary Flagship Division',
     isPrimary: true,
     route: '/sws',
-    domainUrl: `${CANONICAL_SITE_ORIGIN}/sws`,
+    domainUrl: getDivisionSiteUrl('sws'),
     logoUrl: '/assets/images/sws_logo.jpeg',
     accentColor: '#861F31',
     gradient: 'from-[#861F31] to-[#0A1E5C]',
@@ -66,7 +66,7 @@ export const DIVISIONS: Record<DivisionId, DivisionConfig> = {
       'High-end wedding photography, candid photojournalism, 8K cinema videography, studio fashion portraits, pre-shoots, and aerial drone coverage with fine-art post-production mastering.',
     badge: 'Photography & Cinema',
     route: '/u1',
-    domainUrl: `${CANONICAL_SITE_ORIGIN}/u1`,
+    domainUrl: getDivisionSiteUrl('u1'),
     logoUrl: '/assets/images/u1_logo.jpeg',
     accentColor: '#A8434F',
     gradient: 'from-[#A8434F] to-[#2A0810]',
@@ -119,7 +119,7 @@ export const DIVISIONS: Record<DivisionId, DivisionConfig> = {
       'Enterprise software engineering, modern cloud architecture, scalable web and mobile ecosystems, intelligent automation, and cybersecurity assurance.',
     badge: 'IT Solutions & Tech',
     route: '/it',
-    domainUrl: `${CANONICAL_SITE_ORIGIN}/it`,
+    domainUrl: getDivisionSiteUrl('it'),
     logoUrl: '/assets/images/it_logo.svg',
     accentColor: '#861F31',
     gradient: 'from-[#861F31] to-[#0A1E5C]',
@@ -172,7 +172,7 @@ export const DIVISIONS: Record<DivisionId, DivisionConfig> = {
       'Curated e-commerce storefront delivering bespoke event & home decor, ambient stage lighting, creator electronics, and smart tech accessories.',
     badge: 'Decor & Smart Tech',
     route: '/mart',
-    domainUrl: `${CANONICAL_SITE_ORIGIN}/mart`,
+    domainUrl: getDivisionSiteUrl('mart'),
     logoUrl: '/assets/images/mart_logo.svg',
     accentColor: '#861F31',
     gradient: 'from-[#861F31] to-[#0A1E5C]',
@@ -225,7 +225,7 @@ export const DIVISIONS: Record<DivisionId, DivisionConfig> = {
       'Bespoke travel curation, VIP executive retreats, luxury island expeditions, chauffeur services, and personalized global holiday itineraries.',
     badge: 'Travel & Expeditions',
     route: '/travels',
-    domainUrl: `${CANONICAL_SITE_ORIGIN}/travels`,
+    domainUrl: getDivisionSiteUrl('travels'),
     logoUrl: '/assets/images/travels_logo.svg',
     accentColor: '#861F31',
     gradient: 'from-[#861F31] to-[#2A0810]',

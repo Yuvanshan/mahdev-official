@@ -3,6 +3,7 @@ import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { useSeasonalTheme } from '../../context/SeasonalThemeContext';
 import { resolveMediaUrl } from '../../services/firestoreMediaService';
 import { OptimizedImage } from '../ui/OptimizedImage';
+import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
 
 interface BrandLogoProps {
   divisionLabel?: string;
@@ -114,8 +115,15 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   // Determine active uploaded logo URL from props, live event, React context, or cached snapshot
   // Default to official uploaded PNG: /logo.png
+  const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const hostDivisionId = typeof window !== 'undefined' ? getDivisionSiteForHost(window.location.hostname) : undefined;
+  const pathDivisionId = currentPath.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] as keyof typeof DIVISION_SITE_BRANDING | undefined;
+  const divisionBrand = hostDivisionId || pathDivisionId
+    ? DIVISION_SITE_BRANDING[(hostDivisionId || pathDivisionId)!]
+    : undefined;
   const rawLogo =
     propLogoUrl ||
+    divisionBrand?.logoPath ||
     (seasonalTheme.enabled &&
       seasonalTheme.activeTheme === 'christmas' &&
       (seasonalTheme.seasonalLogo?.startsWith('firestore://') ? resolvedSeasonalLogo : seasonalTheme.seasonalLogo)) ||
@@ -128,7 +136,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   const uploadedLogo = typeof rawLogo === 'string' ? rawLogo.trim() : '/logo.png';
 
-  const brandName = companySettings?.name || siteSettings?.siteName || 'Mahdev';
+  const brandName = divisionBrand?.name || companySettings?.name || siteSettings?.siteName || 'Mahdev';
   const legalNameSuffix = companySettings?.legalName?.includes('Pvt') ? 'Pvt Ltd' : 'Pvt Ltd';
   const brandInitial = brandName.trim().charAt(0).toUpperCase() || 'M';
 

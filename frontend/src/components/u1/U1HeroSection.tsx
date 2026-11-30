@@ -6,7 +6,7 @@ import { ScrollParallax } from '../motion/ParallelScroll';
 import { AnimatedHeroTitle } from '../common/AnimatedHeroTitle';
 import { U1_PRIMARY_HEADING } from '../../data/u1LocalSeo';
 
-const HERO_TITLE_GRADIENT = ['#F5F5F4', '#E7E5E4', '#FFFFFF'];
+const HERO_TITLE_GRADIENT = ['#FFFFFF', '#F1D54A', '#FFFFFF'];
 
 interface U1HeroSectionProps {
   onExploreServices: () => void;
@@ -57,7 +57,7 @@ export const U1HeroSection: React.FC<U1HeroSectionProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.25 }}
             onClick={onExploreServices}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#F5F5F4] px-6 text-sm font-semibold text-[#111111] transition-colors hover:bg-white"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#F1D54A] px-6 text-sm font-semibold text-[#111111] transition-colors hover:bg-white"
           >
             Explore Our Studio
             <ArrowRight className="h-4 w-4" />

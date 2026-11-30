@@ -42,4 +42,4 @@ export const ORGANIZATION_LEGAL_NAME = 'MAHDEV Pvt. Ltd.';
 /** Home page title and description. Keep index.html in step. */
 export const HOME_TITLE = 'Mahdev (Pvt) Ltd - Creating Moments | Capturing Memories | Delivering Innovation';
 export const HOME_DESCRIPTION =
-  'Mahdev Group runs SWS Event Management, U1 Studio, Mahdev IT Solutions, Mahdev Travels and Online Mart from Trincomalee and Colombo, Sri Lanka.';
+  'Explore the Mahdev Pvt Ltd portfolio across SWS Event Management, U1 Studio, Mahdev IT Solutions, Mahdev Travels and Mahdev Online Mart in Sri Lanka.';

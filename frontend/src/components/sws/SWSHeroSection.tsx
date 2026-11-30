@@ -18,6 +18,8 @@ interface SWSHeroSectionProps {
 }
 
 export const SWSHeroSection: React.FC<SWSHeroSectionProps> = ({
+  onOpenBooking,
+  onBookNow,
   onExploreServices,
   onExploreRentals,
 }) => {

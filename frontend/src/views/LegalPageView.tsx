@@ -25,6 +25,7 @@ import { LegalDocument, LegalSection } from '../types/websiteContent';
 import { websiteContentService } from '../services/firestore/websiteContent';
 import { CANONICAL_SITE_ORIGIN } from '../config/site';
 import { LegalDocumentId } from '../data/legalDocuments';
+import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../config/divisionSites';
 
 interface LegalPageViewProps {
   policyType: LegalPolicyType;
@@ -88,6 +89,8 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
   const [copied, setCopied] = useState(false);
 
   const meta = POLICY_METADATA[policyType] || POLICY_METADATA.terms;
+  const divisionId = typeof window !== 'undefined' ? getDivisionSiteForHost(window.location.hostname) : undefined;
+  const divisionBrand = divisionId ? DIVISION_SITE_BRANDING[divisionId] : undefined;
   const docId = meta.docId;
 
   useEffect(() => {
@@ -168,9 +171,9 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
   return (
     <div className="pt-20 sm:pt-24 pb-20 bg-slate-50 min-h-screen text-slate-900 font-sans">
       <SEOHead
-        title={meta.seoTitle}
-        description={meta.seoDescription}
-        canonicalUrl={`${CANONICAL_SITE_ORIGIN}${meta.route}`}
+        title={divisionBrand ? `${meta.name} | ${divisionBrand.legalName}` : meta.seoTitle}
+        description={divisionBrand ? `${meta.name} for ${divisionBrand.legalName}. ${meta.seoDescription}` : meta.seoDescription}
+        canonicalUrl={`${divisionBrand?.domain || CANONICAL_SITE_ORIGIN}${meta.route}`}
       />
 
       {/* Header Banner */}
@@ -225,12 +228,14 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
                 </div>
 
                 <H1 className="text-slate-900 text-3xl sm:text-4xl lg:text-5xl font-display font-bold tracking-tight">
-                  {legalDoc?.title || meta.name}
+                  {divisionBrand ? `${meta.name} | ${divisionBrand.legalName}` : legalDoc?.title || meta.name}
                 </H1>
 
                 <p className="text-sm sm:text-base text-slate-600 mt-2 font-medium max-w-3xl">
                   {legalDoc?.subtitle ||
-                    'Website policies and customer terms of MAHDEV Pvt Ltd.'}
+                    divisionBrand
+                      ? `Policies for ${divisionBrand.legalName}.`
+                      : legalDoc?.subtitle || 'Website policies and customer terms of MAHDEV Pvt Ltd.'}
                 </p>
 
                 <div className="flex items-center gap-4 text-xs font-mono text-slate-500 mt-4">

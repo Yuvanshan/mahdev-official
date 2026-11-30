@@ -1,0 +1,31 @@
+/* Contact: details left (6/12), green-outlined form box right. */
+.itx-contact { padding: 64px 0 96px; }
+.itx-contact-grid { display: grid; gap: 48px; align-items: start; }
+@media (min-width: 992px) { .itx-contact-grid { grid-template-columns: 1fr 1fr; gap: 28px; } }
+.itx-contact .itx-lede { line-height: 1.8; margin-bottom: 16px; }
+.itx-contact-item { margin-top: 16px; }
+.itx-contact-label { font-size: 17px; font-weight: 700; line-height: 30.6px; color: var(--itx-label); margin-bottom: -9px; }
+.itx-contact-value { display: block; font-size: 24px; line-height: 36px; transition: opacity .2s var(--itx-ease); }
+a.itx-contact-value:hover { opacity: .5; }
+.itx-panel { padding: 30px; border: 1px solid var(--itx-green); border-radius: 12px; background: #fff; }
+
+/* Form: label over input, 2px green underline inputs, green outline submit. */
+.itx-form { display: grid; gap: 22px; }
+.itx-field { display: grid; gap: 8px; }
+.itx-field label { font-size: 16px; line-height: 24px; }
+.itx-field input, .itx-field textarea { width: 100%; font: inherit; line-height: 24px; color: #000; background: rgba(255, 255, 255, .1); border: 0; border-bottom: 2px solid var(--itx-line); border-radius: 0; padding: 6px 12px; }
+.itx-field input:focus, .itx-field textarea:focus { outline: none; box-shadow: 0 2px 0 0 var(--itx-green-dark); }
+.itx-field textarea { min-height: 120px; resize: vertical; }
+.itx-field [aria-invalid='true'] { border-bottom-color: #dc2626; }
+.itx-err { color: #b91c1c; font-size: 13px; }
+.itx-alert { display: flex; gap: 8px; align-items: flex-start; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 12px; border-radius: 12px; font-size: 14px; }
+.itx-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.itx-form .itx-btn-green { justify-self: start; }
+.itx-success { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 24px 0; }
+.itx-success > svg { width: 48px; height: 48px; color: var(--itx-green-btn); }
+.itx-success p { color: var(--itx-mute); }
+.itx-success-ref { font-weight: 700; color: var(--itx-ink) !important; }
+/* The global input reset in index.css is stronger than the rules above; restate the field look under #root. */
+#root .itx .itx-field :is(input, textarea) { border: 0; border-bottom: 2px solid var(--itx-line); border-radius: 0; background: rgba(255, 255, 255, .1); box-shadow: none; }
+#root .itx .itx-field :is(input, textarea):focus { box-shadow: 0 2px 0 0 var(--itx-green-dark); }
+#root .itx .itx-field :is(input, textarea)[aria-invalid='true'] { border-bottom-color: #dc2626; }

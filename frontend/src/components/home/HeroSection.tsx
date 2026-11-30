@@ -282,10 +282,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
-          <p className="home-hero-eyebrow">Mahdev Group <span>·</span> Events <span>·</span> Studio <span>·</span> IT <span>·</span> Travels <span>·</span> Mart</p>
+          <p className="home-hero-eyebrow">Mahdev (Pvt) Ltd</p>
           <h1>
-            <span>Creating moments.</span>
-            <span><em>Capturing</em> memories.</span>
+            <span>Creating Moments</span>
+            <span><em>Capturing</em> Memories</span>
+            <span>Delivering Innovation</span>
           </h1>
           <div className="home-hero-actions">
             <button type="button" className="home-button home-button--primary" onClick={() => onNavigate('/services')}>

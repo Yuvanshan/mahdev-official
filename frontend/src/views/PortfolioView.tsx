@@ -1,58 +1,42 @@
-import React, { useEffect } from 'react';
-import { PortfolioShowcase } from '../components/corporate/PortfolioShowcase';
-import { TestimonialsSection } from '../components/corporate/TestimonialsSection';
-import { CallToActionSection } from '../components/home/CallToActionSection';
-import { H1, Body } from '../components/ui/Heading';
-import { SectionContainer } from '../components/ui/SectionContainer';
-import { ScrollReveal } from '../components/motion/MotionWrappers';
-import { Badge } from '../components/ui/Badge';
-import { PortfolioProject } from '../types';
+import React from 'react';
+import { SEOHead } from '../components/layout/SEOHead';
+import { AboutSection } from '../components/portfolio/AboutSection';
+import { ContactBand } from '../components/portfolio/ContactBand';
+import { DivisionsShowcase } from '../components/portfolio/DivisionsShowcase';
+import { FeaturedProjects } from '../components/portfolio/FeaturedProjects';
+import { JourneyTimeline } from '../components/portfolio/JourneyTimeline';
+import { MainFooter } from '../components/portfolio/MainFooter';
+import { MainHeader } from '../components/portfolio/MainHeader';
+import { PortfolioHero } from '../components/portfolio/PortfolioHero';
+import { Testimonials } from '../components/portfolio/Testimonials';
+import '../components/portfolio/mainSite.css';
+import { HOME_DESCRIPTION, HOME_TITLE } from '../config/site';
 
 interface PortfolioViewProps {
   onNavigate: (route: string) => void;
 }
 
-export const PortfolioView: React.FC<PortfolioViewProps> = ({ onNavigate }) => {
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  const handleInquireProject = (project: PortfolioProject) => {
-    onNavigate('/contact');
-  };
-
-  return (
-    <div className="pt-24 pb-12 bg-white">
-      {/* Portfolio Header Banner */}
-      <SectionContainer background="white" paddingY="lg" hasBorderBottom>
-        <ScrollReveal direction="up">
-          <div className="max-w-3xl">
-            <div className="flex items-center gap-2 mb-3">
-              <Badge variant="electric" size="sm">
-                Parent Group Showcase
-              </Badge>
-              <span className="text-xs font-semibold text-slate-500">
-                SWS • U1 Studio • IT • Travels • Mart
-              </span>
-            </div>
-            <H1 className="text-slate-900 text-3xl sm:text-4xl lg:text-5xl font-display font-bold tracking-tight mb-4">
-              Integrated Portfolio & Work
-            </H1>
-          </div>
-        </ScrollReveal>
-      </SectionContainer>
-
-      {/* Main Portfolio Showcase with Division & Category Filters */}
-      <PortfolioShowcase onInquireProject={handleInquireProject} onNavigate={onNavigate} />
-
-      {/* Client Testimonials */}
-      <TestimonialsSection />
-
-      {/* CTA */}
-      <CallToActionSection
-        onPrimaryClick={() => onNavigate('/contact')}
-        onSecondaryClick={() => onNavigate('/about')}
+// Main-site page: own header and footer (App.tsx skips the shared chrome for it), then
+// hero, about, divisions, works, journey, testimonials and a closing call to action.
+export const PortfolioView: React.FC<PortfolioViewProps> = ({ onNavigate }) => (
+  <div className="mw">
+    <SEOHead title={HOME_TITLE} description={HOME_DESCRIPTION} canonicalUrl="/" />
+    <MainHeader onNavigate={onNavigate} />
+    <main>
+      <PortfolioHero
+        eyebrow="Mahdev Pvt Ltd · Sri Lanka"
+        headingLines={['A portfolio of work', 'made to matter.']}
+        intro="Explore selected projects across our specialist divisions, the people behind them, and the milestones that brought Mahdev here."
+        ctaLabel="View the portfolio"
+        secondaryLabel="Our divisions"
       />
-    </div>
-  );
-};
+      <AboutSection onNavigate={onNavigate} />
+      <DivisionsShowcase />
+      <FeaturedProjects onNavigate={onNavigate} />
+      <JourneyTimeline />
+      <Testimonials />
+      <ContactBand onNavigate={onNavigate} />
+    </main>
+    <MainFooter onNavigate={onNavigate} />
+  </div>
+);

@@ -29,6 +29,7 @@ import googleReviewsLiveHandler from '../backend/api/handlers/googleReviewsLive.
 import firebaseAuthProxy from '../backend/api/handlers/firebaseAuthProxy.js';
 import { isFromThisSite } from '../backend/security/sameSite.js';
 import pageShellHandler, { sendNotFoundPage } from '../backend/api/handlers/pageShell.js';
+import authBridgeHandler from '../backend/api/handlers/authBridge.js';
 
 interface ApiRequest extends IncomingMessage {
   method?: string;
@@ -254,6 +255,10 @@ export default async function handler(req: ApiRequest, res: ServerResponse): Pro
   }
   if (pathname === '/api/admin/auth/login') {
     await adminLoginHandler(req, res);
+    return;
+  }
+  if (pathname === '/api/auth/bridge') {
+    await authBridgeHandler(req, res);
     return;
   }
   if (pathname === '/api/admin/auth/logout') {

@@ -36,10 +36,12 @@ export const MartCategoriesSection: React.FC<MartCategoriesSectionProps> = ({
           .filter((p) => !p.division || p.division === 'mart' || (p as any).divisionId === 'mart')
           .filter((p) => p.isPublished !== false && (p as any).status !== 'draft' && (p as any).status !== 'archived')
           .map((p) => mapFirestoreProductToMart(p, rawCategories));
-        return martCats.map(mapFirestoreCategoryToMart).map((category) => ({
-          ...category,
-          itemCount: martProducts.filter((product) => productInMartCategory(product.category, category)).length,
-        }));
+        return martCats.map(mapFirestoreCategoryToMart)
+          .map((category) => ({
+            ...category,
+            itemCount: martProducts.filter((product) => productInMartCategory(product.category, category)).length,
+          }))
+          .filter((category) => category.itemCount > 0);
       }
     }
     return [];

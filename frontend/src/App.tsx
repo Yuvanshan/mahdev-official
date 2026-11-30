@@ -18,16 +18,15 @@ import { SeasonalWishesPopup } from './components/seasonal/SeasonalWishesPopup';
 import { AdminAuthProvider, useAdminAuth } from './context/AdminAuthContext';
 import { AdminOriginalDataScope, FirestoreDataProvider, useFirestoreDataContext } from './context/FirestoreDataContext';
 import { CartDrawer } from './components/cart/CartDrawer';
-import { ShopSubheader } from './components/shop/ShopSubheader';
 import { AnnouncementBanner } from './components/layout/AnnouncementBanner';
 import { BottomNavigation } from './components/layout/BottomNavigation';
-import { initAppCheck } from './lib/firebase';
+import { auth, initAppCheck } from './lib/firebase';
 import { analyticsService } from './services/analyticsService';
 import { catalogService } from './services/catalogService';
 import { canonicalizeDivisionRoute } from './services/firestore/divisions';
 import { getPageTitle } from './config/pageTitles';
 import { SITE_NAME } from './config/site';
-import { DIVISION_SITE_IDS, type DivisionSiteId } from './config/divisionSites';
+import { DIVISION_SITE_IDS, getDivisionSiteForHost, type DivisionSiteId } from './config/divisionSites';
 import type { OnlineBookingKind } from './utils/onlineBooking';
 import {
   ADMIN_PORTAL_PATH,
@@ -37,6 +36,8 @@ import {
 } from './config/adminRoutes';
 import { motion, AnimatePresence } from 'motion/react';
 import { isWhatsAppUrl } from './utils/whatsapp';
+import { createAuthBridgeUrl, getMahdevSiteId } from './services/authBridgeService';
+import { AuthBridgeView } from './views/AuthBridgeView';
 
 const CHUNK_RECOVERY_KEY = 'mahdev:chunk-load-recovery';
 
@@ -167,11 +168,11 @@ if (typeof window !== 'undefined' && window.location.pathname === '/') {
 }
 const DivisionView = lazy(() => import('./views/DivisionView').then((module) => ({ default: module.DivisionView })));
 const DivisionComingSoonView = lazy(() => import('./views/DivisionComingSoonView').then((module) => ({ default: module.DivisionComingSoonView })));
-const SWSView = lazy(() => import('./views/SWSView').then((module) => ({ default: module.SWSView })));
-const U1View = lazy(() => import('./views/U1View').then((module) => ({ default: module.U1View })));
-const ITView = lazy(() => import('./views/ITView').then((module) => ({ default: module.ITView })));
-const TravelsView = lazy(() => import('./views/TravelsView').then((module) => ({ default: module.TravelsView })));
-const MartView = lazy(() => import('./views/MartView').then((module) => ({ default: module.MartView })));
+const SWSView = lazy(() => import('./divisions/sws'));
+const U1View = lazy(() => import('./divisions/u1'));
+const ITView = lazy(() => import('./divisions/it'));
+const TravelsView = lazy(() => import('./divisions/travels'));
+const MartView = lazy(() => import('./divisions/mart'));
 const CatalogView = lazy(() => import('./views/CatalogView').then((module) => ({ default: module.CatalogView })));
 const BookingView = lazy(() => import('./views/BookingView').then((module) => ({ default: module.BookingView })));
 const WishlistView = lazy(() => import('./views/WishlistView').then((module) => ({ default: module.WishlistView })));
@@ -206,6 +207,7 @@ const AccountLayout = lazy(() => import('./views/account/AccountLayout').then((m
 const CompleteProfileView = lazy(() => import('./views/account/CompleteProfileView').then((module) => ({ default: module.CompleteProfileView })));
 const AdminLayout = lazy(() => import('./views/admin/AdminLayout').then(({ AdminLayout }) => ({ default: AdminLayout })));
 const MaintenanceView = lazy(() => import('./views/MaintenanceView').then((module) => ({ default: module.MaintenanceView })));
+const DivisionAboutView = lazy(() => import('./divisions/DivisionAboutView').then((module) => ({ default: module.DivisionAboutView })));
 import { DocumentScrollProgress } from './components/motion/ParallelScroll';
 
 function AppContent() {
@@ -258,7 +260,9 @@ function AppContent() {
     if (queryRoute) {
       return canonicalizeAdminPath(queryRoute.startsWith('/') ? queryRoute : `/${queryRoute}`) + search;
     }
-    return canonicalizeAdminPath(window.location.pathname || '/') + search;
+    const hostDivision = getDivisionSiteForHost(window.location.hostname);
+    const requestedPath = canonicalizeAdminPath(window.location.pathname || '/');
+    return requestedPath === '/' && hostDivision ? `/${hostDivision}${search}` : requestedPath + search;
   });
 
   useEffect(() => {
@@ -398,7 +402,9 @@ function AppContent() {
         return;
       }
       window.dispatchEvent(new Event('mahdev:routechange'));
-      setCurrentPath(canonicalizeAdminPath(window.location.pathname || '/') + search);
+      const publicPath = canonicalizeAdminPath(window.location.pathname || '/');
+      const hostDivision = getDivisionSiteForHost(window.location.hostname);
+      setCurrentPath(publicPath === '/' && hostDivision ? `/${hostDivision}${search}` : publicPath + search);
     };
     window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('hashchange', handleLocationChange);
@@ -411,6 +417,18 @@ function AppContent() {
   // Clean navigation helper
   const navigate = (path: string) => {
     if (/^https?:\/\//i.test(path)) {
+      const destination = new URL(path, window.location.origin);
+      const targetSite = getMahdevSiteId(destination);
+      if (auth.currentUser && targetSite && destination.origin !== window.location.origin) {
+        const returnPath = `${destination.pathname}${destination.search}${destination.hash}`;
+        void createAuthBridgeUrl(targetSite, returnPath)
+          .then((url) => window.location.assign(url))
+          .catch((error: unknown) => {
+            console.error('[Mahdev Auth Bridge] Could not continue sign-in across division sites:', error);
+            window.location.assign(path);
+          });
+        return;
+      }
       window.location.assign(path);
       return;
     }
@@ -428,10 +446,12 @@ function AppContent() {
 
     if (isSectionAnchor) {
       const hash = path.slice(hashIndex);
-      const internalRoot = sectionPath || '/';
-      const publicRoot = internalRoot;
+      const publicRoot = sectionPath || '/';
+      const hostDivision = getDivisionSiteForHost(window.location.hostname);
+      const internalRoot = publicRoot === '/' && hostDivision ? `/${hostDivision}` : publicRoot;
       if (currentPath.split(/[?#]/, 1)[0] !== internalRoot) {
         window.history.pushState({}, '', publicRoot);
+        window.dispatchEvent(new Event('mahdev:routechange'));
         setCurrentPath(internalRoot);
         setTimeout(() => {
           const el = document.querySelector(hash);
@@ -453,12 +473,15 @@ function AppContent() {
     const queryIndex = targetPath.indexOf('?');
     const targetRoute = queryIndex >= 0 ? targetPath.slice(0, queryIndex) : targetPath;
     const targetQuery = queryIndex >= 0 ? targetPath.slice(queryIndex) : '';
-    const internalTarget = `${canonicalizeAdminPath(canonicalizeDivisionRoute(targetRoute))}${targetQuery}`;
-    const publicTarget = internalTarget;
+    const canonicalTargetRoute = canonicalizeAdminPath(canonicalizeDivisionRoute(targetRoute));
+    const hostDivision = getDivisionSiteForHost(window.location.hostname);
+    const isDivisionHome = canonicalTargetRoute === '/' && Boolean(hostDivision);
+    const internalTarget = `${isDivisionHome ? `/${hostDivision}` : canonicalTargetRoute}${targetQuery}`;
+    const publicTarget = `${isDivisionHome ? '/' : canonicalTargetRoute}${targetQuery}`;
 
     if (internalTarget !== currentPath) {
-      window.dispatchEvent(new Event('mahdev:routechange'));
       window.history.pushState({}, '', publicTarget);
+      window.dispatchEvent(new Event('mahdev:routechange'));
       setCurrentPath(internalTarget);
     }
   };
@@ -732,6 +755,10 @@ function AppContent() {
 
   // Render view based on route
   const renderCurrentView = () => {
+    if (normalizedPath === '/auth/bridge') {
+      return <AuthBridgeView onNavigate={navigate} />;
+    }
+
     // Design order confirmation link shared by the admin (/confirm-order/{token})
     if (normalizedPath.startsWith('/confirm-order/')) {
       // Read from the original path: route normalising lowercases, and tokens are case-sensitive.
@@ -1047,9 +1074,6 @@ function AppContent() {
       normalizedPath === '/division/travels' ||
       divisionKey === 'travels'
     ) {
-      if (isDivisionComingSoon('travels')) {
-        return <DivisionComingSoonView divisionId="travels" onNavigate={navigate} />;
-      }
       return <TravelsView onNavigate={navigate} />;
     }
 
@@ -1358,7 +1382,7 @@ function AppContent() {
 
     switch (normalizedPath) {
       case '/':
-        return <HomeView onNavigate={navigate} />;
+        return <PortfolioView onNavigate={navigate} />;
       case '/sws':
       case '/sws-events':
       case '/sws-event-management':
@@ -1381,7 +1405,7 @@ function AppContent() {
       case '/mahdev-travels':
       case '/divisions/travels':
       case '/division/travels':
-        return isDivisionComingSoon('travels') ? <DivisionComingSoonView divisionId="travels" onNavigate={navigate} /> : <TravelsView onNavigate={navigate} />;
+        return <TravelsView onNavigate={navigate} />;
       case '/mart':
       case '/online-mart':
       case '/mahdev-mart':
@@ -1399,6 +1423,12 @@ function AppContent() {
       case '/about':
       case '/about-us':
       case '/company':
+        {
+          const hostDivision = typeof window !== 'undefined'
+            ? getDivisionSiteForHost(window.location.hostname)
+            : undefined;
+          if (hostDivision) return <DivisionAboutView divisionId={hostDivision} onNavigate={navigate} />;
+        }
         return <AboutView onNavigate={navigate} />;
       case '/gallery':
       case '/media':
@@ -1449,10 +1479,20 @@ function AppContent() {
   // division routes, while the division-specific notice still remains in place.
   const isStandaloneComingSoon = Boolean(divisionKey && isDivisionComingSoon(divisionKey));
   const activeDivisionSite: DivisionSiteId | undefined =
+    (typeof window !== 'undefined' ? getDivisionSiteForHost(window.location.hostname) : undefined) ||
     DIVISION_SITE_IDS.find((id) => normalizedPath === `/${id}` || normalizedPath.startsWith(`/${id}/`)) ||
     (divisionKey && DIVISION_SITE_IDS.includes(divisionKey as DivisionSiteId)
       ? divisionKey as DivisionSiteId
       : undefined);
+
+  // Division home views (sws, u1, it, travels, mart) draw their own header and footer.
+  const ownsChrome = Boolean(activeDivisionSite) && normalizedPath === `/${activeDivisionSite}`;
+  // The main company site draws its own header and footer too ('/' and its portfolio aliases, but not the SKU gallery).
+  const ownsMainChrome =
+    !activeDivisionSite &&
+    ['/', '/projects', '/portfolio', '/work'].includes(normalizedPath) &&
+    typeof window !== 'undefined' &&
+    !/[?&](sku|mediaSku)=/.test(window.location.search);
 
   return (
     <div
@@ -1460,25 +1500,27 @@ function AppContent() {
     >
       {/* Top Document Scroll Progress Bar */}
       {!isStandaloneComingSoon && <DocumentScrollProgress />}
-      {!isAdminRoute && <SeasonalOverlay />}
-      {!isAdminRoute && <SeasonalWishesPopup onNavigate={navigate} />}
+      {!isAdminRoute && !activeDivisionSite && <SeasonalOverlay />}
+      {!isAdminRoute && !activeDivisionSite && <SeasonalWishesPopup onNavigate={navigate} />}
 
       {/* Interactive Magnetic Custom Cursor for Desktop */}
       {!isStandaloneComingSoon && <CustomCursor />}
 
       {/* Global Cart Slide-Over Drawer */}
-      {!isStandaloneComingSoon && <CartDrawer onNavigate={navigate} />}
+      {activeDivisionSite && !isStandaloneComingSoon && <CartDrawer onNavigate={navigate} />}
 
       {/* Sticky Top Navigation */}
       {/* Keep the campaign banner visible across the public site, including division routes. */}
-      {!isAdminRoute && (
+      {!isAdminRoute && !activeDivisionSite && (
         <AnnouncementBanner onNavigate={navigate} />
       )}
-      <Navigation
-        currentPath={normalizedPath}
-        onNavigate={navigate}
-      />
-      {!isAdminRoute && !isStandaloneComingSoon && <ShopSubheader onNavigate={navigate} />}
+      {!ownsChrome && !ownsMainChrome && (
+        <Navigation
+          currentPath={normalizedPath}
+          onNavigate={navigate}
+          divisionId={activeDivisionSite}
+        />
+      )}
 
       {/* Main Content Area with Smooth View Transitions */}
       <main className="flex-1 w-full max-w-full min-w-0 min-h-[100svh]" aria-live="polite">
@@ -1509,17 +1551,17 @@ function AppContent() {
       </main>
 
       {/* Mobile Ergonomic Bottom Navigation Bar */}
-      <BottomNavigation
-        currentPath={normalizedPath}
-        onNavigate={navigate}
-      />
+      {!activeDivisionSite && <BottomNavigation currentPath={normalizedPath} onNavigate={navigate} />}
 
       {/* Reusable Global Footer */}
-      <Footer
-        onNavigate={navigate}
-        currentPath={normalizedPath}
-      />
-      {!isAdminRoute && (
+      {!ownsChrome && !ownsMainChrome && (
+        <Footer
+          onNavigate={navigate}
+          currentPath={normalizedPath}
+          divisionId={activeDivisionSite}
+        />
+      )}
+      {!isAdminRoute && activeDivisionSite !== 'u1' && (
         <WhatsAppWidget
           hideOnMobile={
             normalizedPath === '/catalog' ||

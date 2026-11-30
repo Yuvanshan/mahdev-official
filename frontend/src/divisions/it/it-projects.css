@@ -1,0 +1,53 @@
+/* Project groups and cards, measured from xiteb.com/our-projects. */
+.itx-group { padding: 64px 0; }
+.itx-group + .itx-group { padding-top: 0; }
+.itx-grid { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 576px) { .itx-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 992px) { .itx-grid { grid-template-columns: repeat(4, 1fr); } }
+.itx-card-cell { padding: 10px; }
+
+.itx-card { position: relative; display: flex; flex-direction: column; height: 282.6px; overflow: hidden; background: #fff; border: 1px solid rgba(0, 0, 0, .176); border-radius: 12px; box-shadow: 0 13px 10px -7px rgba(0, 0, 0, .1); transition: .4s cubic-bezier(.175, .885, 0, 1); }
+.itx-card:hover, .itx-card:focus-within { box-shadow: 0 30px 18px -8px rgba(0, 0, 0, .1); }
+/* Cover: 180px tall at rest; on hover it tilts 13 degrees, grows and fades behind the text. */
+.itx-card-img { position: absolute; top: 0; left: 0; width: 100%; height: 180px; object-fit: cover; border-radius: 12px 12px 0 0; transition: .2s ease-out; }
+.itx-card:hover .itx-card-img, .itx-card:focus-within .itx-card-img { width: 121%; height: 122%; left: -28px; top: -26px; opacity: .3; transform: rotate(13deg); }
+.itx-card-view { position: absolute; top: 0; left: 0; width: 100%; padding: 16px; opacity: 0; text-align: right; z-index: 3; transition: opacity .2s; }
+.itx-card:hover .itx-card-view, .itx-card:focus-within .itx-card-view { opacity: 1; }
+.itx-card-view a, .itx-card-view button { font-size: 14px; font-weight: 700; line-height: 21px; color: #5a5a5a; }
+/* Stretch the single link over the whole card. */
+.itx-card-view a::after, .itx-card-view button::after { content: ''; position: absolute; inset: 0; }
+.itx-card-view a:focus-visible, .itx-card-view button:focus-visible { outline: none; }
+.itx-card:focus-within { outline: 2px solid var(--itx-green-dark); outline-offset: 2px; }
+
+/* Text panel with the curved top edge (the reference's ellipse) */
+.itx-card-body { position: relative; z-index: 2; margin-top: auto; height: 41%; min-height: 110px; padding: 16px 24px 24px; background: #fff; border-radius: 0 0 12px 12px; }
+.itx-card-body::before { content: ''; position: absolute; z-index: -3; top: -23px; left: 0; display: inline-block; width: 100%; height: 20px; background: #fff; border-left: 70px solid transparent; border-right: 70px solid transparent; border-top: 47px solid #fff; border-radius: 50%; box-shadow: 0 -7px 8px -4px rgb(0 0 0 / 29%); }
+.itx-card:hover .itx-card-body, .itx-card:focus-within .itx-card-body { background: linear-gradient(0deg, #fff 0, rgba(255, 255, 255, 0) 100%); }
+.itx-card:hover .itx-card-body::before, .itx-card:focus-within .itx-card-body::before { opacity: 0; }
+.itx-card-cat { font-size: 13px; font-weight: 500; line-height: 19.5px; letter-spacing: 2px; text-transform: uppercase; color: #868686; }
+.itx-card-title { margin-top: 5px; margin-bottom: 10px; font-size: 18px; font-weight: 500; line-height: 21.6px; color: #212529; }
+
+/* Featured-work scroller (desktop). Sticky stage, track moved by useScrollSlider. */
+.itx-slider { display: none; padding: 48px 0 0; }
+@media (min-width: 992px) {
+  .itx-slider { display: block; }
+  .itx-ss { position: relative; }
+  .itx-ss-sticky { position: sticky; top: 128px; overflow-x: hidden; }
+  .itx-ss-track { position: relative; display: flex; align-items: center; will-change: transform; }
+  .itx-ss-slide { position: relative; flex: none; min-width: 45rem; margin: 90px 140px; }
+  .itx-ss-slide:first-child { margin-left: 60px; }
+  .itx-ss-slide:last-child { margin-right: 0; }
+  .itx-ss-image { width: 90%; aspect-ratio: 645 / 400; overflow: hidden; background: #f1f0ee; will-change: transform; }
+  .itx-ss-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* White fade under the dark title so it reads on any image. */
+  .itx-ss-image::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; background: linear-gradient(0deg, rgba(255,255,255,.92), rgba(255,255,255,0)); pointer-events: none; }
+  .itx-ss-title { position: absolute; left: 0; bottom: 0; width: 90%; padding: 16px 5rem; font-size: 2.5rem; font-weight: 700; line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,.2); will-change: transform; }
+}
+@media (min-width: 1441px) {
+  .itx-ss-slide { min-width: 60rem; margin: 90px 135px; }
+  .itx-ss-image { aspect-ratio: 864 / 550; }
+}
+/* Reduced motion: the stage becomes a plain scrolling row. */
+@media (min-width: 992px) and (prefers-reduced-motion: reduce) {
+  .itx-ss-sticky { position: static; overflow-x: auto; }
+}

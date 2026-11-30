@@ -10,7 +10,7 @@ import { formatCurrency } from '../../utils/currency';
 import { SWSServiceCard } from './SWSServiceCard';
 import { SWSServiceDetailModal } from './SWSServiceDetailModal';
 import { SectionContainer } from '../ui/SectionContainer';
-import { H2, Caption, Body } from '../ui/Heading';
+import { H2 } from '../ui/Heading';
 import { ScrollReveal } from '../motion/MotionWrappers';
 import { getImageSourceCandidates } from '../../utils/imageSources';
 import { newestListedFirst } from '../../utils/listingOrder';
@@ -153,23 +153,22 @@ export const SWSServicesSection: React.FC<SWSServicesSectionProps> = ({
   return (
     <SectionContainer id="services" background="white" paddingY="xl" hasBorderBottom>
       {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div className="mb-12 flex flex-col gap-4 md:mb-16">
         <div>
           <ScrollReveal direction="up">
-            <H2 className="text-slate-900">
-              Our Services
-            </H2>
+            <H2 className="font-editorial text-[#2A0810]">Our Services</H2>
           </ScrollReveal>
         </div>
       </div>
 
-      {/* Services Grid (All 13 Services Rendered) */}
+      {/* Alternating editorial service features, following the reference's image-led collections. */}
       {filteredServices.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {filteredServices.map((service) => (
+        <div className="space-y-6 lg:space-y-8">
+          {filteredServices.map((service, index) => (
             <SWSServiceCard
               key={service.id}
               service={service}
+              index={index}
               onViewDetails={(s) => setActiveModalService(s)}
               onBookNow={(s) => onBookNow(s)}
               onRequestQuote={(s) => onRequestQuote(s)}

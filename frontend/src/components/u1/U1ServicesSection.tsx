@@ -1,29 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { servicePagePath } from '../../config/itemSeo';
-import {
-  Camera,
-  Film,
-  Layers,
-  Sparkles,
-  ArrowRight,
-  Eye,
-  CheckCircle2,
-  Clock,
-  Heart,
-  Palette,
-  Frame,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { U1_SERVICES, U1Service } from '../../data/u1Data';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
-import { ServiceTile } from '../services/ServiceTile';
 import { ServicesSectionShimmer } from '../common/ServicesSectionShimmer';
 import { isSameDivision } from '../../services/firestore/divisions';
 import { formatCurrency } from '../../utils/currency';
 import { U1ServiceDetailModal } from './U1ServiceDetailModal';
 import { SectionContainer } from '../ui/SectionContainer';
-import { H2, Body } from '../ui/Heading';
-import { Button } from '../ui/Button';
-import { Badge } from '../ui/Badge';
+import { H2 } from '../ui/Heading';
 import { ScrollReveal } from '../motion/MotionWrappers';
 import { useAutoSlideImage } from '../../hooks/useAutoSlideImage';
 import { CrossfadeImage } from '../common/CrossfadeImage';
@@ -59,7 +44,7 @@ const U1ServiceCardImage: React.FC<{ service: U1Service }> = ({ service }) => {
         src={images[activeIndex] || service.imageUrl}
         alt={preferSavedAlt(service.imageAlt, getU1ImageAlt(service.name, service.tagline))}
         className="absolute inset-0"
-        imageClassName="transition-transform duration-700 group-hover:scale-105"
+        imageClassName="division-parallax-image transition-transform duration-700 group-hover:scale-105"
       />
       <ImageWatermark label="U1 STUDIO" />
       {images.length > 1 && (
@@ -167,29 +152,34 @@ export const U1ServicesSection: React.FC<U1ServicesSectionProps> = ({
   return (
     <SectionContainer background="white" paddingY="xl" hasBorderBottom>
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div className="mb-10 flex flex-col gap-3 sm:mb-14">
         <div>
           <ScrollReveal direction="up">
-            <H2 className="text-slate-900">
-              Visual Craftsmanship & Creative Production
-            </H2>
+            <H2 className="font-editorial text-[#171717]">Visual Craftsmanship &amp; Creative Production</H2>
           </ScrollReveal>
         </div>
       </div>
 
-      {/* Services Grid */}
+      {/* Image-led portrait packages with prices and details, following the reference studio layout. */}
       {filteredServices.length === 0 && <DivisionFilterEmptyState label="services" />}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-        {/* Cards show the image and title; details and booking open in the modal. */}
         {filteredServices.map((service) => (
-          <ServiceTile
-            key={service.id}
-            title={service.name}
-            imageAlt={preferSavedAlt(service.imageAlt, getU1ImageAlt(service.name, service.tagline))}
-            images={(service.gallery?.length ? service.gallery : [service.imageUrl]).filter(Boolean) as string[]}
-            onView={() => setActiveModalService(service)}
-            href={service.pagePath}
-          />
+          <article key={service.id} className="group overflow-hidden border border-[#E5E3D8] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#D8C84B] hover:shadow-[0_20px_50px_-30px_rgba(23,23,23,.35)]">
+            <button
+              type="button"
+              onClick={() => setActiveModalService(service)}
+              aria-label={`View details for ${service.name}`}
+              className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F1D54A]"
+            >
+              <U1ServiceCardImage service={service} />
+              <div className="p-5 sm:p-6">
+                <h3 className="font-editorial text-xl font-semibold leading-snug text-[#171717] sm:text-2xl">{service.name}</h3>
+                <span className="mt-5 inline-flex items-center gap-1.5 border-t border-[#EEECE4] pt-4 text-sm font-semibold text-[#171717]">
+                  View service <ArrowRight aria-hidden="true" className="h-4 w-4 text-[#A18B19] transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </button>
+          </article>
         ))}
       </div>
 

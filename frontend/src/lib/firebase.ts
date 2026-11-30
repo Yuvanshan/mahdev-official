@@ -45,17 +45,27 @@ const missingFirebaseConfig = [
   ['VITE_FIREBASE_APP_ID', clientEnv.firebase.appId],
 ].filter(([, value]) => !value).map(([name]) => name);
 
-if (missingFirebaseConfig.length) {
+// Keep the local UI previewable when a developer has not copied .env.example
+// yet. Authentication and storage requests will not work with these local-only
+// placeholders, but the public pages can still render with cached/default data.
+if (missingFirebaseConfig.length && !clientEnv.isDevelopment) {
   throw new Error(`Firebase client configuration is incomplete. Set: ${missingFirebaseConfig.join(', ')}.`);
 }
 
+if (missingFirebaseConfig.length && clientEnv.isDevelopment) {
+  console.warn(
+    `[Firebase] Local preview is running without Firebase credentials. ` +
+    `Sign-in and uploads are unavailable until these are configured: ${missingFirebaseConfig.join(', ')}.`,
+  );
+}
+
 export const firebaseConfig = {
-  apiKey: clientEnv.firebase.apiKey,
-  authDomain: resolveAuthDomain(),
-  projectId: clientEnv.firebase.projectId,
-  storageBucket: clientEnv.firebase.storageBucket,
-  messagingSenderId: clientEnv.firebase.messagingSenderId,
-  appId: clientEnv.firebase.appId,
+  apiKey: clientEnv.firebase.apiKey || 'local-preview-api-key',
+  authDomain: resolveAuthDomain() || 'local-preview.firebaseapp.com',
+  projectId: clientEnv.firebase.projectId || 'local-preview',
+  storageBucket: clientEnv.firebase.storageBucket || 'local-preview.appspot.com',
+  messagingSenderId: clientEnv.firebase.messagingSenderId || '000000000000',
+  appId: clientEnv.firebase.appId || '1:000000000000:web:local-preview',
   measurementId: clientEnv.firebase.measurementId,
 };
 

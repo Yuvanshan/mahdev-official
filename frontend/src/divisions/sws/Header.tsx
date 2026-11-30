@@ -1,0 +1,145 @@
+import React, { useCallback, useState } from 'react';
+import { ChevronDown, Menu, ShoppingBag, X } from 'lucide-react';
+import type { SWSService } from '../../data/swsData';
+import { useCart } from '../../context/CartContext';
+import { useDrawerLock } from './hooks';
+import { NAV_PAGES, PAGE_LABELS, SISTER_SITES, pageHref, type PageNav, type SwsPage } from './nav';
+import { siteIdentity } from './site';
+
+interface HeaderProps extends PageNav {
+  services: SWSService[];
+  onOpenService: (service: SWSService) => void;
+  onQuote: () => void;
+}
+
+const MENU_SERVICE_COUNT = 8;
+
+/** Floating white pill header: logo, centred nav with hover dropdowns, quote link. Mobile uses a left drawer. */
+export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, onQuote }) => {
+  const { totalQuantity, openCart } = useCart();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  useDrawerLock(drawerOpen, closeDrawer);
+
+  const menuServices = services.slice(0, MENU_SERVICE_COUNT);
+  const openService = (service: SWSService) => {
+    closeDrawer();
+    onOpenService(service);
+  };
+  const current = (target: SwsPage): 'page' | undefined => (page === target ? 'page' : undefined);
+
+  return (
+    <>
+      <header className="sws-header">
+        <div className="sws-header__pill">
+          <a className="sws-logo" href={pageHref('home')} aria-label={`${siteIdentity.name} home`}>
+            <img src={siteIdentity.logoPath} alt="" width={60} height={60} />
+            <span>{siteIdentity.shortName}</span>
+          </a>
+
+          <nav className="sws-nav" aria-label="Primary">
+            <ul>
+              {NAV_PAGES.map((target) => (
+                <li key={target} className={target === 'services' ? 'sws-dropdown' : undefined}>
+                  <a href={pageHref(target)} aria-current={current(target)}>
+                    <span>{PAGE_LABELS[target]}</span>
+                    {target === 'services' && menuServices.length > 0 && <ChevronDown aria-hidden="true" />}
+                  </a>
+                  {target === 'services' && menuServices.length > 0 && (
+                    <ul>
+                      {menuServices.map((service) => (
+                        <li key={service.id}>
+                          <button type="button" onClick={() => openService(service)}>{service.name}</button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+              <li className="sws-dropdown">
+                <button type="button" aria-haspopup="true">
+                  <span>Mahdev sites</span>
+                  <ChevronDown aria-hidden="true" />
+                </button>
+                <ul>
+                  {SISTER_SITES.map((site) => (
+                    <li key={site.href}><a href={site.href}>{site.label}</a></li>
+                  ))}
+                </ul>
+              </li>
+            </ul>
+          </nav>
+
+          <div className="sws-header__actions">
+            <button type="button" className="sws-getstarted" onClick={onQuote}>
+              <span>Request a Quote</span>
+              <i className="sws-getstarted__dot" aria-hidden="true" />
+            </button>
+            <button type="button" className="sws-iconbtn" onClick={openCart} aria-label={`Open cart, ${totalQuantity} items`}>
+              <ShoppingBag aria-hidden="true" />
+              {totalQuantity > 0 && <span className="sws-iconbtn__count">{totalQuantity}</span>}
+            </button>
+            <button
+              type="button"
+              className="sws-iconbtn sws-burger"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={drawerOpen}
+              aria-controls="sws-drawer"
+            >
+              <Menu aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className={`sws-overlay ${drawerOpen ? 'is-open' : ''}`} onClick={closeDrawer} aria-hidden="true" />
+      <aside id="sws-drawer" className={`sws-drawer ${drawerOpen ? 'is-open' : ''}`} aria-label="Menu">
+        <div className="sws-drawer__head">
+          <img src={siteIdentity.logoPath} alt="" width={40} height={40} />
+          <button type="button" className="sws-iconbtn" onClick={closeDrawer} aria-label="Close menu"><X aria-hidden="true" /></button>
+        </div>
+        <nav className="sws-drawer__body" aria-label="Mobile">
+          {NAV_PAGES.map((target) => (
+            <a key={target} className="sws-drawer__link" href={pageHref(target)} aria-current={current(target)} onClick={closeDrawer}>
+              {PAGE_LABELS[target]}
+            </a>
+          ))}
+          {menuServices.length > 0 && (
+            <DrawerGroup id="services" label="Our services" open={openGroup === 'services'} onToggle={setOpenGroup}>
+              {menuServices.map((service) => (
+                <button key={service.id} type="button" onClick={() => openService(service)}>{service.name}</button>
+              ))}
+            </DrawerGroup>
+          )}
+          <DrawerGroup id="sites" label="Mahdev sites" open={openGroup === 'sites'} onToggle={setOpenGroup}>
+            {SISTER_SITES.map((site) => <a key={site.href} href={site.href}>{site.label}</a>)}
+          </DrawerGroup>
+        </nav>
+        <div className="sws-drawer__foot">
+          <button type="button" className="sws-cta sws-cta--block" onClick={() => { closeDrawer(); onQuote(); }}>Request a Quote</button>
+        </div>
+      </aside>
+    </>
+  );
+};
+
+interface DrawerGroupProps {
+  id: string;
+  label: string;
+  open: boolean;
+  onToggle: (id: string | null) => void;
+  children: React.ReactNode;
+}
+
+/** A collapsible group in the mobile drawer. */
+const DrawerGroup: React.FC<DrawerGroupProps> = ({ id, label, open, onToggle, children }) => (
+  <div className="sws-group">
+    <button type="button" className="sws-group__btn" aria-expanded={open} onClick={() => onToggle(open ? null : id)}>
+      <span>{label}</span>
+      <i className="sws-chevron" aria-hidden="true" />
+    </button>
+    {open && <div className="sws-group__items">{children}</div>}
+  </div>
+);

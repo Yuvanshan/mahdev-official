@@ -4103,12 +4103,23 @@ button:not(:disabled):active, [role="button"]:active { transform: scale(0.97); }
       from { transform: translateY(-4%); }
       to { transform: translateY(8%); }
     }
-    .overflow-hidden > img.object-cover,
-    .overflow-hidden > picture > img.object-cover {
+    @keyframes division-image-parallax {
+      from { translate: 0 -4%; scale: 1.08; }
+      to { translate: 0 4%; scale: 1.08; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .division-parallax-image {
+        animation: division-image-parallax linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+    }
+    .overflow-hidden > img.object-cover:not(.division-parallax-image),
+    .overflow-hidden > picture > img.object-cover:not(.division-parallax-image) {
       animation: brand-parallax linear both;
       animation-timeline: view();
     }
-    .home-video-hero video, .division-video-hero video {
+    .home-video-hero video {
       animation: brand-parallax-slow linear both;
       animation-timeline: scroll(root);
       animation-range: 0 100vh;
@@ -4118,6 +4129,7 @@ button:not(:disabled):active, [role="button"]:active { transform: scale(0.97); }
 
 @media (prefers-reduced-motion: reduce) {
   .public-scroll-card:hover, .overflow-hidden:hover > img { transform: none; scale: 1; }
+  .division-parallax-image { animation: none !important; translate: none !important; scale: none !important; }
 }
 
 @keyframes faq-answer-enter {
@@ -4149,4 +4161,260 @@ a[href] {
     transform: none;
     translate: none;
   }
+}
+
+/* Division-specific identity layers used by the subdomain homepages. */
+#root:has(.u1-site) {
+  --color-blue-50: #fffdf5; --color-blue-100: #fff7d3; --color-blue-200: #f5e7a0;
+  --color-blue-300: #edd765; --color-blue-400: #e4c83e; --color-blue-500: #d8b900;
+  --color-blue-600: #171717; --color-blue-700: #111111; --color-blue-800: #090909;
+  --color-blue-900: #050505; --color-blue-950: #000000;
+  --color-slate-50: #ffffff; --color-slate-100: #f7f7f5; --color-slate-200: #e7e7e3;
+  --color-slate-300: #d0d0ca; --color-slate-400: #8e8e88; --color-slate-500: #666660;
+  --color-slate-600: #474742; --color-slate-700: #30302d; --color-slate-800: #1e1e1c;
+  --color-slate-900: #111111; --color-slate-950: #050505;
+  --color-amber-300: #F1D54A; --color-amber-400: #E8CB39; --color-amber-500: #D6B72A;
+}
+.u1-site { background: #ffffff; color: #111111; }
+#root:has(.u1-site) [class*="text-[#861F31]"] { color: #111111 !important; }
+#root:has(.u1-site) [class*="bg-[#861F31]"] { background-color: #111111 !important; }
+#root:has(.u1-site) [class*="border-[#861F31]"] { border-color: #F1D54A !important; }
+.u1-site .text-blue-600, .u1-site .text-blue-700, .u1-site .text-indigo-600 { color: #111111; }
+.u1-site .bg-blue-600, .u1-site .bg-indigo-600 { background-color: #111111; }
+
+#root:has(.mart-site) {
+  --color-blue-50: #f5f8ff; --color-blue-100: #e8efff; --color-blue-200: #cbdcff;
+  --color-blue-300: #9dbdff; --color-blue-400: #6798ff; --color-blue-500: #3f80f5;
+  --color-blue-600: #2874F0; --color-blue-700: #1b5ecb; --color-blue-800: #174da3;
+  --color-blue-900: #153f82; --color-blue-950: #102c5a;
+  --color-indigo-500: #2874F0; --color-indigo-600: #2874F0; --color-indigo-700: #1b5ecb;
+  --color-slate-50: #f5f7fa; --color-slate-100: #eef1f5; --color-slate-900: #172337;
+  --color-amber-300: #FFE500; --color-amber-400: #FFE500; --color-amber-500: #f4d500;
+}
+#root:has(.mart-site) [class*="text-[#861F31]"] { color: #2874F0 !important; }
+#root:has(.mart-site) [class*="bg-[#861F31]"] { background-color: #2874F0 !important; }
+#root:has(.mart-site) [class*="border-[#861F31]"] { border-color: #2874F0 !important; }
+
+#root:has(.it-site) {
+  --color-blue-500: #48B6FF; --color-blue-600: #48B6FF; --color-blue-700: #248CCF;
+  --color-sky-600: #48B6FF; --color-sky-700: #48B6FF;
+}
+#root:has(.it-site) [class*="text-[#861F31]"] { color: #1D1D1D !important; }
+#root:has(.it-site) [class*="bg-[#861F31]"] { background-color: #48B6FF !important; }
+
+#root:has(.sws-site) {
+  --color-blue-600: #861F31; --color-blue-700: #6E1727; --color-amber-300: #DFC070;
+  --color-amber-400: #D4AF55; --color-amber-500: #C9A24A;
+}
+#root:has(.sws-site) .public-nav-shell { border-color: #E6DCCB; }
+#root:has(.sws-site) .division-context-notice { background: #2A0810; color: #F8F1E6; }
+#root:has(.sws-site) .division-context-title { color: #DFC070; }
+#root:has(.sws-site) .division-return-link { border-color: #8B6935; color: #F8F1E6; }
+#root:has(.sws-site) .public-site-footer { background: #2A0810; color: #F8F1E6; border-color: #8B6935; }
+#root:has(.sws-site) .public-site-footer h3,
+#root:has(.sws-site) .public-site-footer h4 { color: #F8F1E6; }
+#root:has(.sws-site) .public-site-footer a { color: #E7DCCB; }
+#root:has(.u1-site) .public-nav-shell { border-color: #E4D64B; }
+#root:has(.u1-site) .division-context-notice { background: #111111; color: #FFFFFF; }
+#root:has(.u1-site) .division-context-title { color: #F1D54A; }
+#root:has(.u1-site) .division-return-link { border-color: #F1D54A; color: #FFFFFF; }
+#root:has(.u1-site) .public-site-footer { background: #111111; color: #FFFFFF; border-color: #F1D54A; }
+#root:has(.u1-site) .public-site-footer h3,
+#root:has(.u1-site) .public-site-footer h4 { color: #FFFFFF; }
+#root:has(.u1-site) .public-site-footer a { color: #F1D54A; }
+#root:has(.it-site) .public-nav-shell { border-color: #D7E7F2; }
+#root:has(.it-site) .division-context-notice { background: #1D1D1D; color: #FFFFFF; }
+#root:has(.it-site) .division-context-title { color: #48B6FF; }
+#root:has(.it-site) .division-return-link { border-color: #48B6FF; color: #FFFFFF; }
+#root:has(.it-site) .public-site-footer { background: #1D1D1D; color: #FFFFFF; border-color: #48B6FF; }
+#root:has(.it-site) .public-site-footer h3,
+#root:has(.it-site) .public-site-footer h4 { color: #FFFFFF; }
+#root:has(.it-site) .public-site-footer a { color: #48B6FF; }
+#root:has(.mart-site) .public-nav-shell { border-color: #D5E1F4; }
+#root:has(.mart-site) .division-context-notice { background: #172337; color: #FFFFFF; }
+#root:has(.mart-site) .division-context-title { color: #FFE500; }
+#root:has(.mart-site) .division-return-link { border-color: #FFE500; color: #FFFFFF; }
+#root:has(.mart-site) .public-site-footer { background: #172337; color: #FFFFFF; border-color: #2874F0; }
+#root:has(.mart-site) .public-site-footer h3,
+#root:has(.mart-site) .public-site-footer h4 { color: #FFFFFF; }
+#root:has(.mart-site) .public-site-footer a { color: #FFE500; }
+
+/* Sign-in panels inherit the brand of the host division. */
+.auth-shell--u1 { background: #F7F7F5; }
+.auth-shell--u1 .auth-shell__brand-panel { background: linear-gradient(135deg, #050505, #171717 70%, #33301A); box-shadow: 0 25px 60px -25px rgb(0 0 0 / 35%); }
+.auth-shell--u1 .auth-shell__icon-mark { background: linear-gradient(135deg, #111111, #F1D54A); color: #111111; }
+.auth-shell--u1 [class*="text-[#861F31]"] { color: #111111 !important; }
+.auth-shell--u1 [class*="bg-[#861F31]"] { background-color: #111111 !important; }
+.auth-shell--u1 [class*="border-[#861F31]"] { border-color: #F1D54A !important; }
+.auth-shell--it .auth-shell__brand-panel { background: linear-gradient(135deg, #1D1D1D 0%, #252525 58%, #48B6FF 140%); }
+.auth-shell--it .auth-shell__icon-mark { background: linear-gradient(135deg, #1D1D1D, #48B6FF); }
+.auth-shell--it [class*="text-[#861F31]"] { color: #1D1D1D !important; }
+.auth-shell--it [class*="bg-[#861F31]"] { background-color: #48B6FF !important; }
+.auth-shell--it [class*="border-[#861F31]"] { border-color: #48B6FF !important; }
+.auth-shell--mart .auth-shell__brand-panel { background: linear-gradient(135deg, #102C5A, #2874F0); }
+.auth-shell--mart .auth-shell__icon-mark { background: linear-gradient(135deg, #2874F0, #FFE500); color: #102C5A; }
+.auth-shell--mart [class*="text-[#861F31]"] { color: #2874F0 !important; }
+.auth-shell--mart [class*="bg-[#861F31]"] { background-color: #2874F0 !important; }
+.auth-shell--mart [class*="border-[#861F31]"] { border-color: #2874F0 !important; }
+.auth-shell--travels .auth-shell__brand-panel { background: linear-gradient(135deg, #102820, #1B765C); }
+.auth-shell--travels .auth-shell__icon-mark { background: linear-gradient(135deg, #1B765C, #9CC9AA); }
+
+/* Keep each division's hero lighting and accent gradients aligned with its
+   reference brand. The shared hero defaults to Mahdev maroon, so U1 needs its
+   own neutral black treatment and the studio's egg-yellow accent. */
+#root:has(.sws-site) .sws-site .division-video-hero {
+  background: linear-gradient(118deg, #2A0810 0%, #5D172C 54%, #8A5A39 100%);
+}
+#root:has(.sws-site) .sws-site .division-video-hero::after {
+  background: linear-gradient(90deg, rgb(42 8 16 / 88%) 0%, rgb(42 8 16 / 68%) 38%, rgb(42 8 16 / 24%) 74%, rgb(42 8 16 / 8%) 100%);
+}
+#root:has(.u1-site) .u1-site .division-video-hero {
+  background: linear-gradient(118deg, #050505 0%, #171717 65%, #34301A 100%);
+}
+#root:has(.u1-site) .u1-site .division-video-hero::after {
+  background: linear-gradient(90deg, rgb(0 0 0 / 86%) 0%, rgb(0 0 0 / 64%) 40%, rgb(0 0 0 / 22%) 76%, rgb(0 0 0 / 8%) 100%);
+}
+#root:has(.u1-site) .u1-site :is(
+  [class*="text-yellow-"], [class*="text-amber-"], [class*="text-[#F1D54A]"],
+  [class*="text-[#E8CB39]"]
+) { color: #D6B72A !important; }
+#root:has(.u1-site) .u1-site :is(
+  [class*="bg-yellow-"], [class*="bg-amber-"], [class*="bg-[#F1D54A]"],
+  [class*="bg-[#E8CB39]"]
+) { background-color: #F1D54A !important; }
+#root:has(.u1-site) .u1-site :is(
+  [class*="border-yellow-"], [class*="border-amber-"], [class*="border-[#F1D54A]"]
+) { border-color: #F1D54A !important; }
+#root:has(.u1-site) .u1-site :is([class*="hover:bg-yellow-"], [class*="hover:bg-amber-"]):hover {
+  background-color: #E8CB39 !important;
+}
+
+/* IT follows the clean, blue-led digital agency language of the Xiteb
+   reference while keeping this division focused on its project gallery. */
+#root:has(.it-site) {
+  --it-ink: #1D1D1D;
+  --it-blue: #48B6FF;
+  --it-cyan: #8BD0FF;
+  --it-line: #D9EAF5;
+  --color-blue-500: #48B6FF;
+  --color-blue-600: #48B6FF;
+  --color-blue-700: #248CCF;
+  --color-sky-600: #48B6FF;
+  --color-sky-700: #48B6FF;
+}
+#root:has(.it-site) .it-site { background: #fff; color: var(--it-ink); }
+#root:has(.it-site) .it-projects-heading {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--it-line);
+  border-radius: 1.25rem;
+  background: linear-gradient(112deg, #fff 0%, #F4FAFE 58%, #E6F5FF 100%);
+}
+#root:has(.it-site) .it-projects-heading > div > p { color: var(--it-blue) !important; }
+#root:has(.it-site) .it-projects-heading h1 {
+  background: linear-gradient(100deg, #1D1D1D 0%, #248CCF 55%, #48B6FF 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#root:has(.it-site) .it-site article,
+#root:has(.it-site) .it-site button.group { border-color: var(--it-line); }
+#root:has(.it-site) .it-site button.group:hover {
+  border-color: #62B6E2;
+  box-shadow: 0 18px 48px -28px rgb(72 182 255 / 58%);
+}
+#root:has(.it-site) .it-site button.group > div:first-child > span {
+  color: #fff;
+  background: linear-gradient(110deg, #1D1D1D 0%, #248CCF 60%, #48B6FF 100%);
+}
+
+/* Mahdev corporate portfolio palette, sampled from the company logo. This
+   scope only activates on the main home page, leaving each division branded. */
+#root:has(.mahdev-portfolio) {
+  --mahdev-purple: #180D31;
+  --mahdev-purple-mid: #2A1747;
+  --mahdev-purple-light: #56367C;
+  --mahdev-gold: #C9A64A;
+  --mahdev-gold-light: #E5CB82;
+  --mahdev-paper: #F8F5EC;
+  --mahdev-paper-deep: #EFE9DB;
+  --ink: #211337;
+  --ink-hero: #180D31;
+  --paper: var(--mahdev-paper);
+  --surface: var(--mahdev-paper);
+  --surface-card: #FFFEFA;
+  --line: #E6DECE;
+  --line-strong: #D5C8AE;
+  --muted: #716B78;
+  --body: #4A4354;
+  --accent: var(--mahdev-purple-light);
+  --accent-soft: #EEE8F4;
+  --accent-text: var(--mahdev-purple);
+  --accent-light: var(--mahdev-gold-light);
+  --gold: var(--mahdev-gold);
+  --gold-light: var(--mahdev-gold-light);
+  --gold-dark: #8E6B20;
+  --surface-secondary: var(--mahdev-paper-deep);
+  --text-primary: #211337;
+  --text-secondary: #4A4354;
+  --border: #E6DECE;
+  --color-blue-600: var(--mahdev-purple-mid);
+  --color-blue-700: var(--mahdev-purple);
+  --color-amber-400: var(--mahdev-gold-light);
+  --color-amber-500: var(--mahdev-gold);
+}
+#root:has(.mahdev-portfolio) .public-nav-shell {
+  background-color: rgb(248 245 236 / 94%);
+  border-color: #E6DECE;
+}
+#root:has(.mahdev-portfolio) .public-nav-inner nav > a:hover,
+#root:has(.mahdev-portfolio) .public-nav-inner nav > div > div > a:hover {
+  background: #EEE8F4;
+  color: var(--mahdev-purple);
+}
+#root:has(.mahdev-portfolio) .public-site-footer {
+  background: var(--mahdev-purple);
+  color: var(--mahdev-paper);
+  border-color: var(--mahdev-gold);
+}
+#root:has(.mahdev-portfolio) .public-site-footer h3,
+#root:has(.mahdev-portfolio) .public-site-footer h4 { color: var(--mahdev-paper); }
+#root:has(.mahdev-portfolio) .public-site-footer a { color: var(--mahdev-gold-light); }
+#root:has(.mahdev-portfolio) .mahdev-portfolio {
+  color: #211337;
+  background: var(--mahdev-paper);
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-video-hero__panel {
+  background: linear-gradient(118deg, #180D31 0%, #2A1747 62%, #56367C 120%);
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-video-hero__tint {
+  background: linear-gradient(90deg, rgb(24 13 49 / 94%) 0%, rgb(24 13 49 / 84%) 34%, rgb(42 23 71 / 56%) 58%, rgb(24 13 49 / 9%) 100%);
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-hero-eyebrow,
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-hero-eyebrow span,
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-section-heading h2 em,
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-eyebrow {
+  color: var(--mahdev-gold-light);
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-video-hero__content h1 em {
+  color: var(--mahdev-gold-light);
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio :is(.home-section, .home-trust-wrap) {
+  background-color: var(--mahdev-paper);
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-trust-card {
+  border-color: var(--line-strong);
+  background: #FFFEFA;
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio :is(.home-trust-icon, .home-showcase-index, .home-showcase-category) {
+  color: var(--mahdev-purple-light);
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-showcase-item:focus-visible,
+#root:has(.mahdev-portfolio) .mahdev-portfolio .home-showcase-item.is-active {
+  background-color: #EEE8F4;
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio :is(.home-button--primary, .home-showcase-all:hover, .home-showcase-all:focus-visible) {
+  background: var(--mahdev-gold);
+  color: var(--mahdev-purple);
+}
+#root:has(.mahdev-portfolio) .mahdev-portfolio :is(.home-showcase-item, .home-showcase-photo) {
+  border-color: var(--line-strong);
 }
