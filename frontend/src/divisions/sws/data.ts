@@ -53,6 +53,37 @@ export function useSwsServices(): SWSService[] {
   }, [raw]);
 }
 
+export interface SwsHero {
+  imageUrl: string;
+  videoUrl: string;
+}
+
+/**
+ * Hero media chosen in the admin portal (Divisions > SWS). Reads `division.heroMedia` ({ type, url, poster }) when present,
+ * else the heroImageUrl / heroVideoUrl / heroMediaType fields the other division heroes use. Empty strings mean "use the bundled photo".
+ */
+export function useSwsHero(): SwsHero {
+  const { divisions } = useFirestoreDataContext();
+  return useMemo<SwsHero>(() => {
+    const record = (divisions || []).find((d) =>
+      isSameDivision(d.id, 'sws') || isSameDivision(d.slug, 'sws') || isSameDivision(text(loose(d).divisionKey), 'sws'));
+    if (!record) return { imageUrl: '', videoUrl: '' };
+    const extra = loose(record);
+    const media = loose(extra.heroMedia);
+    if (text(media.url)) {
+      return media.type === 'video'
+        ? { videoUrl: text(media.url), imageUrl: text(media.poster) }
+        : { videoUrl: '', imageUrl: text(media.url) };
+    }
+    const nested = loose(extra.hero);
+    const isImageOnly = extra.heroMediaType === 'image';
+    return {
+      videoUrl: isImageOnly ? '' : text(extra.heroVideoUrl) || text(extra.videoUrl) || text(nested.videoUrl),
+      imageUrl: text(extra.heroImageUrl) || text(extra.defaultImageUrl) || text(nested.imageUrl) || text(extra.imageUrl),
+    };
+  }, [divisions]);
+}
+
 /** Specifications arrive as a list, an object or a string; flatten to display lines. */
 function specLines(raw: unknown): string[] {
   if (Array.isArray(raw)) {

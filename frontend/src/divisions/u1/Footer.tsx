@@ -2,7 +2,7 @@ import React from 'react';
 import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteHref } from '../../config/divisionSites';
 import { COMPANY_INFO, OFFICE_LIST, SOCIAL_PROFILES, getMailtoLink, getMapSearchUrl, getTelLink } from '../../config/company';
-import { DIVISIONS } from '../../config/divisions';
+import { useDivisionContent } from '../../hooks/useDivisionContent';
 import { pageHref } from './hooks';
 import { legalPages, siteIdentity } from './site';
 
@@ -15,6 +15,9 @@ const routeClick = (onNavigate: (route: string) => void, path: string) => (event
   onNavigate(path);
 };
 
+/** Tagline from the admin-edited division record. */
+const Tagline: React.FC = () => <p>{useDivisionContent('u1').tagline}</p>;
+
 export const Footer: React.FC<{ serviceNames: string[]; onNavigate: (route: string) => void }> = ({ serviceNames, onNavigate }) => (
   <footer className="u1-footer">
     <div className="u1-bleed u1-footer__inner">
@@ -23,7 +26,7 @@ export const Footer: React.FC<{ serviceNames: string[]; onNavigate: (route: stri
           <a href={pageHref('home')} className="u1-logo" aria-label={`${siteIdentity.name} home`}>
             <img src={siteIdentity.logoPath} alt="" height={44} />
           </a>
-          <p>{DIVISIONS.u1.tagline}</p>
+          <Tagline />
           <div className="u1-social">
             {SOCIAL_PROFILES.filter((profile) => SOCIAL_ICONS[profile.label]).map((profile) => {
               const Icon = SOCIAL_ICONS[profile.label];

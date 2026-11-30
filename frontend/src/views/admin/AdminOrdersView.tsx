@@ -1061,7 +1061,7 @@ export const AdminOrdersView: React.FC = () => {
                 <Package className="w-4 h-4 text-blue-600" />
                 Line Items ({selectedOrder.items.length})
               </div>
-              <div className="border border-slate-200 rounded-xl overflow-hidden">
+              <div className="border border-slate-200 rounded-xl overflow-x-auto">
                 <table className="w-full text-left">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-mono">
                     <tr>

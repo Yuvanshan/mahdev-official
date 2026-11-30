@@ -13,6 +13,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { StorageCategory } from '../../types/storage';
 import { storageService } from '../../services/storageService';
 import { mediaService } from '../../services/firestore/media';
@@ -205,6 +206,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
+  useBodyScrollLock(isOpen);
   if (!isOpen) return null;
 
   const filteredPresets = MEDIA_PRESETS.filter((p) => {
@@ -311,7 +313,7 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[85dvh] animate-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="p-5 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">

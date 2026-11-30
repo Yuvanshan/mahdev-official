@@ -31,6 +31,9 @@ export interface FirestoreUser {
   customerCode?: string;
 }
 
+import type { HeroMedia } from '../../../shared/types/division.js';
+export type { HeroMedia };
+
 export type DivisionId = 'sws' | 'u1-studio' | 'it-solutions' | 'travels' | 'online-mart' | 'u1' | 'it' | 'mart';
 
 export interface FirestoreDivision {
@@ -48,6 +51,8 @@ export interface FirestoreDivision {
   heroVideoUrl?: string;
   videoUrl?: string;
   heroMediaType?: 'image' | 'video';
+  /** Canonical hero background; the older heroVideoUrl/heroImageUrl fields stay in sync with it. */
+  heroMedia?: HeroMedia;
   logoUrl?: string;
   logo?: string; // backwards compatibility
   route?: string;

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { RotateCcw, SlidersHorizontal, X } from 'lucide-react';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 /**
  * Shared left-hand slide-in filter panel used by the /services catalogue and
@@ -48,14 +49,10 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', closeOnEscape);
-    };
+    return () => window.removeEventListener('keydown', closeOnEscape);
   }, [isOpen, onClose]);
+  useBodyScrollLock(isOpen);
 
   if (typeof document === 'undefined') return null;
 

@@ -1,4 +1,4 @@
-/* U1 Studio. Layout, type scale and motion follow the measured reference; colours are black, white and egg yellow.
+/* U1 Studio. Layout, type scale and motion follow the measured reference; colours are black, white and golden yellow.
    Everything is scoped under .u1x so nothing leaks into other sites. */
 @font-face { font-family: 'U1 Montserrat'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('/fonts/u1/montserrat-latin.woff2') format('woff2'); }
 @font-face { font-family: 'U1 Cormorant'; font-style: normal; font-weight: 500 700; font-display: swap; src: url('/fonts/u1/cormorant-latin.woff2') format('woff2'); }
@@ -6,12 +6,12 @@
 
 #root .u1x {
   --u1-base: #ffffff;
-  --u1-surface: #fbf5d9;
+  --u1-surface: #f8eecb;
   --u1-ink: #111111;
   --u1-dark: #141414;
   --u1-muted: #5f5f5a;
-  --u1-egg: #f4d35e;
-  --u1-egg-deep: #a87f00;
+  --u1-egg: #d4a017; /* golden yellow; #111 on it is ~8:1 (AA/AAA) */
+  --u1-egg-deep: #8f6a00; /* >=4.5:1 on white */
   --u1-hair: rgba(17, 17, 17, 0.1);
   --u1-hair-dark: rgba(255, 255, 255, 0.12);
   --u1-ease-out: cubic-bezier(0.16, 1, 0.3, 1);

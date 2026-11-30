@@ -479,7 +479,7 @@ export const AdminCustomersView: React.FC = () => {
                 {customerOrders.length === 0 ? (
                   <p className="text-center py-8 text-slate-400">No physical or digital product orders placed yet.</p>
                 ) : (
-                  <div className="border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="border border-slate-200 rounded-xl overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-mono text-[10px] uppercase">
                         <tr>
@@ -532,7 +532,7 @@ export const AdminCustomersView: React.FC = () => {
                 {customerBookings.length === 0 ? (
                   <p className="text-center py-8 text-slate-400">No service reservations recorded.</p>
                 ) : (
-                  <div className="border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="border border-slate-200 rounded-xl overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-mono text-[10px] uppercase">
                         <tr>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 interface AdminModalProps {
   isOpen: boolean;
@@ -51,6 +52,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     }
   }, [isOpen]);
 
+  useBodyScrollLock(isOpen);
   if (!isOpen) return null;
 
   const handleRequestClose = () => {
@@ -88,7 +90,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
       <div
-        className={`bg-white rounded-2xl border border-slate-200 shadow-2xl w-full ${maxWidthClass} my-8 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-150 relative`}
+        className={`bg-white rounded-2xl border border-slate-200 shadow-2xl w-full ${maxWidthClass} my-8 overflow-hidden flex flex-col max-h-[90dvh] animate-in zoom-in-95 duration-150 relative`}
       >
         {/* Header */}
         <div className="p-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white sticky top-0 z-10">

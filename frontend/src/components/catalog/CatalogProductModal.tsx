@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -33,6 +34,7 @@ import { ImageWithShimmer } from '../ui/ImageWithShimmer';
 import { ImageZoomFrame } from '../common/ImageZoomFrame';
 import { getImageAltForPhoto, getRecordImageAlt } from '../../config/imageAlt';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 interface CatalogProductModalProps {
   product: CatalogProduct | null;
@@ -74,6 +76,7 @@ const CatalogProductModalContent: React.FC<
   const [actionSuccess, setActionSuccess] = useState(false);
   const titleId = useId();
   const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose);
+  useBodyScrollLock(true);
 
   const relatedProducts = catalogService.getRelatedProducts(product, 3);
   const missingVariantSelection = Boolean(product.variants?.options.length && !selectedVariant);
@@ -100,24 +103,26 @@ const CatalogProductModalContent: React.FC<
     openCart();
   };
 
-  return (
+  // Portalled to <body> and above every site header (the SWS header is z-997), so a transformed or
+  // stacked parent can never put the bar and its close button underneath the page chrome.
+  return createPortal(
     <AnimatePresence>
-      <div className="fixed inset-0 z-[200] overflow-y-auto bg-neutral-950/70 backdrop-blur-sm flex items-start justify-center p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] sm:items-center sm:p-6 lg:p-8">
+      <div className="sws-themed fixed inset-0 z-[1100] overflow-y-auto overscroll-contain bg-neutral-950/70 backdrop-blur-sm flex items-start justify-center p-2 pt-[max(.5rem,env(safe-area-inset-top))] pb-[max(.5rem,env(safe-area-inset-bottom))] sm:items-center sm:p-6 sm:pt-[max(1.5rem,env(safe-area-inset-top))] lg:p-8 lg:pt-[max(2rem,env(safe-area-inset-top))]">
         <motion.div
           ref={dialogRef}
           initial={{ opacity: 0, scale: 0.96, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 20 }}
           transition={{ duration: 0.25 }}
-          className="relative my-2 bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-hidden flex flex-col border border-neutral-200 sm:my-0 sm:max-h-[90vh]"
+          className="relative my-2 bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-hidden flex flex-col border border-neutral-200 sm:my-0 sm:max-h-[min(90dvh,calc(100dvh-3rem))]"
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
         >
-          {/* Top Bar with SKU & Close Button */}
-          <div className="px-6 py-4 border-b border-neutral-100 flex items-center justify-between bg-neutral-50">
-            <div className="flex items-center gap-3">
+          {/* Top Bar with SKU & Close Button: never scrolls away, the button always keeps its width */}
+          <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-4 border-b border-neutral-100 flex items-center justify-between gap-3 bg-neutral-50">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
               <span className="text-xs font-mono font-bold text-neutral-500 bg-neutral-200/80 px-2.5 py-1 rounded">
                 SKU: {selectedVariant ? selectedVariant.sku : product.sku}
               </span>
@@ -132,7 +137,7 @@ const CatalogProductModalContent: React.FC<
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-200/60 transition-colors"
+              className="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-lg text-neutral-500 hover:text-neutral-800 hover:bg-neutral-200/60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#861F31]"
               aria-label="Close dialog"
             >
               <X className="w-5 h-5" />
@@ -460,6 +465,7 @@ const CatalogProductModalContent: React.FC<
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };

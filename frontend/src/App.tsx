@@ -36,6 +36,8 @@ import {
 } from './config/adminRoutes';
 import { motion, AnimatePresence } from 'motion/react';
 import { isWhatsAppUrl } from './utils/whatsapp';
+import { isMainSiteRoute } from './utils/siteScope';
+import { MainSiteScope } from './components/layout/MainSiteScope';
 import { createAuthBridgeUrl, getMahdevSiteId } from './services/authBridgeService';
 import { AuthBridgeView } from './views/AuthBridgeView';
 
@@ -1498,6 +1500,7 @@ function AppContent() {
     <div
       className="min-h-screen flex flex-col bg-white text-slate-900 font-sans selection:bg-blue-600 selection:text-white w-full max-w-full overflow-x-hidden"
     >
+      <MainSiteScope active={!isAdminRoute && !activeDivisionSite && isMainSiteRoute(normalizedPath) && !/[?&](sku|mediaSku)=/.test(window.location.search)} />
       {/* Top Document Scroll Progress Bar */}
       {!isStandaloneComingSoon && <DocumentScrollProgress />}
       {!isAdminRoute && !activeDivisionSite && <SeasonalOverlay />}
@@ -1563,6 +1566,7 @@ function AppContent() {
       )}
       {!isAdminRoute && activeDivisionSite !== 'u1' && (
         <WhatsAppWidget
+          divisionId={activeDivisionSite}
           hideOnMobile={
             normalizedPath === '/catalog' ||
             normalizedPath === '/services' ||

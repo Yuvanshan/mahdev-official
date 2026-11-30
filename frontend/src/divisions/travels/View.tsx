@@ -3,6 +3,8 @@ import { Mail, Phone } from 'lucide-react';
 import { SEOHead } from '../../components/layout/SEOHead';
 import { Reveal, useParallax } from '../../components/portfolio/motion';
 import { OptimizedImage } from '../../components/ui/OptimizedImage';
+import { HeroVideoBackground } from '../../components/common/HeroVideoBackground';
+import { useDivisionHeroMedia } from '../../hooks/useDivisionHeroMedia';
 import { COMPANY_INFO, getMailtoLink, getTelLink } from '../../config/company';
 import { DIVISIONS } from '../../config/divisions';
 import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteHref } from '../../config/divisionSites';
@@ -19,6 +21,7 @@ interface TravelsViewProps {
 export const TravelsView: React.FC<TravelsViewProps> = () => {
   const { companySettings } = useFirestoreDataContext();
   const bgRef = useParallax<HTMLDivElement>(0.15);
+  const heroMedia = useDivisionHeroMedia('travels');
   const email = companySettings?.email || COMPANY_INFO.email;
   const phone = companySettings?.primaryPhone || COMPANY_INFO.primaryPhone;
   const otherSites = DIVISION_SITE_IDS.filter((id) => id !== 'travels');
@@ -33,13 +36,23 @@ export const TravelsView: React.FC<TravelsViewProps> = () => {
 
       <section className="relative isolate flex flex-1 items-center justify-center overflow-hidden px-[var(--page-gutter)] py-24 text-center">
         <div ref={bgRef} className="absolute inset-0 -z-10 will-change-transform">
-          <OptimizedImage
-            src={DIVISIONS.travels.imageUrl || ''}
-            alt=""
-            className="h-full w-full object-cover"
-            loading="eager"
-            sizes="100vw"
-          />
+          {heroMedia ? (
+            <HeroVideoBackground
+              videoUrl={heroMedia.type === 'video' ? heroMedia.url : undefined}
+              imageUrl={heroMedia.type === 'image' ? heroMedia.url : heroMedia.poster}
+              posterImageUrl={heroMedia.poster}
+              title={siteIdentity.name}
+              overlayGradient="subtle"
+            />
+          ) : (
+            <OptimizedImage
+              src={DIVISIONS.travels.imageUrl || ''}
+              alt=""
+              className="h-full w-full object-cover"
+              loading="eager"
+              sizes="100vw"
+            />
+          )}
         </div>
         <div className="absolute inset-0 -z-10 bg-[#0b1713]/70" />
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import {
   X,
   Calendar,
@@ -38,6 +39,8 @@ export const TravelsPackageDetailModal: React.FC<TravelsPackageDetailModalProps>
   const [activeGalleryIndex, setActiveGalleryIndex] = useState(0);
   const [openDay, setOpenDay] = useState<number | null>(1);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+
+  useBodyScrollLock(isOpen && Boolean(pkg));
 
   if (!isOpen || !pkg) return null;
 

@@ -417,10 +417,22 @@ export const firestoreDivisionsService = {
       (data as any).logo ||
       '';
 
+    // Partial saves (e.g. reorder sends only { order }) must not blank the hero or logo fields.
+    const touchesHero = ['heroVideoUrl', 'videoUrl', 'defaultImageUrl', 'heroImageUrl', 'imageUrl', 'heroMediaType', 'hero', 'heroMedia']
+      .some((key) => key in data);
+    const touchesLogo = 'logoUrl' in data || 'logo' in data;
+
     const payload = sanitizeForFirestore({
       ...data,
       id: canonicalDocId,
       divisionKey: shortId,
+      ...(touchesHero ? {
+      heroMedia: {
+        type: effectiveMediaType === 'video' && effectiveHeroVideo ? 'video' : 'image',
+        url: effectiveMediaType === 'video' && effectiveHeroVideo ? effectiveHeroVideo : effectiveHeroImage,
+        // The hero picture doubles as the poster shown before a video plays and on data saver.
+        poster: effectiveHeroImage || data.heroMedia?.poster || '',
+      },
       heroVideoUrl: effectiveHeroVideo,
       videoUrl: effectiveHeroVideo,
       defaultImageUrl: effectiveHeroImage,
@@ -428,8 +440,6 @@ export const firestoreDivisionsService = {
       fallbackImageUrl: effectiveHeroImage,
       imageUrl: effectiveHeroImage || (data as any).imageUrl,
       heroMediaType: effectiveMediaType,
-      logoUrl: effectiveLogo,
-      logo: effectiveLogo,
       hero: {
         ...((data as any).hero || {}),
         title: (data as any).heroHeadline || (data as any).hero?.title || (data as any).name || '',
@@ -442,6 +452,8 @@ export const firestoreDivisionsService = {
         videoUrl: effectiveHeroVideo || (data as any).hero?.videoUrl || '',
         mediaType: effectiveMediaType,
       },
+      } : {}),
+      ...(touchesLogo ? { logoUrl: effectiveLogo, logo: effectiveLogo } : {}),
       updatedAt: new Date().toISOString(),
     });
 

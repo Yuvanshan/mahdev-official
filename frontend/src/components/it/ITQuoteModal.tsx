@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import {
   X,
   Send,
@@ -63,6 +64,8 @@ export const ITQuoteModal: React.FC<ITQuoteModalProps> = ({
       setModalType(initialType);
     }
   }, [initialService, initialType]);
+
+  useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
 

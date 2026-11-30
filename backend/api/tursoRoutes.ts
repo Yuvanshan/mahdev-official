@@ -1275,7 +1275,8 @@ export async function handleTursoAction(
       message.endsWith('already exists.');
     return {
       status: clientError ? 400 : 500,
-      body: { success: false, error: message },
+      // Unexpected failures (SQL, connection) are logged above; never echo their text to the browser.
+      body: { success: false, error: clientError ? message : 'Database request failed.' },
     };
   }
 }

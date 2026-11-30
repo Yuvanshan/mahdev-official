@@ -227,12 +227,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
   // 1. Authentication Guard: If not authenticated, show Admin Login View immediately
   // Avoid flashing the login form while an existing session is being checked.
   if (isRestoringSession && !admin) {
-    return <div className="min-h-screen bg-slate-950" />;
+    return <div className="min-h-dvh bg-slate-950" />;
   }
 
   if (!isAuthenticated || !admin) {
     return (
-      <React.Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+      <React.Suspense fallback={<div className="min-h-dvh bg-slate-950" />}>
         <AdminLoginView onNavigate={onNavigate} onSuccess={() => setActiveSection('dashboard')} />
       </React.Suspense>
     );
@@ -353,7 +353,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/90 text-slate-900 flex font-sans antialiased">
+    <div className="min-h-dvh bg-slate-100/90 text-slate-900 flex font-sans antialiased">
       <SEOHead
         title={`Admin: ${activeSection.toUpperCase()} | Mahdev Pvt Ltd Console`}
         description="Administrative Operations Console for Mahdev Pvt Ltd enterprise management."
@@ -370,7 +370,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
 
       {/* SIDEBAR (Desktop & Mobile Drawer) */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-slate-950 text-slate-300 flex flex-col border-r border-slate-800/80 transition-transform duration-200 ease-in-out shrink-0 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-dvh w-64 bg-slate-950 text-slate-300 flex flex-col border-r border-slate-800/80 transition-transform duration-200 ease-in-out shrink-0 ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >

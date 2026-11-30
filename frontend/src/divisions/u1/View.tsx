@@ -60,7 +60,7 @@ const U1Site: React.FC<U1ViewProps> = ({ onNavigate }) => {
   const pageProps: PageProps = { services, gallery, reviews, onDetails: setDetailService, onBook: handleBook };
 
   return (
-    <div className="u1x min-h-screen">
+    <div className="u1x min-h-dvh">
       <SEOHead title={divisionSeo.title} description={divisionSeo.description} canonicalUrl={`${divisionSeo.canonicalOrigin}/`} />
       <Header page={page} onBook={() => handleBook()} />
       <Page {...pageProps} />

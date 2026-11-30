@@ -18,13 +18,13 @@
 @media (min-width: 768px) { .sws-hero__title { font-size: 48px; } }
 .sws-shine {
   display: inline-block; margin-bottom: 8px; font-size: 19.2px; font-weight: 600; line-height: 1.1; letter-spacing: 0.08em;
-  background: linear-gradient(120deg, #D4AF37, #F5E28B, #E8B4B8, #F5E28B, #D4AF37) 0% 50% / 300% 300%; -webkit-background-clip: text; background-clip: text;
-  color: transparent; -webkit-text-fill-color: transparent; text-shadow: 0 0 12px rgba(245, 226, 139, 0.25); animation: sws-shine 3.5s ease-in-out infinite;
+  background: linear-gradient(120deg, var(--sws-gold), var(--sws-gold-soft), var(--sws-gold)) 0% 50% / 300% 300%; -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent; text-shadow: 0 0 12px rgba(245, 217, 139, 0.25); animation: sws-shine 3.5s ease-in-out infinite;
 }
 @keyframes sws-shine { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-.sws-highlight { position: relative; display: inline-block; color: #FFD9DF; font-family: var(--sws-serif); font-style: italic; text-shadow: 0 2px 12px rgba(42, 8, 16, 0.6); }
-.sws-highlight::after { content: ''; position: absolute; bottom: 8px; left: 0; z-index: -1; width: 100%; height: 8px; background: rgba(212, 175, 55, 0.4); transform: rotate(-2deg); }
-.sws-hero__sub { margin-bottom: 24px; color: #E5E5E5; font-family: 'Poppins', sans-serif; font-size: 1rem; line-height: 1.8; }
+.sws-highlight { position: relative; display: inline-block; color: var(--sws-gold-soft); font-family: var(--sws-serif); font-style: italic; text-shadow: 0 2px 12px rgba(42, 8, 16, 0.6); }
+.sws-highlight::after { content: ''; position: absolute; bottom: 8px; left: 0; z-index: -1; width: 100%; height: 8px; background: rgba(201, 162, 75, 0.4); transform: rotate(-2deg); }
+.sws-hero__sub { margin-bottom: 24px; color: var(--sws-cream); font-family: 'Poppins', sans-serif; font-size: 1rem; line-height: 1.8; }
 @media (min-width: 768px) { .sws-hero__sub { font-size: 1.15rem; } }
 .sws-hero__text .sws-cta { margin-bottom: 24px; }
 .sws-scrolldown { position: absolute; bottom: 30px; left: 50%; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; color: #fff; opacity: 0.7; transform: translateX(-50%); animation: sws-bounce 2s ease infinite; }
@@ -62,7 +62,7 @@
 @media (min-width: 768px) { .sws-section-title p { margin-inline: 48px; } }
 .sws-stack { display: grid; gap: 40px; width: min(1200px, 90%); margin: 0 auto; }
 .sws-stack__item { position: sticky; top: 50px; display: grid; grid-template-columns: 1fr; grid-template-rows: 430px auto; }
-.sws-stack__fig { position: relative; grid-column: 1 / -1; grid-row: 1 / 2; overflow: hidden; border-radius: 18px; background: #eadfd6; }
+.sws-stack__fig { position: relative; grid-column: 1 / -1; grid-row: 1 / 2; overflow: hidden; border-radius: 18px; background: var(--sws-blush); }
 .sws-stack__info { display: none; }
 /* The row that gets covered shrinks from 100% to 85% as the next one slides over it (Chrome and Edge; elsewhere it simply stays full size). */
 @supports (animation-timeline: view()) {
@@ -84,13 +84,13 @@
 .sws-stack__glass .sws-stack__btn:hover { border-color: var(--sws-gold); background: transparent; color: var(--sws-gold-soft); }
 
 @media (min-width: 768px) {
-  .sws-stack__item { grid-template-columns: repeat(2, 1fr); grid-template-rows: minmax(400px, 70vh); }
+  .sws-stack__item { grid-template-columns: repeat(2, 1fr); grid-template-rows: minmax(400px, 70vh); grid-template-rows: minmax(400px, 70dvh); }
   .sws-stack__fig { grid-column: 1 / 2; grid-row: 1 / -1; }
   .sws-stack__glass { display: none; }
   .sws-stack__info { display: grid; grid-column: 2 / -1; grid-row: 1 / -1; align-content: center; height: 100%; }
 }
 @media (min-width: 920px) { .sws-stack__info { padding: 40px; } }
-.sws-stack__card { display: flex; flex-direction: column; padding: 48px 24px; border-radius: 18px; background: #fff; }
+.sws-stack__card { display: flex; flex-direction: column; padding: 48px 24px; border-radius: 18px; background: var(--sws-paper); }
 @media (min-width: 992px) { .sws-stack__card { padding: 48px; } }
 .sws2.sws-site .sws-stack__card h3 { margin-bottom: 24px; font-family: var(--sws-heading); font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 .sws-stack__card > p { margin-bottom: 48px; }
@@ -100,7 +100,7 @@
 .sws-stack__actions { margin-top: auto; }
 
 /* ---------- Statement: parallax via a fixed background, text zooms in ---------- */
-.sws-statement { position: relative; isolation: isolate; min-height: 100vh; overflow: clip; color: #fff; }
+.sws-statement { position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; overflow: clip; color: #fff; }
 .sws-statement::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(rgba(42, 8, 16, 0.4), rgba(42, 8, 16, 0.4)), var(--sws-statement-img) center / cover fixed;
@@ -111,6 +111,10 @@
 @media (min-width: 768px) {
   .sws-statement__text { font-size: 5rem; }
   .sws-statement__text span { font-size: 3.4rem; }
+}
+/* iOS Safari and most touch browsers ignore or janks on `background-attachment: fixed` while scrolling; keep it for mouse devices only. */
+@media (hover: none) and (pointer: coarse) {
+  .sws-statement::before { background-attachment: scroll; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sws-statement::before { background-attachment: scroll; }

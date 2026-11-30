@@ -6,7 +6,7 @@
 .itx-hero h1 span { color: var(--itx-green-dark); }
 .itx-lede { font-size: 24px; line-height: 39px; color: var(--itx-mute); }
 .itx-hero .itx-btn-outline { margin-top: 48px; }
-.itx-hero-media { aspect-ratio: 741 / 560; border-radius: 16px; overflow: hidden; background: #f1f0ee; }
+.itx-hero-media { position: relative; aspect-ratio: 741 / 560; border-radius: 16px; overflow: hidden; background: #f1f0ee; }
 .itx-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .itx-hero-media .itx-hero-logo { object-fit: contain; padding: 18%; }
 

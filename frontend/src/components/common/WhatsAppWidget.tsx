@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, MessageCircle, X } from 'lucide-react';
-import { MAHDEV_WHATSAPP_NUMBER, notifyWhatsAppClick } from '../../utils/whatsapp';
+import { notifyWhatsAppClick } from '../../utils/whatsapp';
+import { COMPANY_INFO, getWhatsAppUrl } from '../../config/company';
+import { DIVISIONS } from '../../config/divisions';
+import { DIVISION_SITE_BRANDING, type DivisionSiteId } from '../../config/divisionSites';
 import { useAuth } from '../../context/AuthContext';
 
 const WELCOME_SHOWN_KEY = 'mahdev:whatsapp-welcome-shown';
@@ -47,8 +50,11 @@ const playNotificationSound = () => {
   }
 };
 
-export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean }> = ({ hideOnMobile = false }) => {
+export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: DivisionSiteId }> = ({ hideOnMobile = false, divisionId }) => {
   const { user } = useAuth();
+  // Division name and number come from the division config; the main site uses the company name.
+  const brandName = divisionId ? DIVISION_SITE_BRANDING[divisionId].name : COMPANY_INFO.name;
+  const brandPhone = divisionId ? DIVISIONS[divisionId].contactPhone : COMPANY_INFO.primaryPhone;
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [hasUnreadNotice, setHasUnreadNotice] = useState(false);
@@ -115,8 +121,8 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean }> = ({ hideOnMob
   const openChat = () => {
     const name = user?.fullName?.trim().split(/\s+/)[0];
     setMessage(name
-      ? `Hi, I'm ${name}. I would like to know more about your services.`
-      : 'Hi MAHDEV, I would like to know more about your services.');
+      ? `Hi ${brandName}, I'm ${name}. I would like to know more about your services.`
+      : `Hi ${brandName}, I would like to know more about your services.`);
     dismissUnreadNotice();
     setIsOpen(true);
   };
@@ -125,7 +131,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean }> = ({ hideOnMob
     event.preventDefault();
     const cleanMessage = message.trim();
     if (!cleanMessage) return;
-    const url = `https://wa.me/${MAHDEV_WHATSAPP_NUMBER}?text=${encodeURIComponent(cleanMessage)}`;
+    const url = getWhatsAppUrl(brandPhone, cleanMessage);
     notifyWhatsAppClick();
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -147,7 +153,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean }> = ({ hideOnMob
         <section
           role="dialog"
           aria-modal="false"
-          aria-label="MAHDEV WhatsApp support"
+          aria-label={`${brandName} WhatsApp support`}
           className="whatsapp-panel w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-[1.4rem]"
         >
           <div className="whatsapp-panel-header">
@@ -155,7 +161,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean }> = ({ hideOnMob
               <WhatsAppMark className="h-6 w-6 fill-current" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold tracking-wide">MAHDEV Support</p>
+              <p className="truncate text-sm font-bold tracking-wide">{brandName} Support</p>
               <p className="mt-1 flex items-center gap-1.5 text-[11px] text-white/75">
                 <span className="whatsapp-online-dot" /> Here to help you
               </p>
@@ -210,7 +216,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean }> = ({ hideOnMob
       {hasUnreadNotice && !isOpen && (
         <div className="whatsapp-popup-notification">
           <button type="button" onClick={openChat} className="whatsapp-popup-body" aria-label="Open WhatsApp chat">
-            <span className="whatsapp-popup-title">MAHDEV Support</span>
+            <span className="whatsapp-popup-title">{brandName} Support</span>
             <span className="whatsapp-popup-text">Hi! How can we help you today?</span>
           </button>
           <button type="button" onClick={dismissUnreadNotice} aria-label="Close notification" className="whatsapp-popup-close">
@@ -222,7 +228,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean }> = ({ hideOnMob
       <button
         type="button"
         onClick={isOpen ? () => setIsOpen(false) : openChat}
-        aria-label={isOpen ? 'Close WhatsApp support' : 'Chat with Mahdev on WhatsApp'}
+        aria-label={isOpen ? 'Close WhatsApp support' : `Chat with ${brandName} on WhatsApp`}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         className="whatsapp-launcher flex h-14 w-14 items-center justify-center rounded-full text-white transition duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-4"

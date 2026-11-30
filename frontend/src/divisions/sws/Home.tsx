@@ -1,7 +1,9 @@
 import React from 'react';
 import type { SWSService } from '../../data/swsData';
 import { SWS_PRIMARY_HEADING } from '../../data/swsLocalSeo';
+import { HeroVideoBackground } from '../../components/common/HeroVideoBackground';
 import { Aos } from './Aos';
+import { useSwsHero } from './data';
 import { ServiceStack } from './ServiceStack';
 import { WhySection } from './WhySection';
 import { siteIdentity } from './site';
@@ -19,12 +21,16 @@ interface HomeProps {
 /** Home: glass hero, why choose us, sticky service stack, fixed-background statement. */
 export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }) => {
   const statementImage = services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
+  const hero = useSwsHero();
+  const heroImage = hero.imageUrl || HERO_IMAGE;
 
   return (
     <>
       <section className="sws-hero">
         <div className="sws-hero__bg" aria-hidden="true">
-          <img src={HERO_IMAGE} alt="" fetchPriority="high" decoding="async" />
+          {hero.videoUrl
+            ? <HeroVideoBackground videoUrl={hero.videoUrl} posterImageUrl={heroImage} title="" />
+            : <img src={heroImage} alt="" fetchPriority="high" decoding="async" />}
         </div>
         <div className="sws-container sws-hero__wrap">
           <Aos variant="fade-down" duration={1500} className="sws-hero__text">

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Crosshair, X } from 'lucide-react';
+import { lockBodyScroll } from '../../hooks/useBodyScrollLock';
 
 const DESKTOP_ZOOM_SCALE = 2.2;
 const LIGHTBOX_ZOOM_SCALE = 2.2;
@@ -59,14 +60,13 @@ export const ImageZoomFrame: React.FC<ImageZoomFrameProps> = ({
 
   useEffect(() => {
     if (!lightboxSrc) return;
-    const previousOverflow = document.body.style.overflow;
+    const releaseScrollLock = lockBodyScroll();
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setLightboxSrc('');
     };
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', closeOnEscape);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
       window.removeEventListener('keydown', closeOnEscape);
       pointersRef.current.clear();
       pinchStartRef.current = null;

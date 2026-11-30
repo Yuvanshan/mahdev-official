@@ -23,7 +23,9 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 /* The shared scroll-reveal (MotionWrappers) tags every <section>; SWS runs its own motion, so neutralise it. */
 .sws2 :is(.public-scroll-section, .public-scroll-card, .public-scroll-heading) { opacity: 1; transform: none; transition: none; will-change: auto; }
 
-.sws2 {
+/* The whole SWS palette: maroon, gold and off-white (plus text tones taken from them). body.sws-own-chrome also reaches
+   the pop-ups portalled to <body> (service details, cart), so nothing on SWS falls back to another division's colours. */
+.sws2, body.sws-own-chrome {
   --sws-maroon: #6B0F1A;
   --sws-maroon-deep: #45090F;
   --sws-maroon-soft: #8E1B2C;
@@ -34,10 +36,23 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
   --sws-blush: #F7EFEA;
   --sws-ink: #2F2527;
   --sws-muted: #6B5E60;
+  --sws-gold-deep: #B38A25; /* gold used in text gradients */
+  --sws-paper: #FFFCF7; /* off-white for cards and panels */
+  --sws-line: rgba(201, 162, 75, 0.35); /* hairlines and borders */
+  --sws-wash: rgba(201, 162, 75, 0.14); /* hover and pressed tint */
+  /* Shared components colour themselves from --electric-blue; point it at maroon (seasonal themes would otherwise tint SWS). */
+  --electric-blue: var(--sws-maroon);
+  --electric-blue-hover: var(--sws-maroon-soft);
+  --electric-blue-dark: var(--sws-maroon-deep);
+  --electric-blue-deep: var(--sws-maroon-deep);
+  --electric-blue-soft: var(--sws-blush);
+}
+
+.sws2 {
   --sws-heading: 'Montserrat', sans-serif;
   --sws-serif: 'Playfair Display', Georgia, serif;
   --sws-body: 'Lato', sans-serif;
-  background: #fff;
+  background: var(--sws-paper);
   color: var(--sws-ink);
   font-family: var(--sws-body);
   font-size: 16px;
@@ -60,7 +75,7 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 .sws2.sws-site .sws-h2 { font-family: var(--sws-heading); font-size: 2rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 8px; }
 .sws2.sws-site .sws-h2--lg { font-size: 2.5rem; line-height: 1.2; margin-bottom: 15px; }
 /* Gold-to-maroon text gradient used on section headings. */
-.sws-gradient-text { background: linear-gradient(92.7deg, #B38A25 -1.37%, var(--sws-maroon) 78.71%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.sws-gradient-text { background: linear-gradient(92.7deg, var(--sws-gold-deep) -1.37%, var(--sws-maroon) 78.71%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 
 /* ---------- Focus ---------- */
 .sws2 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--sws-maroon); outline-offset: 3px; border-radius: 6px; }
@@ -68,24 +83,24 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 /* ---------- Buttons ---------- */
 .sws-cta {
   position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 12px 26px; overflow: hidden;
-  border: 0; border-radius: 999px; background: linear-gradient(120deg, #C9A24D, #F5D98B, #C9A24D); color: #111;
+  border: 0; border-radius: 999px; background: linear-gradient(120deg, var(--sws-gold), var(--sws-gold-soft), var(--sws-gold)); color: var(--sws-maroon-deep);
   font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 30px rgba(107, 15, 26, 0.25);
   transition: transform 0.35s, box-shadow 0.35s;
 }
 .sws-cta::before { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%); transform: translateX(-100%); }
 .sws-cta:hover::before { animation: sws-shimmer 1.2s ease 1 forwards; }
 .sws-cta:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 45px rgba(107, 15, 26, 0.45); }
-.sws-cta--block { display: block; width: 100%; padding: 0.9rem; background: linear-gradient(135deg, #C9A24B, var(--sws-maroon)); color: #fff; text-align: center; box-shadow: 0 8px 20px rgba(107, 15, 26, 0.25); }
+.sws-cta--block { display: block; width: 100%; padding: 0.9rem; background: linear-gradient(135deg, var(--sws-gold), var(--sws-maroon)); color: #fff; text-align: center; box-shadow: 0 8px 20px rgba(107, 15, 26, 0.25); }
 @keyframes sws-shimmer { to { transform: translateX(100%); } }
 
-.sws-btn { padding: 0.5rem 1rem; border: 1px solid var(--sws-gold); border-radius: 999px; background: #fff; color: var(--sws-maroon); font-weight: 700; cursor: pointer; }
-.sws-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.5rem; padding: 0.85rem 1.1rem; border: 1px solid var(--sws-gold); border-radius: 12px; background: #fff; font-size: 0.9rem; }
+.sws-btn { padding: 0.5rem 1rem; border: 1px solid var(--sws-gold); border-radius: 999px; background: var(--sws-paper); color: var(--sws-maroon); font-weight: 700; cursor: pointer; }
+.sws-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.5rem; padding: 0.85rem 1.1rem; border: 1px solid var(--sws-gold); border-radius: 12px; background: var(--sws-paper); font-size: 0.9rem; }
 
 /* ---------- Header: floating white pill ---------- */
 .sws-header { position: fixed; inset: 0 0 auto 0; z-index: 997; padding: 10px 0; }
 .sws-header__pill {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-inline: 10px; padding: 10px 5px 10px 15px;
-  border-radius: 50px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+  border-radius: 50px; background: rgba(255, 252, 247, 0.92); box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
 }
 .sws-logo { display: inline-flex; align-items: center; gap: 8px; line-height: 1; color: var(--sws-maroon); }
 .sws-logo img { height: 42px; width: 42px; border-radius: 50%; object-fit: cover; }
@@ -123,14 +138,14 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 
   .sws-dropdown > ul {
     position: absolute; top: 120%; left: 0; z-index: 99; min-width: 260px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 16px;
-    background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.02);
+    background: rgba(255, 252, 247, 0.96); backdrop-filter: blur(20px); box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.02);
     opacity: 0; visibility: hidden; transform: translateY(15px) scale(0.98); transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .sws-dropdown:hover > ul, .sws-dropdown:focus-within > ul { top: 100%; opacity: 1; visibility: visible; transform: none; }
   .sws-dropdown > ul li { margin-bottom: 2px; }
   .sws-dropdown > ul :is(a, button) {
     position: relative; display: flex; align-items: center; width: 100%; padding: 12px 16px; border: 0; border-radius: 10px; background: none;
-    color: #444; font-family: var(--sws-heading); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; transition: 0.2s;
+    color: var(--sws-ink); font-family: var(--sws-heading); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; transition: 0.2s;
   }
   .sws-dropdown > ul :is(a, button):hover, .sws-dropdown > ul :is(a, button):focus-visible {
     padding-left: 22px; background: linear-gradient(90deg, rgba(201, 162, 75, 0.14) 0%, transparent 100%); color: var(--sws-maroon);
@@ -138,42 +153,46 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
   .sws-dropdown > ul :is(a, button):hover::before { content: ''; position: absolute; left: 8px; top: 50%; width: 3px; height: 16px; border-radius: 4px; background: var(--sws-maroon); transform: translateY(-50%); }
 
   .sws-getstarted {
-    position: relative; display: inline-flex; margin-left: 30px; padding: 8px 16px; border: 0; border-radius: 50px; background: #fff; cursor: pointer;
+    position: relative; display: inline-flex; margin-left: 30px; padding: 8px 16px; border: 0; border-radius: 50px; background: var(--sws-paper); cursor: pointer;
     font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700; line-height: 1.7; transition: 0.3s;
   }
-  .sws-getstarted span { background: linear-gradient(92.7deg, #A67C1E -2.37%, var(--sws-maroon) 77.71%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-  .sws-getstarted:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(212, 175, 55, 0.3); }
+  .sws-getstarted span { background: linear-gradient(92.7deg, var(--sws-gold-deep) -2.37%, var(--sws-maroon) 77.71%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  .sws-getstarted:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(201, 162, 75, 0.3); }
   .sws-getstarted__dot { position: absolute; top: 4px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--sws-gold); animation: sws-blink 2s ease infinite; }
 }
 @media (min-width: 1400px) { .sws-header__pill { width: 1320px; } }
 @keyframes sws-blink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 
-/* ---------- Mobile drawer ---------- */
-.sws-overlay { position: fixed; inset: 0; z-index: 1040; background: rgba(0, 0, 0, 0.3); opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
-.sws-overlay.is-open { opacity: 1; visibility: visible; }
+/* ---------- Mobile drawer ----------
+   Slides on transform and fades the backdrop on opacity only (no layout work). It eases out when opening and eases in
+   when closing; `visibility` flips after the close transition so the exit is seen instead of the panel vanishing.
+   Reduced motion is handled by the rule at the bottom of this file. */
+.sws-overlay { position: fixed; inset: 0; z-index: 1040; background: rgba(69, 9, 15, 0.45); opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+.sws-overlay.is-open { opacity: 1; visibility: visible; transition: opacity 0.3s ease, visibility 0s; }
 .sws-drawer {
-  position: fixed; top: 0; bottom: 0; left: 0; z-index: 1050; display: flex; flex-direction: column; width: min(95%, 420px); background: #fff; color: #111;
-  transform: translateX(-100%); visibility: hidden; transition: transform 0.6s cubic-bezier(0.6, 0.05, 0.8, 0.4), visibility 0s 0.6s;
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 1050; display: flex; flex-direction: column; width: min(95%, 420px); background: var(--sws-paper); color: var(--sws-ink);
+  transform: translate3d(-100%, 0, 0); visibility: hidden; will-change: transform; box-shadow: none;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), box-shadow 0.3s ease, visibility 0s 0.3s;
 }
-.sws-drawer.is-open { transform: none; visibility: visible; transition: transform 0.6s cubic-bezier(0.6, 0.05, 0.8, 0.4); }
-.sws-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #dee2e6; }
+.sws-drawer.is-open { transform: none; visibility: visible; box-shadow: 8px 0 32px rgba(69, 9, 15, 0.18); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, visibility 0s; }
+.sws-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 10px 10px; border-bottom: 1px solid var(--sws-line); }
 .sws-drawer__head img { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; }
-.sws-drawer__body { flex: 1; overflow-y: auto; padding: 1.2rem; }
+.sws-drawer__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 1.2rem; }
 .sws-drawer__link { display: block; padding: 0.9rem 1rem; margin-bottom: 0.4rem; border-radius: 12px; font-size: 1rem; font-weight: 500; transition: background 0.25s; }
-.sws-drawer__link:hover { background: #f2f2f2; }
+.sws-drawer__link:hover { background: var(--sws-wash); }
 .sws-drawer__link[aria-current='page'] { color: var(--sws-maroon); font-weight: 700; }
-.sws-group { margin-bottom: 0.8rem; border-radius: 14px; background: #f8f9fa; }
+.sws-group { margin-bottom: 0.8rem; border-radius: 14px; background: var(--sws-blush); }
 .sws-group__btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0.9rem 1rem; border: 0; border-radius: 14px; background: transparent; font-size: 1rem; font-weight: 600; cursor: pointer; }
-.sws-group__btn:hover { background: #ececec; }
-.sws-chevron { width: 8px; height: 8px; border-right: 2px solid #111; border-bottom: 2px solid #111; transform: rotate(45deg); transition: transform 0.3s; }
+.sws-group__btn:hover { background: var(--sws-wash); }
+.sws-chevron { width: 8px; height: 8px; border-right: 2px solid var(--sws-ink); border-bottom: 2px solid var(--sws-ink); transform: rotate(45deg); transition: transform 0.3s; }
 .sws-group__btn[aria-expanded='true'] .sws-chevron { transform: rotate(225deg); }
 .sws-group__items { padding: 0.3rem 0 0.8rem; }
-.sws-group__items :is(a, button) { display: block; width: 100%; padding: 0.6rem 1.2rem; border: 0; border-radius: 10px; background: none; color: #333; font-size: 0.95rem; text-align: left; cursor: pointer; transition: background 0.25s; }
-.sws-group__items :is(a, button):hover { background: #ededed; }
-.sws-drawer__foot { padding: 1rem; border-top: 1px solid #dee2e6; }
+.sws-group__items :is(a, button) { display: block; width: 100%; padding: 0.6rem 1.2rem; border: 0; border-radius: 10px; background: none; color: var(--sws-ink); font-size: 0.95rem; text-align: left; cursor: pointer; transition: background 0.25s; }
+.sws-group__items :is(a, button):hover { background: var(--sws-wash); }
+.sws-drawer__foot { padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--sws-line); }
 
 /* ---------- Footer ---------- */
-.sws-footer { padding-bottom: 50px; background: #FBF3EE; font-size: 14px; line-height: 1.7; }
+.sws-footer { padding-bottom: 50px; background: var(--sws-blush); font-size: 14px; line-height: 1.7; }
 .sws-footer__top { display: grid; gap: 24px; grid-template-columns: 1fr 1fr; padding-top: 50px; border-top: 1px solid rgba(201, 162, 75, 0.25); }
 .sws-footer__about, .sws-footer__contact { grid-column: 1 / -1; }
 .sws-footer__logo { display: flex; align-items: center; margin-bottom: 25px; line-height: 1; }
@@ -199,11 +218,20 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 }
 
 /* ---------- WhatsApp button: fixed bottom-left, pulsing ring ---------- */
-.sws-whatsapp { position: fixed; bottom: 20px; left: 20px; z-index: 996; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: #25D366; color: #fff; animation: sws-pulse 1.5s ease-out infinite; }
+.sws-whatsapp { position: fixed; bottom: 20px; left: 20px; z-index: 996; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--sws-maroon); color: var(--sws-gold-soft); animation: sws-pulse 1.5s ease-out infinite; }
 .sws-whatsapp svg { width: 28px; height: 28px; }
-.sws-whatsapp::before { content: ''; position: absolute; inset: 0; border: 5px solid #25D366; border-radius: 50%; opacity: 0.75; animation: sws-ring 1.5s ease-out infinite; }
-@keyframes sws-pulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); } 80% { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); } }
+.sws-whatsapp::before { content: ''; position: absolute; inset: 0; border: 5px solid var(--sws-gold); border-radius: 50%; opacity: 0.75; animation: sws-ring 1.5s ease-out infinite; }
+@keyframes sws-pulse { 0% { box-shadow: 0 0 0 0 rgba(201, 162, 75, 0.55); } 80% { box-shadow: 0 0 0 14px rgba(201, 162, 75, 0); } }
 @keyframes sws-ring { 0% { transform: scale(1); opacity: 0.75; } 75%, 100% { transform: scale(1.8); opacity: 0; } }
+
+/* ---------- Shared pop-ups on SWS (service details, cart, product) ----------
+   Those components use Tailwind colours shared by every division. The project theme already maps blue, slate, amber and
+   the purple family to maroon, gold and sand; emerald (the WhatsApp buttons) is the one hue left over, so remap it here.
+   Scoped to .sws-themed under body.sws-own-chrome, so other divisions are untouched. Red stays for form errors. */
+body.sws-own-chrome .sws-themed :is([class*="bg-emerald-"], [class*="bg-green-"]) { background-color: var(--sws-maroon); color: #fff; }
+body.sws-own-chrome .sws-themed :is([class*="bg-emerald-"], [class*="bg-green-"]):hover { background-color: var(--sws-maroon-soft); }
+body.sws-own-chrome .sws-themed :is([class*="text-emerald-"], [class*="text-green-"]) { color: var(--sws-gold-text); }
+body.sws-own-chrome .sws-themed [class*="text-emerald-400"] { color: var(--sws-gold); }
 
 /* ---------- Reduced motion: no animation, parallax or reveal ---------- */
 @media (prefers-reduced-motion: reduce) {

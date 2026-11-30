@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { lockBodyScroll } from '../../hooks/useBodyScrollLock';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,8 +14,7 @@ export function useDialog(open: boolean, onClose: () => void, panelRef: RefObjec
     if (!open) return;
     const panel = panelRef.current;
     const opener = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = lockBodyScroll();
     const focusables = () => Array.from(panel?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
     (focusables()[0] ?? panel)?.focus();
     const onKey = (event: KeyboardEvent) => {
@@ -38,7 +38,7 @@ export function useDialog(open: boolean, onClose: () => void, panelRef: RefObjec
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
       opener?.focus?.();
     };
   }, [open, panelRef]);

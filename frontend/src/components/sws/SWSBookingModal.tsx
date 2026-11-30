@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   X,
   Calendar,
@@ -29,6 +30,7 @@ import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
 import { buildWhatsAppMessage, MAHDEV_WHATSAPP_NUMBER, notifyWhatsAppClick } from '../../utils/whatsapp';
 import { firestoreInquiriesService } from '../../services/firestore/inquiries';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 interface SWSBookingModalProps {
   isOpen: boolean;
@@ -89,7 +91,8 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
     }
   }, [initialService, initialPackage, initialRentalItem]);
 
-  if (!isOpen) return null;
+  const reduceMotion = useReducedMotion();
+  useBodyScrollLock(isOpen);
 
   const selectedSrv = selectedServiceId ? SWS_SERVICES.find((s) => s.id === selectedServiceId) : null;
   const selectedPkg = selectedPackageId ? SWS_PACKAGES.find((p) => p.id === selectedPackageId) : null;
@@ -172,15 +175,29 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
-      <div
-        className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[92vh] flex flex-col"
+    // Above the fixed SWS header (z-997) so the close button is never hidden under it; fades and scales in and out.
+    <AnimatePresence>
+      {isOpen && (
+    <motion.div
+      key="sws-booking"
+      className="fixed inset-0 z-[1100] overflow-y-auto overscroll-contain bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 pt-[max(.75rem,env(safe-area-inset-top))] pb-[max(.75rem,env(safe-area-inset-bottom))] sm:p-6"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeOut' }}
+    >
+      <motion.div
+        className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[92dvh] flex flex-col"
+        initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.97 }}
+        transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.32, 0.72, 0, 1] }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#861F31] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[var(--sws-blush)] text-[var(--sws-maroon)] flex items-center justify-center">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
@@ -200,7 +217,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-10 h-10 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close booking modal"
           >
             <X className="w-4 h-4" />
@@ -212,7 +229,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
           {isSubmitted ? (
             /* Success State */
             <div className="text-center py-6 sm:py-8 space-y-5">
-              <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border-2 border-emerald-200 animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-[var(--sws-blush)] text-[var(--sws-gold-text)] flex items-center justify-center mx-auto border-2 border-[var(--sws-gold)] animate-bounce">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
 
@@ -229,7 +246,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
               <div className="max-w-md mx-auto p-4 rounded-xl bg-slate-50 border border-slate-200 text-left space-y-2 text-xs">
                 <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                   <span className="text-slate-500">Reference ID:</span>
-                  <span className="font-mono font-bold text-[#861F31]">{inquiryRef}</span>
+                  <span className="font-mono font-bold text-[var(--sws-maroon)]">{inquiryRef}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-slate-500">Event Type:</span>
@@ -249,7 +266,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                 </div>
                 <div className="flex items-center justify-between pt-1 border-t border-slate-200/80">
                   <span className="text-slate-500">Dispatched To:</span>
-                  <span className="font-semibold text-[#861F31]">info.mahdev.lk@gmail.com</span>
+                  <span className="font-semibold text-[var(--sws-maroon)]">info.mahdev.lk@gmail.com</span>
                 </div>
               </div>
 
@@ -259,7 +276,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                   href={getFullWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold shadow-md transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--sws-maroon)] hover:bg-[var(--sws-maroon-soft)] text-white text-xs font-bold shadow-md transition-colors"
                 >
                   <MessageSquare className="w-4 h-4" />
                   <span>Chat on WhatsApp Now</span>
@@ -286,7 +303,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                   <select
                     value={eventType}
                     onChange={(e) => setEventType(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)] focus:border-[var(--sws-maroon)]"
                   >
                     <option value="Wedding">Wedding & Poruwa / Church Ceremony</option>
                     <option value="Engagement">Engagement & Ring Exchange</option>
@@ -338,7 +355,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                         setSelectedRentalId('');
                       }
                     }}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)] focus:border-[var(--sws-maroon)]"
                   >
                     <optgroup label="Turnkey Packages">
                       {SWS_PACKAGES.map((p) => (
@@ -376,7 +393,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     type="date"
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   />
                 </div>
 
@@ -388,7 +405,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     type="date"
                     value={alternateDate}
                     onChange={(e) => setAlternateDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   />
                 </div>
 
@@ -399,7 +416,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                   <select
                     value={guestCount}
                     onChange={(e) => setGuestCount(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   >
                     <option value="Under 50 Guests">Under 50 Guests (Intimate)</option>
                     <option value="50 - 150 Guests">50 - 150 Guests</option>
@@ -419,7 +436,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                   <select
                     value={venueLocation}
                     onChange={(e) => setVenueLocation(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   >
                     <option value="Colombo / Western Province">Colombo / Western Province</option>
                     <option value="Kandy / Central Province">Kandy / Central Province</option>
@@ -437,7 +454,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                   <select
                     value={budgetTier}
                     onChange={(e) => setBudgetTier(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   >
                     <option value="Essential (LKR 150,000 - 350,000)">Essential (LKR 150,000 - 350,000)</option>
                     <option value="Standard (LKR 350,000 - 800,000)">Standard (LKR 350,000 - 800,000)</option>
@@ -483,8 +500,8 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
               />
 
               {/* Notice */}
-              <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-100 flex items-center gap-2.5 text-xs text-slate-600">
-                <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
+              <div className="p-3.5 rounded-xl bg-[var(--sws-blush)] border border-[var(--sws-gold)]/40 flex items-center gap-2.5 text-xs text-slate-600">
+                <ShieldCheck className="w-4 h-4 text-[var(--sws-maroon)] shrink-0" />
                 <span>
                   No immediate online payment required. SWS will issue a tailored scope specification & date lock confirmation.
                 </span>
@@ -501,7 +518,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                   type="submit"
                   leftIcon={<Calendar className="w-3.5 h-3.5" />}
                   rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-                  className="text-xs font-bold shadow-md shadow-blue-500/20"
+                  className="text-xs font-bold shadow-md shadow-black/10"
                 >
                   {isQuoteMode ? 'Submit Quote Request' : 'Confirm & Reserve Consultation'}
                 </Button>
@@ -509,7 +526,9 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
             </form>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { U1PortfolioItem } from '../../data/u1Data';
 import { getU1ImageAlt } from '../../data/u1LocalSeo';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { inquireMediaAssetOnWhatsApp, shareMediaAsset } from '../../utils/mediaShare';
 
 /** Full-screen viewer on a blurred 90% black backdrop. Arrow keys move, Escape closes, a click outside the photo closes, focus stays inside. */
@@ -18,14 +19,12 @@ export const Lightbox: React.FC<{
   const last = items.length - 1;
   const go = (step: number) => onIndex(index + step > last ? 0 : index + step < 0 ? last : index + step);
 
-  // Move focus in on open and back to the opener on close; lock page scroll.
+  // Move focus in on open and back to the opener on close.
+  useBodyScrollLock(true); // mounted only while open
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = previous;
       opener?.focus?.();
     };
   }, []);

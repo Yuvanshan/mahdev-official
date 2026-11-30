@@ -2,7 +2,7 @@ import React from 'react';
 import { Facebook, Globe, Instagram, Linkedin, Youtube, type LucideIcon } from 'lucide-react';
 import { COMPANY_INFO, SOCIAL_PROFILES, getMailtoLink, getTelLink } from '../../config/company';
 import { useSwsServices } from './data';
-import { NAV_PAGES, PAGE_LABELS, SISTER_SITES, pageHref } from './nav';
+import { NAV_PAGES, PAGE_LABELS, pageHref } from './nav';
 import { legalPages, siteIdentity } from './site';
 
 const TOP_SERVICE_COUNT = 5;
@@ -37,8 +37,8 @@ export const Footer: React.FC = () => {
         <div className="sws-footer__links">
           <h2>Useful Links</h2>
           <ul>
+            {/* The six site pages only: the other Mahdev sites live in the header's "Mahdev sites" menu. */}
             {NAV_PAGES.map((page) => <li key={page}><a href={pageHref(page)}>{PAGE_LABELS[page]}</a></li>)}
-            {SISTER_SITES.map((site) => <li key={site.href}><a href={site.href}>{site.label}</a></li>)}
           </ul>
         </div>
 

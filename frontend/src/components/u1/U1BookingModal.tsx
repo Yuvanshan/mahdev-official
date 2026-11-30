@@ -20,6 +20,7 @@ import { Input } from '../ui/Input';
 import { Textarea } from '../ui/Textarea';
 import { buildWhatsAppMessage, MAHDEV_WHATSAPP_NUMBER, notifyWhatsAppClick } from '../../utils/whatsapp';
 import { firestoreInquiriesService } from '../../services/firestore/inquiries';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 interface U1BookingModalProps {
   isOpen: boolean;
@@ -66,6 +67,7 @@ export const U1BookingModal: React.FC<U1BookingModalProps> = ({
     }
   }, [initialService, initialPackage]);
 
+  useBodyScrollLock(isOpen);
   if (!isOpen) return null;
 
   const selectedPkg = selectedPackageId ? U1_PACKAGES.find((p) => p.id === selectedPackageId) : null;
@@ -148,7 +150,7 @@ export const U1BookingModal: React.FC<U1BookingModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
       <div
-        className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[92vh] flex flex-col"
+        className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[92dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

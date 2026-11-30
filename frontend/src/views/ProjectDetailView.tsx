@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import {
   ArrowLeft,
   ArrowRight,
@@ -44,6 +45,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
 }) => {
   const { portfolio, divisions, isInitialLoading, isReady } = useFirestoreDataContext();
   const [activeGalleryImage, setActiveGalleryImage] = useState<string | null>(null);
+  useBodyScrollLock(Boolean(activeGalleryImage));
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });

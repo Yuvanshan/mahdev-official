@@ -1,7 +1,6 @@
 import React from 'react';
 import { Facebook, Instagram, Mail, MapPin, Phone, Clock } from 'lucide-react';
 import { COMPANY_INFO, OFFICE_LIST, SOCIAL_PROFILES, getMailtoLink, getMapSearchUrl, getTelLink } from '../../config/company';
-import { DIVISIONS } from '../../config/divisions';
 import { getU1ImageAlt } from '../../data/u1LocalSeo';
 import type { U1PortfolioItem, U1Service } from '../../data/u1Data';
 import { getDivisionWhatsAppUrl } from '../../utils/whatsapp';
@@ -19,6 +18,8 @@ import { WhyStepper } from './WhyStepper';
 import type { DataState, U1Review } from './data';
 import { Reveal, WhatsAppIcon } from './ui';
 import { siteIdentity } from './site';
+import { useDivisionContent } from '../../hooks/useDivisionContent';
+import { useDivisionHeroMedia } from '../../hooks/useDivisionHeroMedia';
 
 const FALLBACK_HERO = '/assets/u1_studio_hero_poster.webp';
 
@@ -45,6 +46,8 @@ const PageTitle: React.FC<{ title: string; sub?: string }> = ({ title, sub }) =>
 
 export const HomePage: React.FC<PageProps> = ({ services, gallery, reviews, onDetails, onBook }) => {
   const items = galleryItems(gallery);
+  const heroMedia = useDivisionHeroMedia('u1');
+  const content = useDivisionContent('u1');
   const slides: HeroSlide[] = items.slice(0, 5).map((item) => ({
     id: item.id,
     src: item.imageUrl,
@@ -53,13 +56,15 @@ export const HomePage: React.FC<PageProps> = ({ services, gallery, reviews, onDe
     accent: item.title,
   }));
   // Before the gallery loads (or if it is empty) the existing hero poster keeps the page from looking blank.
-  const heroSlides = slides.length > 0 ? slides : [{ id: 'poster', src: FALLBACK_HERO, alt: 'U1 Studio Photography & Cinema', title: 'U1 Studio', accent: 'Every frame tells a story' }];
+  const heroSlides = heroMedia
+    ? [{ id: 'media', src: '', alt: siteIdentity.name, title: siteIdentity.name, accent: content.tagline.split('...')[0] }]
+    : slides.length > 0 ? slides : [{ id: 'poster', src: FALLBACK_HERO, alt: 'U1 Studio Photography & Cinema', title: 'U1 Studio', accent: 'Every frame tells a story' }];
 
   return (
     <>
-      <Hero slides={heroSlides} />
+      <Hero slides={heroSlides} media={heroMedia} />
       <IntroStack items={items.length > 8 ? items.slice(5, 9) : items.slice(0, 4)} />
-      <Stats items={DIVISIONS.u1.stats} />
+      <Stats items={content.stats} />
       <Marquee words={serviceNames(services)} />
       <ServiceCards state={services} onDetails={onDetails} />
       <WhyStepper />
@@ -99,7 +104,7 @@ export const GalleryPage: React.FC<PageProps> = ({ gallery, onBook }) => (
 );
 
 export const AboutPage: React.FC<PageProps> = ({ gallery }) => {
-  const about = DIVISIONS.u1;
+  const about = useDivisionContent('u1');
   const image = galleryItems(gallery)[0]?.imageUrl ?? '/assets/u1_studio_hero_poster.webp';
   return (
     <>

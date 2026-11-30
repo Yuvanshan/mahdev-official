@@ -10,6 +10,7 @@ import { getImageAlt } from '../../config/imageAlt';
 import { divisionIdFromName, startOnlineBooking, type OnlineBookingKind } from '../../utils/onlineBooking';
 import { useOnlineBookingEnabled } from '../../hooks/useOnlineBookingEnabled';
 import { useCart } from '../../context/CartContext';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 export interface ServiceDetails {
   title: string;
@@ -121,15 +122,12 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
       if (event.key === 'PageDown') navigationRef.current?.onNext();
       if (event.key === 'PageUp') navigationRef.current?.onPrevious();
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, itemKey, onClose]);
+
+  useBodyScrollLock(isOpen);
 
   if (!service || typeof document === 'undefined') return null;
 
@@ -168,7 +166,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[200] flex justify-center overflow-hidden overscroll-contain bg-slate-950/80 backdrop-blur-sm lg:items-center lg:p-8 xl:p-10"
+      className="sws-themed fixed inset-0 z-[1100] flex justify-center overflow-hidden overscroll-contain bg-slate-950/80 backdrop-blur-sm lg:items-center lg:p-8 xl:p-10"
       onClick={onClose}
     >
       <div
@@ -182,7 +180,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="fixed right-3 top-3 z-20 rounded-full bg-white/95 p-2 text-slate-900 shadow-md hover:bg-white lg:absolute"
+          className="fixed right-3 top-[max(.75rem,env(safe-area-inset-top))] z-20 rounded-full bg-white/95 p-2 text-slate-900 shadow-md hover:bg-white lg:absolute"
         >
           <X className="h-5 w-5" />
         </button>

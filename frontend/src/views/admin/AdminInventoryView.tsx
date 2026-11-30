@@ -567,7 +567,7 @@ export const AdminInventoryView: React.FC = () => {
           {adjustmentLogs.length === 0 ? (
             <p className="text-center py-8 text-slate-400">No stock adjustment entries logged yet.</p>
           ) : (
-            <div className="border border-slate-200 rounded-xl overflow-hidden max-h-96 overflow-y-auto">
+            <div className="border border-slate-200 rounded-xl max-h-96 overflow-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-mono text-[10px] uppercase sticky top-0">
                   <tr>

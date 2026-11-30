@@ -4,6 +4,8 @@ import { formatLKR } from '../../../utils/currency';
 import { useMartNav } from '../MartNavContext';
 import { Carousel } from './Carousel';
 import { ProductImage } from './ProductImage';
+import { HeroVideoBackground } from '../../../components/common/HeroVideoBackground';
+import { useDivisionHeroMedia } from '../../../hooks/useDivisionHeroMedia';
 
 interface BannerSliderProps {
   /** Products to feature; only the ones with a photo are used. */
@@ -16,7 +18,22 @@ const AUTOPLAY_MS = 3000;
 /** Home banner. There is no admin-managed banner for Mart, so each slide is a real product (no invented copy). */
 export const BannerSlider: React.FC<BannerSliderProps> = ({ products }) => {
   const { go, hrefFor } = useMartNav();
+  const media = useDivisionHeroMedia('mart');
   const slides = products.filter((p) => p.imageUrl).slice(0, MAX_SLIDES);
+  // An admin-set hero image or video replaces the product slides.
+  if (media) {
+    return (
+      <section className="mx-banner" aria-label="Featured">
+        <HeroVideoBackground
+          videoUrl={media.type === 'video' ? media.url : undefined}
+          imageUrl={media.type === 'image' ? media.url : media.poster}
+          posterImageUrl={media.poster}
+          title="Mahdev Online Mart"
+          overlayGradient="subtle"
+        />
+      </section>
+    );
+  }
   if (slides.length === 0) return null;
 
   return (

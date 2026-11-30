@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import {
   X,
   ShoppingCart,
@@ -33,6 +34,8 @@ export const MartCartDrawer: React.FC<MartCartDrawerProps> = ({
   onRemoveItem,
   onClearCart,
 }) => {
+  useBodyScrollLock(isOpen);
+
   if (!isOpen) return null;
 
   const subtotal = items.reduce((acc, item) => acc + item.itemTotal, 0);

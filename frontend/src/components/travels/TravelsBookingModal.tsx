@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import {
   X,
   Compass,
@@ -70,6 +71,8 @@ export const TravelsBookingModal: React.FC<TravelsBookingModalProps> = ({
       setTransportPreference(initialVehicle.id);
     }
   }, [initialPackage, initialTour, initialVehicle]);
+
+  useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
 

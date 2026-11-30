@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteHref } from '../../config/divisionSites';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { pageHref, useEscape, useScrolled, type U1Page } from './hooks';
 import { siteIdentity } from './site';
 import { Pill } from './ui';
@@ -26,15 +27,8 @@ export const Header: React.FC<{ page: U1Page; onBook: () => void }> = ({ page, o
   const [open, setOpen] = useState(false);
   useEscape(open, () => setOpen(false));
 
-  // Lock page scroll while the mobile menu is open.
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
+  // Shared lock: stays correct when the menu and another overlay overlap.
+  useBodyScrollLock(open);
 
   return (
     <header className={`u1-header ${open ? 'is-open' : scrolled ? 'is-scrolled' : ''}`}>

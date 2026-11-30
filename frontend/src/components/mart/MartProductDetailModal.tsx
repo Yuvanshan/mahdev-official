@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import {
   X,
   Star,
@@ -50,6 +51,7 @@ export const MartProductDetailModal: React.FC<MartProductDetailModalProps> = ({
   const [activeTab, setActiveTab] = useState<'specs' | 'desc' | 'reviews'>('desc');
   const titleId = useId();
   const dialogRef = useDialogFocus<HTMLDivElement>(isOpen, onClose);
+  useBodyScrollLock(isOpen && Boolean(product));
 
   useEffect(() => {
     setActiveImageIndex(0);

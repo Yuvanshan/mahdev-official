@@ -1,5 +1,12 @@
 export type DivisionId = 'sws' | 'u1' | 'it' | 'travels' | 'mart';
 
+/** Hero background for a division or the home page: one picture or one video, with an optional poster shown first and on data saver. */
+export interface HeroMedia {
+  type: 'image' | 'video';
+  url: string;
+  poster?: string;
+}
+
 export interface DivisionStat {
   label: string;
   value: string;
@@ -29,6 +36,7 @@ export interface DivisionConfig {
   imageUrl?: string;
   heroHeadline: string;
   heroSubheadline: string;
+  heroMedia?: HeroMedia;
   coreServices: CoreServiceFeature[];
   stats: DivisionStat[];
   contactEmail: string;

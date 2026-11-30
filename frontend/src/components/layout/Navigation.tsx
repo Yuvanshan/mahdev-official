@@ -24,6 +24,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { BrandLogo } from './BrandLogo';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { MAIN_NAV_ITEMS as ALL_NAV_ITEMS } from '../../config/navigation';
@@ -290,17 +291,13 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
 
   useEffect(() => {
     if (!isMobileMenuOpen) return;
-    const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsMobileMenuOpen(false);
     };
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', closeOnEscape);
-    };
+    return () => window.removeEventListener('keydown', closeOnEscape);
   }, [isMobileMenuOpen]);
+  useBodyScrollLock(isMobileMenuOpen);
 
   const handleLinkClick = (href: string) => {
     setIsServicesOpen(false);

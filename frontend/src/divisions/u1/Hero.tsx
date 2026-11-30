@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { U1_PRIMARY_HEADING } from '../../data/u1LocalSeo';
 import { HERO_INTERVAL_MS } from './motion';
 import { useCarousel } from './hooks';
+import { HeroVideoBackground } from '../../components/common/HeroVideoBackground';
+import type { HeroMedia } from '../../types/firestore';
 
 export interface HeroSlide {
   id: string;
@@ -15,10 +17,37 @@ export interface HeroSlide {
 }
 
 /** Full-width crossfade slider: 5s autoplay, 1.4s fade, 0.7s text fade; pauses on hover or focus. */
-export const Hero: React.FC<{ slides: HeroSlide[] }> = ({ slides }) => {
+export const Hero: React.FC<{ slides: HeroSlide[]; /** Admin-set image or video; replaces the slider when present. */ media?: HeroMedia | null }> = ({ slides, media }) => {
   const [paused, setPaused] = useState(false);
   const [tall, setTall] = useState<Record<string, boolean>>({});
   const { index, previous, next, prev, goTo } = useCarousel(slides.length, HERO_INTERVAL_MS, !paused);
+
+  if (media) {
+    // One fixed backdrop (video honours reduced motion and data saver inside HeroVideoBackground); the copy comes from the first slide.
+    const copy = slides[0];
+    return (
+      <section className="u1-hero" aria-label="Featured work">
+        <h1 className="u1-sr">{U1_PRIMARY_HEADING}</h1>
+        <div className="u1-hero__slide is-active">
+          <HeroVideoBackground
+            videoUrl={media.type === 'video' ? media.url : undefined}
+            imageUrl={media.type === 'image' ? media.url : media.poster}
+            posterImageUrl={media.poster}
+            title="U1 Studio"
+            overlayGradient="subtle"
+          />
+          {copy && (
+            <div className="u1-hero__copy" aria-hidden="true">
+              <div className="u1-hero__lines">
+                <span className="u1-hero__line">{copy.title}</span>
+                <span className="u1-hero__line u1-hero__line--accent">{copy.accent}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
