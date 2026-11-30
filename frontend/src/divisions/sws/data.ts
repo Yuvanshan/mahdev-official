@@ -12,7 +12,7 @@ import { getServiceStartingPrice } from '../../components/common/StartingPriceTa
 
 // Admin-saved records carry loosely-typed extras; read them through one narrow helper instead of `any`.
 type Loose = Record<string, unknown>;
-const loose = (value: unknown): Loose => value as Loose;
+const loose = (value: unknown): Loose => (value && typeof value === 'object' ? value : {}) as Loose;
 const text = (value: unknown, fallback = ''): string => (typeof value === 'string' && value ? value : fallback);
 
 const FALLBACK_SERVICE_FEATURES = ['Professional Consultation', 'Dedicated Stage Crew'];
