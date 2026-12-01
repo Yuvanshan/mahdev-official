@@ -41,6 +41,7 @@ import { isMainSiteRoute } from './utils/siteScope';
 import { MainSiteScope } from './components/layout/MainSiteScope';
 import { createAuthBridgeUrl, getMahdevSiteId } from './services/authBridgeService';
 import { AuthBridgeView } from './views/AuthBridgeView';
+import { DivisionUtilityChrome } from './components/common/DivisionUtilityChrome';
 
 const CHUNK_RECOVERY_KEY = 'mahdev:chunk-load-recovery';
 
@@ -1484,6 +1485,21 @@ function AppContent() {
     ['/', '/projects', '/portfolio', '/work'].includes(normalizedPath) &&
     typeof window !== 'undefined' &&
     !/[?&](sku|mediaSku)=/.test(window.location.search);
+  const isDivisionUtilityRoute = Boolean(activeDivisionSite) && (
+    normalizedPath === '/login' ||
+    normalizedPath === '/register' ||
+    normalizedPath === '/forgot-password' ||
+    normalizedPath === '/auth/action' ||
+    normalizedPath === '/auth/bridge' ||
+    normalizedPath.startsWith('/account') ||
+    normalizedPath.startsWith('/confirm-order/') ||
+    normalizedPath === '/privacy-policy' ||
+    normalizedPath === '/terms-and-conditions' ||
+    normalizedPath === '/refund-policy' ||
+    normalizedPath === '/shipping-policy' ||
+    normalizedPath === '/cookie-policy'
+  );
+  const ownsDivisionUtilityChrome = isDivisionUtilityRoute && Boolean(activeDivisionSite);
 
   return (
     <div
@@ -1506,7 +1522,7 @@ function AppContent() {
       {!isAdminRoute && !activeDivisionSite && (
         <AnnouncementBanner onNavigate={navigate} />
       )}
-      {!ownsChrome && !ownsMainChrome && (
+      {!ownsChrome && !ownsMainChrome && !ownsDivisionUtilityChrome && (
         <Navigation
           currentPath={normalizedPath}
           onNavigate={navigate}
@@ -1515,6 +1531,9 @@ function AppContent() {
       )}
 
       {/* Main Content Area with Smooth View Transitions */}
+      {ownsDivisionUtilityChrome && activeDivisionSite && (
+        <DivisionUtilityChrome divisionId={activeDivisionSite} onNavigate={navigate} position="header" />
+      )}
       <main className="flex-1 w-full max-w-full min-w-0 min-h-[100svh]" aria-live="polite">
         <AnimatePresence
           mode="wait"
@@ -1546,12 +1565,15 @@ function AppContent() {
       {!activeDivisionSite && <BottomNavigation currentPath={normalizedPath} onNavigate={navigate} />}
 
       {/* Reusable Global Footer */}
-      {!ownsChrome && !ownsMainChrome && (
+      {!ownsChrome && !ownsMainChrome && !ownsDivisionUtilityChrome && (
         <Footer
           onNavigate={navigate}
           currentPath={normalizedPath}
           divisionId={activeDivisionSite}
         />
+      )}
+      {ownsDivisionUtilityChrome && activeDivisionSite && (
+        <DivisionUtilityChrome divisionId={activeDivisionSite} onNavigate={navigate} position="footer" />
       )}
       {!isAdminRoute && (
         <WhatsAppWidget divisionId={activeDivisionSite} />

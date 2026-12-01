@@ -411,3 +411,196 @@
 #root .public-site-footer[data-division-site] .public-footer-accent {
   color: var(--division-secondary) !important;
 }
+
+/* Division utility chrome: legal, authentication and account pages use the
+   active division's brand instead of falling back to the corporate Mahdev shell. */
+.division-utility--sws {
+  --utility-accent: #6b0f1a;
+  --utility-dark: #2a0810;
+  --utility-paper: #fffaf5;
+  --utility-secondary: #d7b76b;
+}
+
+.division-utility--u1 {
+  --utility-accent: #342b25;
+  --utility-dark: #171411;
+  --utility-paper: #f8f5f0;
+  --utility-secondary: #d6bd91;
+}
+
+.division-utility--it {
+  --utility-accent: #126b4b;
+  --utility-dark: #073a2a;
+  --utility-paper: #f3f8f5;
+  --utility-secondary: #9ce0bd;
+}
+
+.division-utility--travels {
+  --utility-accent: #0e6b4f;
+  --utility-dark: #073b2c;
+  --utility-paper: #f1f7f3;
+  --utility-secondary: #b7d9bb;
+}
+
+.division-utility--mart {
+  --utility-accent: #315dc2;
+  --utility-dark: #172f69;
+  --utility-paper: #f3f6fd;
+  --utility-secondary: #b9d1ff;
+}
+
+.division-utility__header {
+  position: relative;
+  z-index: 60;
+  border-bottom: 1px solid color-mix(in srgb, var(--utility-accent) 25%, transparent);
+  background: var(--utility-paper);
+  box-shadow: 0 8px 24px -18px var(--utility-dark);
+}
+
+.division-utility__header-inner {
+  min-height: 68px;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 10px var(--page-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.division-utility__brand,
+.division-utility__footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--utility-accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.division-utility__brand img,
+.division-utility__footer-brand img {
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--utility-accent) 18%, transparent);
+  border-radius: 12px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.division-utility__brand span {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.division-utility__nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.division-utility__nav a,
+.division-utility__nav button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--utility-accent) 24%, transparent);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: #fff;
+  color: var(--utility-accent);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.division-utility__nav a svg {
+  width: 16px;
+  height: 16px;
+}
+
+.division-utility__footer {
+  border-top: 1px solid color-mix(in srgb, var(--utility-accent) 22%, transparent);
+  background: var(--utility-dark);
+  color: #fff;
+}
+
+.division-utility__footer-inner {
+  min-height: 112px;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 20px var(--page-gutter);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.division-utility__footer-brand {
+  color: #fff;
+}
+
+.division-utility__footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px 18px;
+}
+
+.division-utility__footer nav button {
+  border: 0;
+  background: transparent;
+  color: var(--utility-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.division-utility__footer p {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: color-mix(in srgb, #fff 72%, var(--utility-secondary));
+  font-size: 11px;
+}
+
+.division-utility__footer p svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 639px) {
+  .division-utility__header-inner {
+    min-height: 60px;
+    padding-inline: 12px;
+  }
+
+  .division-utility__brand img,
+  .division-utility__footer-brand img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .division-utility__nav a span {
+    display: none;
+  }
+
+  .division-utility__nav a,
+  .division-utility__nav button {
+    min-height: 40px;
+    padding-inline: 10px;
+  }
+
+  .division-utility__footer-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .division-utility__footer nav {
+    justify-content: flex-start;
+  }
+}
