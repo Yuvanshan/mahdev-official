@@ -134,7 +134,7 @@ export const AdminPortfolioView: React.FC = () => {
       deliverablesText: 'Event Production, Live Stream, Photo & Video Documentation',
       imageUrl: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
       tagsText: 'Enterprise, Production, Corporate',
-      liveUrl: 'https://mahdev.lk',
+      liveUrl: '',
       isFeatured: false,
       isActive: true,
     });
@@ -638,6 +638,20 @@ export const AdminPortfolioView: React.FC = () => {
                 <span className="text-[11px] text-slate-500">Live preview rendered.</span>
               </div>
             )}
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">Live project URL</label>
+            <input
+              type="url"
+              value={formData.liveUrl}
+              onChange={(e) => {
+                setFormData({ ...formData, liveUrl: e.target.value });
+                setIsDirty(true);
+              }}
+              placeholder="https://example.com/project"
+              className="w-full px-3 py-2 border rounded-xl border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono"
+            />
           </div>
 
           <div>

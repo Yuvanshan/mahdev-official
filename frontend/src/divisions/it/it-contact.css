@@ -2,6 +2,9 @@
 .itx-contact { padding: 64px 0 96px; }
 .itx-contact-grid { display: grid; gap: 48px; align-items: start; }
 @media (min-width: 992px) { .itx-contact-grid { grid-template-columns: 1fr 1fr; gap: 28px; } }
+#root .itx-contact .itx-h2 { font-size: clamp(24px, 7vw, 30px); line-height: 1.15; }
+@media (min-width: 768px) { #root .itx-contact .itx-h2 { font-size: 40px; line-height: 1.1; } }
+@media (min-width: 992px) { #root .itx-contact .itx-h2 { font-size: 48px; } }
 .itx-contact .itx-lede { line-height: 1.8; margin-bottom: 16px; }
 .itx-contact-item { margin-top: 16px; }
 .itx-contact-label { font-size: 17px; font-weight: 700; line-height: 30.6px; color: var(--itx-label); margin-bottom: -9px; }

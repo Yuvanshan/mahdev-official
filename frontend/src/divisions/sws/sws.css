@@ -111,7 +111,6 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 .sws-iconbtn:hover { background: rgba(107, 15, 26, 0.08); }
 .sws-iconbtn svg { width: 24px; height: 24px; }
 .sws-iconbtn__count { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--sws-maroon); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
-.sws-getstarted { display: none; }
 .sws-account { display: inline-flex; gap: 6px; width: auto; padding-inline: 9px; text-decoration: none; }
 .sws-account span { display: none; font-size: 13px; font-weight: 700; }
 
@@ -154,18 +153,10 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
   }
   .sws-dropdown > ul :is(a, button):hover::before { content: ''; position: absolute; left: 8px; top: 50%; width: 3px; height: 16px; border-radius: 4px; background: var(--sws-maroon); transform: translateY(-50%); }
 
-  .sws-getstarted {
-    position: relative; display: inline-flex; margin-left: 30px; padding: 8px 16px; border: 0; border-radius: 50px; background: var(--sws-paper); cursor: pointer;
-    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700; line-height: 1.7; transition: 0.3s;
-  }
   .sws-account { padding-inline: 11px; border: 1px solid var(--sws-line); border-radius: 999px; }
   .sws-account span { display: inline; }
-  .sws-getstarted span { background: linear-gradient(92.7deg, var(--sws-gold-deep) -2.37%, var(--sws-maroon) 77.71%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-  .sws-getstarted:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(201, 162, 75, 0.3); }
-  .sws-getstarted__dot { position: absolute; top: 4px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--sws-gold); animation: sws-blink 2s ease infinite; }
 }
 @media (min-width: 1400px) { .sws-header__pill { width: 1320px; } }
-@keyframes sws-blink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 
 /* ---------- Mobile drawer ----------
    Slides on transform and fades the backdrop on opacity only (no layout work). It eases out when opening and eases in
@@ -260,7 +251,6 @@ body.sws-own-chrome [role="dialog"][aria-label^="Enlarged image:"] { z-index: 13
 
 @media (max-width: 575px) {
   .sws-logo span { display: inline; font-size: clamp(12px, 4vw, 15px); }
-  .sws-getstarted { display: inline-flex; min-height: 40px; margin-left: 0; padding: 8px 10px; border-radius: 999px; background: var(--sws-blush); font-size: 12px; line-height: 1.2; white-space: nowrap; }
 }
 
 @media (max-width: 340px) {

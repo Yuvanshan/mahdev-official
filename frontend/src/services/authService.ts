@@ -154,7 +154,7 @@ function authErrorMessage(error: unknown, fallback: string): string {
     case 'auth/credential-already-in-use':
       return 'This email already has a Mahdev account. Please sign in with your email and password.';
     case 'auth/unauthorized-domain':
-      return 'Google sign-in is not set up for this website address yet. Please use email for now.';
+      return `Google sign-in is not enabled for ${typeof window !== 'undefined' ? window.location.hostname : 'this domain'}. Add this host in Firebase Console under Authentication > Settings > Authorized domains, or continue with email.`;
     case 'auth/invalid-oauth-client-id':
     case 'auth/invalid-oauth-provider':
       return 'Google sign-in is not configured correctly yet. Please use email for now.';

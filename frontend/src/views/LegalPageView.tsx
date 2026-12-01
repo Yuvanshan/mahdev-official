@@ -169,7 +169,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
   const currentSections = legalDoc?.sections || [];
 
   return (
-    <div className="pt-20 sm:pt-24 pb-20 bg-slate-50 min-h-screen text-slate-900 font-sans">
+    <div className={`legal-page legal-page--${divisionId || 'mahdev'} pt-20 sm:pt-24 pb-20 bg-slate-50 min-h-screen text-slate-900 font-sans`}>
       <SEOHead
         title={divisionBrand ? `${meta.name} | ${divisionBrand.legalName}` : meta.seoTitle}
         description={divisionBrand ? `${meta.name} for ${divisionBrand.legalName}. ${meta.seoDescription}` : meta.seoDescription}
@@ -177,9 +177,15 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
       />
 
       {/* Header Banner */}
-      <section className="bg-white border-b border-slate-200 py-8 sm:py-12">
+      <section className="legal-page__banner bg-white border-b border-slate-200 py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-[var(--page-gutter)]">
           <ScrollReveal direction="up">
+            {divisionBrand && (
+              <div className="legal-page__division-label">
+                <img src={divisionBrand.logoPath} alt="" />
+                <span>{divisionBrand.shortName} policies</span>
+              </div>
+            )}
             {/* Breadcrumb Navigation */}
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-4">
               <button
@@ -203,6 +209,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
                   <button
                     key={type}
                     onClick={() => onNavigate(item.route)}
+                    aria-pressed={isActive}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       isActive
                         ? 'bg-blue-600 text-white shadow-xs'

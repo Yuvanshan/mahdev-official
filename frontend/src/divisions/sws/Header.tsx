@@ -10,14 +10,13 @@ import { siteIdentity } from './site';
 interface HeaderProps extends PageNav {
   services: SWSService[];
   onOpenService: (service: SWSService) => void;
-  onQuote: () => void;
 }
 
 const MENU_SERVICE_COUNT = 8;
 const BOOKINGS_HREF = '/account/bookings?division=sws';
 
-/** Floating white pill header: logo, centred nav with hover dropdowns, quote link. Mobile uses a left drawer. */
-export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, onQuote }) => {
+/** Floating white pill header: logo, centred nav with hover dropdowns and account/cart actions. */
+export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService }) => {
   const { totalQuantity, openCart } = useCart();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -75,10 +74,6 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
           </nav>
 
           <div className="sws-header__actions">
-            <button type="button" className="sws-getstarted" onClick={onQuote}>
-              <span>Request a Quote</span>
-              <i className="sws-getstarted__dot" aria-hidden="true" />
-            </button>
             <DivisionAccountLink className="sws-iconbtn sws-account" />
             <button type="button" className="sws-iconbtn" onClick={openCart} aria-label={`Open cart, ${totalQuantity} items`}>
               <ShoppingBag aria-hidden="true" />
@@ -127,7 +122,6 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
         </nav>
         <div className="sws-drawer__foot">
           <DivisionAccountLink className="sws-drawer__account" />
-          <button type="button" className="sws-cta sws-cta--block" onClick={() => { closeDrawer(); onQuote(); }}>Request a Quote</button>
         </div>
       </aside>
     </>

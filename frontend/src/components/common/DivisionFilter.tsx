@@ -237,13 +237,19 @@ interface DivisionFilterBarProps {
   placeholder: string;
   /** Section background, to blend with the page. */
   background?: 'white' | 'subtle';
+  /** Optional page-specific controls rendered beside category, price and sort. */
+  additionalControls?: React.ReactNode;
 }
 
 /**
  * The single search bar for a division page. Categories and Price open in the
  * shared left-hand filter drawer; sort and applied-filter chips sit inline.
  */
-export const DivisionFilterBar: React.FC<DivisionFilterBarProps> = ({ placeholder, background = 'white' }) => {
+export const DivisionFilterBar: React.FC<DivisionFilterBarProps> = ({
+  placeholder,
+  background = 'white',
+  additionalControls,
+}) => {
   const ctx = useDivisionFilter();
   const [openPanel, setOpenPanel] = useState<string | null>(null);
   const closeDrawer = useCallback(() => setOpenPanel(null), []);
@@ -392,7 +398,8 @@ export const DivisionFilterBar: React.FC<DivisionFilterBarProps> = ({ placeholde
                 expanded={openPanel === 'price'}
               />
             )}
-            <ListingSortSelect value={filter.sort} onChange={(sort) => setFilter({ sort })} className="min-w-[200px] flex-1 sm:flex-none" />
+            <ListingSortSelect value={filter.sort} onChange={(sort) => setFilter({ sort })} className="sws-listing__sort min-w-[200px] flex-1 sm:flex-none" />
+            {additionalControls}
           </div>
         </div>
 

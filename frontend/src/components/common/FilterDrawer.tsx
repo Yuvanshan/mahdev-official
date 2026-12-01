@@ -60,7 +60,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
   return createPortal(
     <AnimatePresence>
       {isOpen && activePanel && (
-        <div className="fixed inset-0 z-[120]" role="presentation">
+        <div className="fixed inset-0 z-[1400]" role="presentation">
           <motion.div
             className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}

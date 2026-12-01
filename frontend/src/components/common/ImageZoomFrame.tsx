@@ -205,6 +205,7 @@ export const ImageZoomFrame: React.FC<ImageZoomFrameProps> = ({
   return (
     <>
       <div
+        key={imageKey}
         ref={frameRef}
         className={`image-zoom-frame ${isZoomed ? 'image-zoom-active' : ''} ${className}`}
         onPointerMove={(event) => {

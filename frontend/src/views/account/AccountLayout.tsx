@@ -25,6 +25,7 @@ import { ProgressRing } from '../../components/account/ProgressRing';
 import { Avatar } from '../../components/account/Avatar';
 import { getProfileCompletion, hasRealName } from '../../utils/profileCompletion';
 import { CANONICAL_SITE_ORIGIN } from '../../config/site';
+import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
 import { orderService } from '../../services/orderService';
 import { bookingService } from '../../services/bookingService';
 import { Order } from '../../types/order';
@@ -87,6 +88,8 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
   onNavigate,
 }) => {
   const { user, logout, isAuthenticated, isLoading } = useAuth();
+  const divisionId = typeof window !== 'undefined' ? getDivisionSiteForHost(window.location.hostname) : undefined;
+  const divisionBrand = divisionId ? DIVISION_SITE_BRANDING[divisionId] : undefined;
 
   const [activeTab, setActiveTab] = useState<string>(currentTab);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -241,11 +244,13 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
     ) : null;
 
   return (
-    <div className="min-h-screen bg-slate-50 px-[var(--page-gutter)] pb-28 pt-4 sm:pt-6 lg:pb-12">
+    <div className={`account-page account-page--${divisionId || 'mahdev'} min-h-screen bg-slate-50 px-[var(--page-gutter)] pb-28 pt-4 sm:pt-6 lg:pb-12`}>
       <SEOHead
-        title="My Account"
-        description="Manage your Mahdev orders, bookings, invoices and profile."
-        canonicalUrl={`${CANONICAL_SITE_ORIGIN}/account`}
+        title={divisionBrand ? `My Account | ${divisionBrand.name}` : 'My Account'}
+        description={divisionBrand
+          ? `Manage your ${divisionBrand.shortName} bookings, orders and account details.`
+          : 'Manage your Mahdev orders, bookings, invoices and profile.'}
+        canonicalUrl={`${divisionBrand?.domain || CANONICAL_SITE_ORIGIN}${typeof window !== 'undefined' ? window.location.pathname : '/account'}`}
         noIndex
       />
 
@@ -255,7 +260,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
           initial={reduceMotion ? false : { opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A0810] via-[#2A0810] to-[#861F31] p-5 text-white shadow-xl shadow-blue-900/15 sm:p-7"
+          className="account-page__hero relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A0810] via-[#2A0810] to-[#861F31] p-5 text-white shadow-xl shadow-blue-900/15 sm:p-7"
         >
           <motion.div
             aria-hidden="true"
@@ -274,6 +279,12 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-blue-200">{greeting}{firstName ? ',' : ''}</p>
               <h1 className="truncate font-display text-xl font-bold sm:text-2xl">{firstName || 'Welcome'}</h1>
+              {divisionBrand && (
+                <span className="account-page__division-label">
+                  <img src={divisionBrand.logoPath} alt="" />
+                  {divisionBrand.shortName} account
+                </span>
+              )}
               <p className="truncate text-xs text-blue-100/80">{user.email}</p>
             </div>
             <button
@@ -336,7 +347,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                   {isActive && (
                     <motion.span
                       layoutId="account-tab-pill-mobile"
-                      className="absolute inset-0 rounded-xl bg-[#861F31] shadow-md shadow-blue-500/25"
+                      className="account-page__active-pill absolute inset-0 rounded-xl bg-[#861F31] shadow-md shadow-blue-500/25"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                     />
                   )}
@@ -371,7 +382,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                     {isActive && (
                       <motion.span
                         layoutId="account-tab-pill-desktop"
-                        className="absolute inset-0 rounded-xl bg-[#861F31] shadow-md shadow-blue-500/20"
+                        className="account-page__active-pill absolute inset-0 rounded-xl bg-[#861F31] shadow-md shadow-blue-500/20"
                         transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       />
                     )}

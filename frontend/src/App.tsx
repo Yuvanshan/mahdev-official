@@ -27,6 +27,7 @@ import { canonicalizeDivisionRoute } from './services/firestore/divisions';
 import { getPageTitle } from './config/pageTitles';
 import { SITE_NAME } from './config/site';
 import { DIVISION_SITE_IDS, getDivisionSiteForHost, type DivisionSiteId } from './config/divisionSites';
+import { getDivisionFavicon, setFavicon } from './utils/divisionFavicon';
 import type { OnlineBookingKind } from './utils/onlineBooking';
 import {
   ADMIN_PORTAL_PATH,
@@ -330,22 +331,11 @@ function AppContent() {
       document.title = defaultTitle;
     }
 
+    const divisionFavicon = getDivisionFavicon(window.location);
     const uploadedFavicon = siteSettings?.faviconUrl || companySettings?.faviconUrl;
-    const effectiveFavicon =
-      uploadedFavicon && uploadedFavicon.trim() !== ''
-        ? uploadedFavicon
-        : '/favicon.png';
-
-    const rels = ['icon', 'shortcut icon', 'apple-touch-icon'];
-    rels.forEach((rel) => {
-      let link: HTMLLinkElement | null = document.querySelector(`link[rel='${rel}']`);
-      if (!link) {
-        link = document.createElement('link');
-        link.rel = rel;
-        document.head.appendChild(link);
-      }
-      link.href = effectiveFavicon;
-    });
+    const effectiveFavicon = divisionFavicon
+      || (uploadedFavicon && uploadedFavicon.trim() !== '' ? uploadedFavicon : '/favicon.png');
+    setFavicon(effectiveFavicon);
   }, [
     siteSettings?.faviconUrl,
     companySettings?.faviconUrl,

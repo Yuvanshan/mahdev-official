@@ -129,7 +129,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
 
   return (
     <>
-      <footer className="public-site-footer mt-auto w-full border-t">
+      <footer className={`public-site-footer public-site-footer--${currentDivId || 'mahdev'} mt-auto w-full border-t`}>
         {/* Slogan Banner */}
         <div className="border-b py-6 px-3 text-center sm:px-6 sm:py-8 lg:px-8">
           <div className="max-w-4xl mx-auto">
@@ -158,18 +158,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
                   href={getMailtoLink(email)}
                   className="flex items-center gap-2 transition-colors group"
                 >
-                  <Mail className="h-3.5 w-3.5 shrink-0 text-[#861F31]" />
+                  <Mail className="public-footer-accent h-3.5 w-3.5 shrink-0" />
                   <span className="break-all">{email}</span>
                 </a>
                 
                 <div className="space-y-1.5 pt-0.5">
                   <div className="flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5 shrink-0 text-[#861F31]" />
+                    <Phone className="public-footer-accent h-3.5 w-3.5 shrink-0" />
                     <div className="flex items-center gap-1.5">
                       <span className="text-[11px] text-slate-500">Hotline:</span>
                       <a
                         href={getTelLink(primaryPhone)}
-                        className="font-mono font-medium text-slate-900 transition-colors hover:text-[#861F31]"
+                        className="public-footer-link font-mono font-medium text-slate-900 transition-colors"
                         title={`Call Hotline ${primaryPhone}`}
                       >
                         {primaryPhone}
@@ -196,11 +196,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
 
                 <div className="space-y-2 border-t border-slate-200 pt-2">
                   <div className="flex items-start gap-2 text-[11px] text-slate-600">
-                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#861F31]" />
+                    <MapPin className="public-footer-accent mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>Colombo: {colomboAddress}</span>
                   </div>
                   <div className="flex items-start gap-2 text-[11px] text-slate-600">
-                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#861F31]" />
+                    <MapPin className="public-footer-accent mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>Trincomalee: {trincomaleeAddress}</span>
                   </div>
                 </div>
@@ -229,7 +229,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
                             handleLegalClick(e, link.label);
                           }
                         }}
-                        className="flex items-center justify-between text-slate-600 transition-colors group hover:text-[#861F31]"
+                        className="public-footer-link flex items-center justify-between text-slate-600 transition-colors group"
                       >
                         <span>{link.label}</span>
                         {link.badge && (

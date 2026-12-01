@@ -4,6 +4,7 @@ import { MartCategory, Product, productInMartCategory } from '../../../data/mart
 import { sortProducts } from '../catalog';
 import { useMartNav } from '../MartNavContext';
 import { EMPTY_QUERY } from '../route';
+import { BannerSlider } from './BannerSlider';
 import { EmptyState } from './EmptyState';
 import { ProductRow } from './ProductRow';
 import { RowSkeleton } from './Skeletons';
@@ -25,17 +26,17 @@ interface Row {
 export const HomePage: React.FC<HomePageProps> = ({ products, categories, loading }) => {
   const { go } = useMartNav();
   const shopAll = () => go({ view: 'list', query: EMPTY_QUERY });
+  const featuredProducts = useMemo(() => sortProducts(products, 'featured'), [products]);
 
   const rows = useMemo(() => {
-    const newest = sortProducts(products, 'featured');
     const toList = (query: Partial<typeof EMPTY_QUERY>) => () => go({ view: 'list', query: { ...EMPTY_QUERY, ...query } });
     const candidates: Row[] = [
-      { title: 'All products', items: newest, viewAll: toList({}) },
-      { title: 'Best sellers', items: newest.filter((p) => p.isBestSeller), viewAll: toList({}) },
-      { title: 'Trending', items: newest.filter((p) => p.isTrending), viewAll: toList({}) },
+      { title: 'All products', items: featuredProducts, viewAll: toList({}) },
+      { title: 'Best sellers', items: featuredProducts.filter((p) => p.isBestSeller), viewAll: toList({}) },
+      { title: 'Trending', items: featuredProducts.filter((p) => p.isTrending), viewAll: toList({}) },
       ...categories.map((category) => ({
         title: category.name,
-        items: newest.filter((p) => productInMartCategory(p.category, category)),
+        items: featuredProducts.filter((p) => productInMartCategory(p.category, category)),
         viewAll: toList({ category: category.id }),
       })),
     ];
@@ -48,10 +49,12 @@ export const HomePage: React.FC<HomePageProps> = ({ products, categories, loadin
       return true;
     });
     return unique;
-  }, [products, categories, go]);
+  }, [featuredProducts, categories, go]);
 
   return (
     <div className="mx-home">
+      <BannerSlider products={featuredProducts} />
+
       <section className="mx-home-intro">
         <div className="mx-home-intro-copy">
           <span className="mx-home-eyebrow"><Sparkles size={14} aria-hidden="true" /> Mahdev Online Mart</span>

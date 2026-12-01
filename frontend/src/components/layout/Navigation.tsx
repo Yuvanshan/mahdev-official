@@ -239,6 +239,11 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
     useActiveSectionNavigation(visibleNavItems, activeDivisionId || 'company', Boolean(activeDivisionId));
   const divisionHomePath = divisionBasePath || '/';
   const isPublicRoute = !currentPath.startsWith('/admin');
+  const isHostedDivisionSite = Boolean(
+    activeDivisionId &&
+    typeof window !== 'undefined' &&
+    getDivisionSiteForHost(window.location.hostname) === activeDivisionId
+  );
 
   // Dynamic WhatsApp Inquiry URL matched to the current division (e.g. Hello SWS Event Management)
   const dynamicWhatsAppUrl = useMemo(() => {
@@ -349,7 +354,7 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
         style={isMobileMenuOpen ? { backdropFilter: 'none', WebkitBackdropFilter: 'none' } : undefined}
       >
         {/* Division Context Notice (when inside a child division) */}
-        {activeDivisionId && isPublicRoute && (
+        {activeDivisionId && isPublicRoute && !isHostedDivisionSite && (
           <div className="division-context-notice text-xs py-1.5 px-4">
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
               <div className="flex min-w-0 flex-1 items-center gap-2">

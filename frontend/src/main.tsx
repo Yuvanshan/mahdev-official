@@ -4,6 +4,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ThemeProvider } from './context/ThemeContext';
 import { I18nProvider } from './i18n/I18nContext';
 import './index.css';
+import './division-shared-pages.css';
 import './theme-dark.css';
 
 // After a new deployment, a tab opened on the previous build still asks for that

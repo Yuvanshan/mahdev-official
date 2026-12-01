@@ -7,7 +7,7 @@ import { ServiceDetailsModal } from '../../components/services/ServiceDetailsMod
 import { TRANSPORT_NOTE } from '../../components/common/StartingPriceTag';
 import { DivisionFilterBar, DivisionFilterEmptyState, useDivisionFilteredItems } from '../../components/common/DivisionFilter';
 import { useOnlineBookingEnabled } from '../../hooks/useOnlineBookingEnabled';
-import { ChipRow, ListingCard, ListingLayout, buildCategories } from './Listing';
+import { ListingCard, ListingLayout, buildCategories } from './Listing';
 import { RentalEstimator } from './RentalEstimator';
 
 interface RentalsPageProps {
@@ -22,7 +22,6 @@ const categoryOf = (item: SWSRentalItem) => (item.category ? titleCase(String(it
 /** Rental products with stock counts, a cost estimator, a details pop-up and the guarantee / catalogue banner. */
 export const RentalsPage: React.FC<RentalsPageProps> = ({ items, onBookRental, onRequestQuote }) => {
   const [active, setActive] = useState<SWSRentalItem | null>(null);
-  const [chip, setChip] = useState('');
   const onlineBookingEnabled = useOnlineBookingEnabled();
 
   const filtered = useDivisionFilteredItems('sws-rentals', items, (item) => ({
@@ -33,18 +32,18 @@ export const RentalsPage: React.FC<RentalsPageProps> = ({ items, onBookRental, o
   }));
 
   const categories = useMemo(() => buildCategories(items.map((i) => ({ category: categoryOf(i), image: i.imageUrl }))), [items]);
-  const chips = useMemo(() => Array.from(new Set(items.map((i) => i.categoryLabel).filter(Boolean))), [items]);
-  const visible = chip ? filtered.filter((i) => i.categoryLabel === chip) : filtered;
 
   return (
     <>
       <ListingLayout title="Rentals" crumb="Rentals" categories={categories}>
-        <DivisionFilterBar placeholder="Search SWS services, gallery & rentals..." background="subtle" />
-        <ChipRow label="Rental types" chips={chips} value={chip} onChange={setChip} />
+        <DivisionFilterBar
+          placeholder="Search SWS services, gallery & rentals..."
+          background="subtle"
+        />
         {items.length === 0 && <p className="sws-empty" role="status">No rental items are listed right now.</p>}
-        {items.length > 0 && visible.length === 0 && <DivisionFilterEmptyState label="rental items" />}
+        {items.length > 0 && filtered.length === 0 && <DivisionFilterEmptyState label="rental items" />}
         <div className="sws-lgrid">
-          {visible.map((item) => (
+          {filtered.map((item) => (
             <article key={item.id} className="sws-rental">
               <ListingCard
                 title={item.name}

@@ -117,7 +117,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
         canonicalUrl={`${divisionSeo.canonicalOrigin}${landing ? `/${landing.slug}` : '/'}`}
         keywords={[...SWS_TARGET_KEYWORDS]}
       />
-      <Header page={page} services={services} onOpenService={setDetailService} onQuote={quote} />
+      <Header page={page} services={services} onOpenService={setDetailService} />
 
       <main id="sws-main" className="flex-1">
         {divisionLoadErrors.sws && (

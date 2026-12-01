@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { seasonalThemeService } from '../services/seasonalThemeService';
 import { resolveMediaUrl } from '../services/firestoreMediaService';
 import { DEFAULT_SEASONAL_THEME, SeasonalThemeConfig } from '../types/seasonalTheme';
+import { getDivisionFavicon, setFavicon } from '../utils/divisionFavicon';
 
 interface SeasonalThemeContextValue {
   theme: SeasonalThemeConfig;
@@ -49,28 +50,26 @@ export const SeasonalThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     const activeTheme = theme.enabled ? theme.activeTheme : 'default';
     document.documentElement.dataset.seasonalTheme = activeTheme;
     document.documentElement.dataset.seasonalEffectIntensity = theme.effectIntensity;
-    const favicons = Array.from(
-      document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"]')
-    );
+    const fallbackFavicon = getDivisionFavicon(window.location) || '/favicon.png';
     let active = true;
     const rawFavicon = activeTheme === 'christmas' ? theme.seasonalFavicon : undefined;
-    if (favicons.length > 0 && rawFavicon) {
+    if (rawFavicon) {
       resolveMediaUrl(rawFavicon)
         .then((url) => {
-          if (active) favicons.forEach((favicon) => { favicon.href = url || '/favicon.png'; });
+          if (active) setFavicon(url || fallbackFavicon);
         })
         .catch((error: unknown) => {
           console.error('[SeasonalTheme] Seasonal favicon could not be resolved:', error);
-          if (active) favicons.forEach((favicon) => { favicon.href = '/favicon.png'; });
+          if (active) setFavicon(fallbackFavicon);
         });
-    } else if (favicons.length > 0) {
-      favicons.forEach((favicon) => { favicon.href = '/favicon.png'; });
+    } else {
+      setFavicon(fallbackFavicon);
     }
     return () => {
       active = false;
       delete document.documentElement.dataset.seasonalTheme;
       delete document.documentElement.dataset.seasonalEffectIntensity;
-      favicons.forEach((favicon) => { favicon.href = '/favicon.png'; });
+      setFavicon(fallbackFavicon);
     };
   }, [theme]);
 

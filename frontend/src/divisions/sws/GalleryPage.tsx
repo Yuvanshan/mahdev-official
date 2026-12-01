@@ -7,7 +7,7 @@ import { ServiceDetailsModal, wrapIndex } from '../../components/services/Servic
 import { getStartingPriceDetails } from '../../components/common/StartingPriceTag';
 import { DivisionFilterBar, DivisionFilterEmptyState, useDivisionFilteredItems } from '../../components/common/DivisionFilter';
 import { shareMediaAsset } from '../../utils/mediaShare';
-import { ChipRow, ListingCard, ListingLayout, buildCategories } from './Listing';
+import { ListingCard, ListingLayout, buildCategories } from './Listing';
 
 const SKELETON_COUNT = 6;
 
@@ -24,20 +24,18 @@ export const GalleryPage: React.FC<{ items: SWSGalleryItem[] }> = ({ items }) =>
     text: [item.location, item.year, item.description, ...item.tags].join(' '),
   }));
 
-  // Tag chips narrow the already-filtered frames (gallery tag filtering).
-  const [tag, setTag] = useState('');
-  const tags = useMemo(() => Array.from(new Set(items.flatMap((i) => i.tags).filter(Boolean))).slice(0, 12), [items]);
   const categories = useMemo(() => buildCategories(items.map((i) => ({ category: i.category, image: i.imageUrl }))), [items]);
-  const visible = useMemo(() => (tag ? filtered.filter((i) => i.tags.includes(tag)) : filtered), [filtered, tag]);
 
   const loading = items.length === 0 && !isDivisionGalleryLoaded('sws');
-  const active = openIndex !== null ? visible[openIndex] : null;
+  const active = openIndex !== null ? filtered[openIndex] : null;
 
   return (
     <>
       <ListingLayout title="Gallery" crumb="Gallery" categories={categories}>
-        <DivisionFilterBar placeholder="Search SWS services, gallery & rentals..." background="subtle" />
-        <ChipRow label="Gallery tags" chips={tags} value={tag} onChange={setTag} />
+        <DivisionFilterBar
+          placeholder="Search SWS services, gallery & rentals..."
+          background="subtle"
+        />
         {loading && divisionLoadErrors.sws && (
           <div role="alert" className="sws-note">
             <span>{divisionLoadErrors.sws}</span>
@@ -49,9 +47,9 @@ export const GalleryPage: React.FC<{ items: SWSGalleryItem[] }> = ({ items }) =>
             {Array.from({ length: SKELETON_COUNT }, (_, i) => <div key={i} className="sws-skeleton" />)}
           </div>
         )}
-        {!loading && visible.length === 0 && <DivisionFilterEmptyState label="gallery items" />}
+        {!loading && filtered.length === 0 && <DivisionFilterEmptyState label="gallery items" />}
         <div className="sws-lgrid">
-          {visible.map((item, index) => (
+          {filtered.map((item, index) => (
             <ListingCard
               key={item.id}
               title={item.title}
@@ -77,10 +75,10 @@ export const GalleryPage: React.FC<{ items: SWSGalleryItem[] }> = ({ items }) =>
         watermarkLabel="SWS EVENT MANAGEMENT"
         onClose={() => setOpenIndex(null)}
         bookOnline={active ? { kind: 'gallery', id: active.id, price: active.price, divisionId: 'sws' } : undefined}
-        itemNavigation={openIndex !== null && visible.length > 1 ? {
-          onPrevious: () => setOpenIndex((i) => wrapIndex(i ?? 0, -1, visible.length)),
-          onNext: () => setOpenIndex((i) => wrapIndex(i ?? 0, 1, visible.length)),
-          positionLabel: `${openIndex + 1} of ${visible.length}`,
+        itemNavigation={openIndex !== null && filtered.length > 1 ? {
+          onPrevious: () => setOpenIndex((i) => wrapIndex(i ?? 0, -1, filtered.length)),
+          onNext: () => setOpenIndex((i) => wrapIndex(i ?? 0, 1, filtered.length)),
+          positionLabel: `${openIndex + 1} of ${filtered.length}`,
         } : undefined}
         whatsappInquiry={active ? {
           sku: `SWS-${active.id.toUpperCase()}`,

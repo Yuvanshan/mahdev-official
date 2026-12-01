@@ -15,6 +15,7 @@ import { ADMIN_PORTAL_PATH } from '../../config/adminRoutes';
 import { getPageTitle } from '../../config/pageTitles';
 import { withServiceArea } from '../../config/itemSeo';
 import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
+import { getDivisionFavicon, setFavicon } from '../../utils/divisionFavicon';
 
 const SEO_CACHE_KEY = 'mahdev_cached_seo_configs';
 const SEO_ORIGIN = CANONICAL_SITE_ORIGIN;
@@ -111,23 +112,9 @@ export const SEOHead: React.FC<SEOMetaData> = ({
 
   useEffect(() => {
     // 1. Dynamic Favicon synchronization from Firestore
-    const requestDivision = getDivisionSiteForHost(window.location.hostname)
-      || (window.location.pathname.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] as keyof typeof DIVISION_SITE_BRANDING | undefined);
-    const favicon = requestDivision
-      ? DIVISION_SITE_BRANDING[requestDivision].faviconPath
-      : siteSettings?.faviconUrl || companySettings?.faviconUrl || '/favicon.png';
-    if (favicon && favicon.trim()) {
-      const rels = ['icon', 'shortcut icon', 'apple-touch-icon'];
-      rels.forEach((rel) => {
-        let link: HTMLLinkElement | null = document.querySelector(`link[rel='${rel}']`);
-        if (!link) {
-          link = document.createElement('link');
-          link.rel = rel;
-          document.head.appendChild(link);
-        }
-        link.href = favicon;
-      });
-    }
+    const favicon = getDivisionFavicon(window.location)
+      || siteSettings?.faviconUrl || companySettings?.faviconUrl || '/favicon.png';
+    if (favicon.trim()) setFavicon(favicon);
 
     // 2. Dynamic Title
     let sanitizedTitle = title;

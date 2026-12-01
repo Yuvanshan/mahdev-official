@@ -45,7 +45,10 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ services, onOpenServ
 
   return (
     <ListingLayout title="Our Services" crumb="Services" categories={categories}>
-      <DivisionFilterBar placeholder="Search SWS services, gallery & rentals..." background="subtle" />
+      <DivisionFilterBar
+        placeholder="Search SWS services, gallery & rentals..."
+        background="subtle"
+      />
       {filtered.length > 0 ? (
         <div className="sws-lgrid">
           {filtered.map((service) => (

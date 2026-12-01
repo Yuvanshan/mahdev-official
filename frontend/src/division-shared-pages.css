@@ -1,0 +1,233 @@
+.auth-shell,
+.account-page,
+.legal-page,
+.public-site-footer {
+  --division-accent: #861f31;
+  --division-dark: #2a0810;
+  --division-secondary: #fcd34d;
+  --division-paper: #faf6ef;
+  --division-page: #f8fafc;
+  --division-panel: #ffffff;
+  --division-outline: rgba(134, 31, 49, 0.18);
+  --division-focus: rgba(134, 31, 49, 0.15);
+  --division-shadow: rgba(134, 31, 49, 0.24);
+}
+
+.auth-shell--sws,
+.account-page--sws,
+.legal-page--sws,
+.public-site-footer--sws {
+  --division-accent: #6b0f1a;
+  --division-dark: #2a0810;
+  --division-secondary: #d7b76b;
+  --division-paper: #fffaf5;
+  --division-page: #fbf6ef;
+  --division-outline: rgba(107, 15, 26, 0.2);
+  --division-focus: rgba(107, 15, 26, 0.16);
+  --division-shadow: rgba(107, 15, 26, 0.24);
+}
+
+.auth-shell--u1,
+.account-page--u1,
+.legal-page--u1,
+.public-site-footer--u1 {
+  --division-accent: #342b25;
+  --division-dark: #171411;
+  --division-secondary: #d6bd91;
+  --division-paper: #f8f5f0;
+  --division-page: #f7f5f1;
+  --division-outline: rgba(52, 43, 37, 0.18);
+  --division-focus: rgba(52, 43, 37, 0.14);
+  --division-shadow: rgba(52, 43, 37, 0.2);
+}
+
+.auth-shell--it,
+.account-page--it,
+.legal-page--it,
+.public-site-footer--it {
+  --division-accent: #126b4b;
+  --division-dark: #073a2a;
+  --division-secondary: #9ce0bd;
+  --division-paper: #f3f8f5;
+  --division-page: #f4f8f5;
+  --division-outline: rgba(18, 107, 75, 0.18);
+  --division-focus: rgba(18, 107, 75, 0.14);
+  --division-shadow: rgba(18, 107, 75, 0.2);
+}
+
+.auth-shell--travels,
+.account-page--travels,
+.legal-page--travels,
+.public-site-footer--travels {
+  --division-accent: #0e6b4f;
+  --division-dark: #073b2c;
+  --division-secondary: #b7d9bb;
+  --division-paper: #f1f7f3;
+  --division-page: #f3f8f5;
+  --division-outline: rgba(14, 107, 79, 0.18);
+  --division-focus: rgba(14, 107, 79, 0.14);
+  --division-shadow: rgba(14, 107, 79, 0.2);
+}
+
+.auth-shell--mart,
+.account-page--mart,
+.legal-page--mart,
+.public-site-footer--mart {
+  --division-accent: #315dc2;
+  --division-dark: #172f69;
+  --division-secondary: #b9d1ff;
+  --division-paper: #f3f6fd;
+  --division-page: #f4f7fc;
+  --division-outline: rgba(49, 93, 194, 0.18);
+  --division-focus: rgba(49, 93, 194, 0.14);
+  --division-shadow: rgba(49, 93, 194, 0.2);
+}
+
+#root .auth-shell {
+  background-color: var(--division-paper);
+}
+
+#root .auth-shell__glow--primary {
+  background-color: var(--division-outline);
+}
+
+#root .auth-shell__glow--secondary {
+  background-color: var(--division-focus);
+}
+
+#root .auth-shell__brand-panel {
+  background-image: linear-gradient(135deg, var(--division-dark), var(--division-accent));
+  box-shadow: 0 25px 50px -12px var(--division-shadow);
+}
+
+#root .auth-shell__accent-soft {
+  color: var(--division-secondary);
+}
+
+#root .auth-shell__connector {
+  color: var(--division-accent);
+}
+
+#root .auth-shell__mahdev-logo-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+#root .auth-shell__perk {
+  border-color: var(--division-outline);
+  color: var(--division-accent);
+}
+
+#root .auth-shell__card {
+  box-shadow: 0 24px 60px -30px var(--division-shadow);
+}
+
+#root .auth-shell__icon-mark,
+#root .auth-shell .auth-submit {
+  background-image: linear-gradient(120deg, var(--division-accent), var(--division-dark));
+}
+
+#root .auth-shell .auth-submit {
+  box-shadow: 0 12px 24px -12px var(--division-shadow);
+}
+
+#root .auth-shell .auth-field-icon {
+  color: #94a3b8;
+}
+
+#root .auth-shell .group:focus-within .auth-field-icon {
+  color: var(--division-accent);
+}
+
+#root .auth-shell input.auth-field-input:not([aria-invalid='true']):focus {
+  border-color: var(--division-accent);
+  box-shadow: 0 0 0 4px var(--division-focus);
+}
+
+#root .auth-shell .auth-password-toggle:focus-visible {
+  --tw-ring-color: var(--division-accent);
+}
+
+#root .account-page {
+  background-color: var(--division-page);
+}
+
+#root .account-page__hero {
+  background-image: linear-gradient(120deg, var(--division-dark), var(--division-accent));
+  box-shadow: 0 24px 48px -28px var(--division-shadow);
+}
+
+#root .account-page__active-pill {
+  background-color: var(--division-accent);
+}
+
+#root .account-page__division-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#root .account-page__division-label img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+#root .legal-page {
+  background-color: var(--division-page);
+}
+
+#root .legal-page__banner {
+  background-color: var(--division-panel);
+}
+
+#root .legal-page__division-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  padding: 7px 12px;
+  border: 1px solid var(--division-outline);
+  border-radius: 999px;
+  background: var(--division-paper);
+  color: var(--division-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#root .legal-page__division-label img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+#root .legal-page__banner button[aria-pressed='true'] {
+  background-color: var(--division-accent);
+  color: #fff;
+}
+
+#root .legal-page__banner button:hover:not([aria-pressed='true']) {
+  color: var(--division-accent);
+}
+
+#root .public-footer-accent {
+  color: var(--division-accent);
+}
+
+#root .public-footer-link:hover {
+  color: var(--division-accent);
+}

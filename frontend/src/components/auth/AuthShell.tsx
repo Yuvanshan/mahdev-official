@@ -41,11 +41,13 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
   const brandLink = divisionBrand ? (
     <div className="mb-6 flex items-center justify-center gap-3 sm:gap-5" aria-label={`${divisionBrand.name} and Mahdev are connected` }>
       <img src={divisionBrand.logoPath} alt={`${divisionBrand.name} logo`} className="h-12 w-24 rounded-lg object-contain sm:h-14 sm:w-28" />
-      <span className="flex items-center gap-0.5 text-[#861F31]" aria-hidden="true">
+      <span className="auth-shell__connector flex items-center gap-0.5" aria-hidden="true">
         <ArrowLeft className="h-5 w-5" />
         <ArrowRight className="h-5 w-5" />
       </span>
-      <img src="/logo.png" alt="Mahdev logo" className="h-12 w-24 object-contain sm:h-14 sm:w-28" />
+      <span className="auth-shell__mahdev-logo-frame">
+        <img src="/logo.png" alt="Mahdev logo" className="h-12 w-24 object-contain sm:h-14 sm:w-28" />
+      </span>
     </div>
   ) : null;
   const rise = (delay: number) => ({
@@ -59,13 +61,13 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
       {/* Soft animated colour fields behind the card. */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#861F31]/15 blur-3xl"
+        className="auth-shell__glow--primary pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full blur-3xl"
         animate={reduceMotion ? undefined : { x: [0, 40, 0], y: [0, 30, 0] }}
         transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-amber-300/25 blur-3xl"
+        className="auth-shell__glow--secondary pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full blur-3xl"
         animate={reduceMotion ? undefined : { x: [0, -30, 0], y: [0, -40, 0] }}
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
       />
@@ -77,18 +79,20 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
             <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
             <div aria-hidden="true" className="absolute -right-4 top-10 h-32 w-32 rounded-full border border-white/10" />
             <div aria-hidden="true" className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full border border-white/10" />
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-200">Mahdev account</p>
+            <p className="auth-shell__accent-soft text-xs font-semibold uppercase tracking-[0.2em]">{divisionBrand ? `${divisionBrand.shortName} account` : 'Mahdev account'}</p>
             <h2 className="mt-3 font-display text-3xl font-bold leading-tight xl:text-4xl">
-              One account for every Mahdev service.
+              {divisionBrand ? `Your ${divisionBrand.shortName} account, connected to Mahdev.` : 'One account for every Mahdev service.'}
             </h2>
             <p className="mt-3 max-w-sm text-sm leading-6 text-rose-100/90">
-              Events, studio, IT, travel and online mart across Trincomalee and Colombo.
+              {divisionBrand
+                ? `Manage ${divisionBrand.shortName} bookings and account details here, with the rest of Mahdev just a tap away.`
+                : 'Events, studio, IT, travel and online mart across Trincomalee and Colombo.'}
             </p>
             <ul className="mt-8 space-y-4">
               {PERKS.map(({ icon: Icon, title: perkTitle, text }, index) => (
                 <motion.li key={perkTitle} {...rise(0.15 + index * 0.08)} className="flex gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-                    <Icon className="h-5 w-5 text-amber-200" aria-hidden="true" />
+                    <Icon className="auth-shell__accent-soft h-5 w-5" aria-hidden="true" />
                   </span>
                   <span>
                     <span className="block text-sm font-semibold">{perkTitle}</span>
@@ -101,7 +105,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
               {STATS.map(({ value, label }) => (
                 <div key={label}>
                   <dt className="sr-only">{label}</dt>
-                  <dd className="font-display text-2xl font-bold text-amber-200">{value}</dd>
+                  <dd className="auth-shell__accent-soft font-display text-2xl font-bold">{value}</dd>
                   <dd className="text-[11px] uppercase tracking-wider text-rose-100/70" aria-hidden="true">{label}</dd>
                 </div>
               ))}
@@ -117,7 +121,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
           {/* Phones and tablets: the highlights as compact chips above the card. */}
           <motion.ul {...rise(0)} aria-label="Account highlights" className="mb-4 flex gap-2 overflow-x-auto pb-1 no-visible-scrollbar lg:hidden">
             {PERKS.map(({ icon: Icon, short }) => (
-              <li key={short} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#861F31]/15 bg-white px-3 py-1.5 text-xs font-semibold text-[#861F31] shadow-xs">
+              <li key={short} className="auth-shell__perk inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-xs font-semibold shadow-xs">
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 {short}
               </li>
@@ -125,7 +129,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
           </motion.ul>
           <motion.div
             {...rise(0.05)}
-            className="rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-xl shadow-[#861F31]/10 backdrop-blur sm:p-9"
+            className="auth-shell__card rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-xl backdrop-blur sm:p-9"
           >
             <div className="mb-6 text-center">
               {brandLink}
@@ -133,7 +137,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
                 initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -8 }}
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.15 }}
-                className="auth-shell__icon-mark mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#861F31] to-[#B23A4E] text-white shadow-lg shadow-[#861F31]/30"
+                className="auth-shell__icon-mark mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#861F31] to-[#B23A4E] text-white shadow-lg"
               >
                 {icon}
               </motion.div>
