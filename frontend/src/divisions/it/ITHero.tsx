@@ -1,6 +1,7 @@
 import React from 'react';
 import { siteIdentity } from './site';
 import { HeroVideoBackground } from '../../components/common/HeroVideoBackground';
+import { OptimizedImage } from '../../components/ui/OptimizedImage';
 import type { HeroMedia } from '../../types/firestore';
 
 interface ITHeroProps {
@@ -31,7 +32,7 @@ export const ITHero: React.FC<ITHeroProps> = ({ image, imageAlt = '', media }) =
             />
           )
           : image
-          ? <img src={image} alt={imageAlt} fetchPriority="high" />
+          ? <OptimizedImage src={image} alt={imageAlt} fetchPriority="high" loading="eager" sizes="(max-width: 767px) 100vw, 720px" />
           : <img className="itx-hero-logo" src={siteIdentity.logoPath} alt={siteIdentity.name} />}
       </div>
     </div>

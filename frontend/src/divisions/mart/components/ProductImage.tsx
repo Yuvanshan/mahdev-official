@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ImageOff } from 'lucide-react';
+import { OptimizedImage } from '../../../components/ui/OptimizedImage';
 
 interface ProductImageProps {
   src?: string;
@@ -14,7 +15,7 @@ export const ProductImage: React.FC<ProductImageProps> = ({ src, alt, eager = fa
     return <div className="mx-img-fallback" role="img" aria-label={alt}><ImageOff size={32} aria-hidden="true" /></div>;
   }
   return (
-    <img
+    <OptimizedImage
       src={src}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}

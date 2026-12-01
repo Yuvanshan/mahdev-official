@@ -10,6 +10,7 @@ import { siteIdentity } from './site';
 import { pageHref } from './nav';
 import { DivisionStatisticsSection } from '../../components/common/DivisionStatisticsSection';
 import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
+import { OptimizedImage } from '../../components/ui/OptimizedImage';
 
 export const HERO_IMAGE = '/assets/hero_landing_poster.webp';
 const DEFAULT_HERO_VIDEO = '/assets/hero_landing.mp4?v=4';
@@ -34,7 +35,7 @@ export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }
         <div className="sws-hero__bg" aria-hidden="true">
           {heroVideo
             ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="" />
-            : <img src={heroImage} alt="" fetchPriority="high" decoding="async" />}
+            : <OptimizedImage src={heroImage} alt="" fetchPriority="high" loading="eager" decoding="async" sizes="100vw" />}
         </div>
         <div className="sws-container sws-hero__wrap">
           <Aos variant="fade-down" duration={1500} className="sws-hero__text">
