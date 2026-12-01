@@ -1,27 +1,27 @@
 /* Dialogs: quote is dark frosted glass (measured), lightbox is a light panel. */
-.itx-overlay { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .4); overflow-y: auto; }
-.itx-dialog { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; background: #fff; border-radius: 12px; padding: clamp(24px, 4vw, 40px); }
-.itx-dialog--glass { width: min(1008px, 95%); color: #fff; background: rgba(27, 25, 25, .5); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid #fff; border-radius: 10px; padding: 80px 24px 32px; }
+.itx-overlay { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; padding: 16px; background: rgba(29, 78, 216, .4); overflow-y: auto; }
+.itx-dialog { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; background: #FAF9FC; border-radius: 12px; padding: clamp(24px, 4vw, 40px); }
+.itx-dialog--glass { width: min(1008px, 95%); color: #FAF9FC; background: rgba(29, 78, 216, .5); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid #FAF9FC; border-radius: 10px; padding: 80px 24px 32px; }
 .itx-dialog h2 { font-size: 30px; font-weight: 400; line-height: 1.5; margin: 0 0 25px; text-align: center; }
-.itx-dialog--glass .itx-close { position: absolute; top: 16px; right: 20px; width: auto; height: auto; font-size: 28px; font-weight: 700; line-height: 42px; color: #9dff2b; }
+.itx-dialog--glass .itx-close { position: absolute; top: 16px; right: 20px; width: auto; height: auto; font-size: 28px; font-weight: 700; line-height: 42px; color: #FAF9FC; }
 .itx-dialog--glass .itx-field label { font-size: 14px; line-height: 21px; }
-.itx-dialog--glass .itx-field input, .itx-dialog--glass .itx-field textarea { color: #fff; font-size: 14px; line-height: 21px; padding: 10px; border: 1px solid #c1c1c1; background: transparent; }
-.itx-dialog--glass .itx-field input:focus, .itx-dialog--glass .itx-field textarea:focus { box-shadow: none; border-color: #fff; }
-#root .itx .itx-dialog--glass .itx-btn-green { background: transparent; color: #fff; border-color: #fff; }
+.itx-dialog--glass .itx-field input, .itx-dialog--glass .itx-field textarea { color: #FAF9FC; font-size: 14px; line-height: 21px; padding: 10px; border: 1px solid #FAF9FC; background: transparent; }
+.itx-dialog--glass .itx-field input:focus, .itx-dialog--glass .itx-field textarea:focus { box-shadow: none; border-color: #FAF9FC; }
+#root .itx .itx-dialog--glass .itx-btn-green { background: transparent; color: #FAF9FC; border-color: #FAF9FC; }
 #root .itx .itx-dialog--glass .itx-btn-green:hover:not(:disabled) { background: var(--itx-green); border-color: var(--itx-green); }
-.itx-dialog--glass .itx-success p, .itx-dialog--glass .itx-success-ref { color: #fff !important; }
-.itx-dialog--glass .itx-err { color: #ffb4b4; }
+.itx-dialog--glass .itx-success p, .itx-dialog--glass .itx-success-ref { color: #FAF9FC !important; }
+.itx-dialog--glass .itx-err { color: #FAF9FC; }
 @media (min-width: 768px) {
   .itx-dialog--glass .itx-field { grid-template-columns: 38% 1fr; align-items: start; }
   .itx-dialog--glass .itx-err { grid-column: 2; }
 }
 .itx-close { position: absolute; top: 14px; right: 14px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; font-size: 22px; transition: background .2s; }
 .itx-dialog--wide { width: min(920px, 100%); padding: 0; }
-.itx-dialog--wide .itx-close { background: rgba(255, 255, 255, .9); }
-.itx-dialog--wide .itx-close:hover { background: #ededed; }
-.itx-lightbox-stage { position: relative; background: #111; aspect-ratio: 16 / 10; }
+.itx-dialog--wide .itx-close { background: rgba(250, 249, 252, .9); }
+.itx-dialog--wide .itx-close:hover { background: #FAF9FC; }
+.itx-lightbox-stage { position: relative; background: #1D4ED8; aspect-ratio: 16 / 10; }
 .itx-lightbox-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.itx-stage-btn.itx-stage-btn { color: #111; position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .92); box-shadow: 0 4px 14px rgba(0, 0, 0, .25); font-size: 22px; }
+.itx-stage-btn.itx-stage-btn { color: #1D4ED8; position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgba(250, 249, 252, .92); box-shadow: 0 4px 14px rgba(29, 78, 216, .25); font-size: 22px; }
 .itx-stage-btn--prev { left: 12px; } .itx-stage-btn--next { right: 12px; }
 .itx-lightbox-body { display: grid; gap: 10px; justify-items: start; padding: 24px clamp(20px, 4vw, 36px) 32px; }
 .itx-lightbox-body h2 { margin: 0; text-align: left; font-weight: 700; font-size: 26px; }
@@ -30,7 +30,7 @@
 .itx-pop { animation: itx-pop .35s var(--itx-ease) both; }
 @keyframes itx-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes itx-pop { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: none; } }
-#root .itx .itx-dialog--glass .itx-field :is(input, textarea) { border: 1px solid #c1c1c1; background: transparent; color: #fff; }
-#root .itx .itx-dialog--glass .itx-field :is(input, textarea):focus { border-color: #fff; box-shadow: none; }
+#root .itx .itx-dialog--glass .itx-field :is(input, textarea) { border: 1px solid #FAF9FC; background: transparent; color: #FAF9FC; }
+#root .itx .itx-dialog--glass .itx-field :is(input, textarea):focus { border-color: #FAF9FC; box-shadow: none; }
 /* A filling animation would make the overlay a backdrop root and stop the glass blur. */
 .itx-overlay.itx-fade, .itx-dialog.itx-pop { animation-fill-mode: backwards; }

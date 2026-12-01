@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
-/* The legacy dark: utilities target the OS setting and were written for a slate-800/900 dark UI.
-   They are switched off; dark mode is handled by theme-dark.css via data-theme. */
+/* Keep legacy dark: utilities inactive; this application has a single light color mode. */
 @custom-variant dark (&:where([data-legacy-dark], [data-legacy-dark] *));
 
 @font-face {
@@ -22,83 +21,87 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Mahdev brand palette: dark maroon, gold and off-white. The default Tailwind blue,
-   slate and amber scales are remapped so every existing utility follows the brand. */
+/* Mahdev palette: dark purple, electric blue and off-white. */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-blue-50: #FBF3F3; --color-blue-100: #F6E4E5; --color-blue-200: #ECC9CC;
-  --color-blue-300: #DFC070; --color-blue-400: #D4AF55; --color-blue-500: #A8434F;
-  --color-blue-600: #861F31; --color-blue-700: #6E1727; --color-blue-800: #571220;
-  --color-blue-900: #3F0C17; --color-blue-950: #2A0810;
-  --color-indigo-50: #FBF3F3; --color-indigo-100: #F6E4E5; --color-indigo-200: #ECC9CC;
-  --color-indigo-300: #DFC070; --color-indigo-400: #D4AF55; --color-indigo-500: #A8434F;
-  --color-indigo-600: #861F31; --color-indigo-700: #6E1727; --color-indigo-800: #571220;
-  --color-indigo-900: #3F0C17; --color-indigo-950: #2A0810;
-  --color-purple-50: #FBF3F3; --color-purple-100: #F6E4E5; --color-purple-200: #ECC9CC;
-  --color-purple-300: #DFC070; --color-purple-400: #D4AF55; --color-purple-500: #A8434F;
-  --color-purple-600: #861F31; --color-purple-700: #6E1727; --color-purple-800: #571220;
-  --color-purple-900: #3F0C17; --color-purple-950: #2A0810;
-  --color-violet-50: #FBF3F3; --color-violet-100: #F6E4E5; --color-violet-200: #ECC9CC;
-  --color-violet-300: #DFC070; --color-violet-400: #D4AF55; --color-violet-500: #A8434F;
-  --color-violet-600: #861F31; --color-violet-700: #6E1727; --color-violet-800: #571220;
-  --color-violet-900: #3F0C17; --color-violet-950: #2A0810;
-  --color-sky-50: #FBF3F3; --color-sky-100: #F6E4E5; --color-sky-200: #ECC9CC;
-  --color-sky-300: #DFC070; --color-sky-400: #D4AF55; --color-sky-500: #A8434F;
-  --color-sky-600: #861F31; --color-sky-700: #6E1727; --color-sky-800: #571220;
-  --color-sky-900: #3F0C17; --color-sky-950: #2A0810;
-  --color-cyan-50: #FBF3F3; --color-cyan-100: #F6E4E5; --color-cyan-200: #ECC9CC;
-  --color-cyan-300: #DFC070; --color-cyan-400: #D4AF55; --color-cyan-500: #A8434F;
-  --color-cyan-600: #861F31; --color-cyan-700: #6E1727; --color-cyan-800: #571220;
-  --color-cyan-900: #3F0C17; --color-cyan-950: #2A0810;
+  --color-blue-50: #EEF3FF; --color-blue-100: #DCE6FF; --color-blue-200: #BDD0FF;
+  --color-blue-300: #8EAEFF; --color-blue-400: #5C85FF; --color-blue-500: #3A68FF;
+  --color-blue-600: #2B55F5; --color-blue-700: #2243D1; --color-blue-800: #1D38A6;
+  --color-blue-900: #1B3182; --color-blue-950: #101C4D;
+  --color-indigo-50: #F6F3FB; --color-indigo-100: #EBE4F6; --color-indigo-200: #D5C9EC;
+  --color-indigo-300: #B5A2DB; --color-indigo-400: #8D70C2; --color-indigo-500: #6B49A6;
+  --color-indigo-600: #51308A; --color-indigo-700: #3C2172; --color-indigo-800: #2A1459;
+  --color-indigo-900: #1D0E40; --color-indigo-950: #130828;
+  --color-purple-50: #F6F3FB; --color-purple-100: #EBE4F6; --color-purple-200: #D5C9EC;
+  --color-purple-300: #B5A2DB; --color-purple-400: #8D70C2; --color-purple-500: #6B49A6;
+  --color-purple-600: #51308A; --color-purple-700: #3C2172; --color-purple-800: #2A1459;
+  --color-purple-900: #1D0E40; --color-purple-950: #130828;
+  --color-violet-50: #F6F3FB; --color-violet-100: #EBE4F6; --color-violet-200: #D5C9EC;
+  --color-violet-300: #B5A2DB; --color-violet-400: #8D70C2; --color-violet-500: #6B49A6;
+  --color-violet-600: #51308A; --color-violet-700: #3C2172; --color-violet-800: #2A1459;
+  --color-violet-900: #1D0E40; --color-violet-950: #130828;
+  --color-sky-50: #EEF3FF; --color-sky-100: #DCE6FF; --color-sky-200: #BDD0FF;
+  --color-sky-300: #8EAEFF; --color-sky-400: #5C85FF; --color-sky-500: #3A68FF;
+  --color-sky-600: #2B55F5; --color-sky-700: #2243D1; --color-sky-800: #1D38A6;
+  --color-sky-900: #1B3182; --color-sky-950: #101C4D;
+  --color-cyan-50: #EEF3FF; --color-cyan-100: #DCE6FF; --color-cyan-200: #BDD0FF;
+  --color-cyan-300: #8EAEFF; --color-cyan-400: #5C85FF; --color-cyan-500: #3A68FF;
+  --color-cyan-600: #2B55F5; --color-cyan-700: #2243D1; --color-cyan-800: #1D38A6;
+  --color-cyan-900: #1B3182; --color-cyan-950: #101C4D;
 
-  /* Warm neutrals tinted toward maroon, so text and borders sit well on off-white. */
-  --color-slate-50: #FAF6EF; --color-slate-100: #F3ECE1; --color-slate-200: #E6DCCD;
-  --color-slate-300: #D3C4B2; --color-slate-400: #A8958A; --color-slate-500: #7F6B67;
-  --color-slate-600: #5F4A49; --color-slate-700: #46302F; --color-slate-800: #33191E;
-  --color-slate-900: #240E14; --color-slate-950: #170509;
+  --color-slate-50: #FAF9FC; --color-slate-100: #F3F1F8; --color-slate-200: #E6E2EF;
+  --color-slate-300: #CFC9DD; --color-slate-400: #A199B6; --color-slate-500: #766E8C;
+  --color-slate-600: #574F6E; --color-slate-700: #3F3855; --color-slate-800: #2B2440;
+  --color-slate-900: #1C1530; --color-slate-950: #110B20;
 
-  --color-amber-50: #FBF7EA; --color-amber-100: #F5EBC9; --color-amber-200: #EBD79A;
-  --color-amber-300: #DFC070; --color-amber-400: #D4AF55; --color-amber-500: #C9A24A;
-  --color-amber-600: #B08A34; --color-amber-700: #8C6B25; --color-amber-800: #6B511F;
-  --color-amber-900: #4D3A18; --color-amber-950: #2E220E;
+  --color-amber-50: #EEF3FF; --color-amber-100: #DCE6FF; --color-amber-200: #BDD0FF;
+  --color-amber-300: #8EAEFF; --color-amber-400: #5C85FF; --color-amber-500: #3A68FF;
+  --color-amber-600: #2B55F5; --color-amber-700: #2243D1; --color-amber-800: #1D38A6;
+  --color-amber-900: #1B3182; --color-amber-950: #101C4D;
 
-  --color-maroon: #861F31;
-  --color-maroon-deep: #3F0C17;
-  --color-gold: #C9A24A;
-  --color-ivory: #FAF6EF;
+  --color-maroon: #51308A;
+  --color-maroon-deep: #1D0E40;
+  --color-gold: #2B55F5;
+  --color-ivory: #FAF9FC;
 }
 
 @layer base {
   :root {
-    --electric-blue: #861F31;
-    --electric-blue-hover: #6E1727;
-    --electric-blue-light: #C86F79;
-    --electric-blue-cyan: #EBD79A;
-    --electric-blue-dark: #571220;
-    --electric-blue-deep: #2A0810;
-    --electric-blue-soft: #F6E4E5;
-    --electric-blue-subtle: #FBF3F3;
-    --purple-primary: #861F31;
-    --purple-dark: #571220;
-    --purple-deep: #2A0810;
-    --purple-light: #C86F79;
-    --purple-soft: #F6E4E5;
-    --purple-subtle: #FBF3F3;
-    --gold: #C9A24A;
-    --gold-light: #EBD79A;
-    --gold-dark: #8C6B25;
-    --surface: #FAF6EF;
-    --surface-card: #FFFFFF;
-    --surface-secondary: #F3ECE1;
-    --surface-tertiary: #E6DCCD;
-    --text-primary: #240E14;
-    --text-secondary: #46302F;
-    --text-muted: #7F6B67;
-    --border: #E6DCCD;
-    --border-subtle: #EFE7DA;
+    --brand-accent: #2B55F5;
+    --brand-dark: #1D0E40;
+    --brand-secondary: #2B55F5;
+    --brand-surface: #FAF9FC;
+    --brand-text: #1C1530;
+    --brand-line: #E6E2EF;
+    --electric-blue: #2B55F5;
+    --electric-blue-hover: #2243D1;
+    --electric-blue-light: #8EAEFF;
+    --electric-blue-cyan: #BDD0FF;
+    --electric-blue-dark: #2A1459;
+    --electric-blue-deep: #130828;
+    --electric-blue-soft: #EEF3FF;
+    --electric-blue-subtle: #FAF9FC;
+    --purple-primary: #51308A;
+    --purple-dark: #2A1459;
+    --purple-deep: #130828;
+    --purple-light: #8D70C2;
+    --purple-soft: #EBE4F6;
+    --purple-subtle: #F6F3FB;
+    --gold: #5C85FF;
+    --gold-light: #BDD0FF;
+    --gold-dark: #2243D1;
+    --surface: #FAF9FC;
+    --surface-card: #FAF9FC;
+    --surface-secondary: #F3F1F8;
+    --surface-tertiary: #E6E2EF;
+    --text-primary: #1C1530;
+    --text-secondary: #3F3855;
+    --text-muted: #574F6E;
+    --border: #E6E2EF;
+    --border-subtle: #F3F1F8;
     --page-gutter: clamp(1.25rem, 2.78vw, 2.5rem);
     --content-max-width: 100vw;
   }
@@ -181,81 +184,37 @@
   }
 }
 
-html[data-seasonal-theme="christmas"] {
-  --electric-blue: #1d4ed8;
-  --electric-blue-hover: #1e40af;
-  --electric-blue-dark: #10254f;
-  --electric-blue-deep: #08152f;
-  --electric-blue-soft: #F6E4E5;
-}
-
-html[data-seasonal-theme="newYear"] {
-  --electric-blue: #174ca5;
-  --electric-blue-hover: #123b80;
-  --electric-blue-dark: #172554;
-  --electric-blue-deep: #08152f;
-  --electric-blue-soft: #fff8e7;
-}
-
-html[data-seasonal-theme="valentines"] {
-  --electric-blue: #b4234a;
-  --electric-blue-hover: #941b3b;
-  --electric-blue-dark: #701a32;
-  --electric-blue-deep: #350b1b;
-  --electric-blue-soft: #fff1f4;
-}
-
-html[data-seasonal-theme="diwali"] {
-  --electric-blue: #8a4b11;
-  --electric-blue-hover: #71350d;
-  --electric-blue-dark: #3b1b59;
-  --electric-blue-deep: #211036;
-  --electric-blue-soft: #fff6df;
-}
-
 /* Every division shares the Mahdev brand theme. */
 [data-division-site] {
-  --site-accent: #861F31;
-  --site-accent-hover: #6E1727;
-  --site-accent-soft: #F6E4E5;
-  --site-surface: #FAF6EF;
-  --electric-blue: #861F31;
-  --electric-blue-hover: #6E1727;
-  --electric-blue-dark: #571220;
-  --electric-blue-deep: #2A0810;
-  --electric-blue-soft: #F6E4E5;
+  --site-accent: #2B55F5;
+  --site-accent-hover: #2243D1;
+  --site-accent-soft: #EEF3FF;
+  --site-surface: #FAF9FC;
+  --electric-blue: #2B55F5;
+  --electric-blue-hover: #2243D1;
+  --electric-blue-dark: #2A1459;
+  --electric-blue-deep: #130828;
+  --electric-blue-soft: #EEF3FF;
   background-color: var(--site-surface);
   color: var(--text-primary);
 }
 
 .seasonal-preview {
-  color: #172554;
-  background-color: #FAF6EF;
+  color: #1C1530;
+  background-color: #FAF9FC;
 }
 
 .seasonal-preview-default {
-  color: #172554;
-  background: linear-gradient(140deg, #FAF6EF, #F6E4E5);
+  color: #1C1530;
+  background: linear-gradient(140deg, #FAF9FC, #EEF3FF);
 }
 
-.seasonal-preview-christmas {
-  color: #10254f;
-  background: linear-gradient(140deg, #F6E4E5, #fcebed);
-}
-
-.seasonal-preview-newYear {
-  color: #172554;
-  background: linear-gradient(140deg, #fffdf6, #F6E4E5);
-}
-
-.seasonal-preview-valentines {
-  color: #701a32;
-  background: linear-gradient(140deg, #fff8fa, #fde4e9);
-}
-
+.seasonal-preview-christmas,
+.seasonal-preview-newYear,
+.seasonal-preview-valentines,
 .seasonal-preview-diwali {
-  color: #3b1b59;
-  background: linear-gradient(140deg, #fffaf0, #f5eafa);
+  color: #1C1530;
+  background: linear-gradient(140deg, #FAF9FC, #EEF3FF);
 }
 
 .whatsapp-panel {
@@ -662,38 +621,6 @@ html[data-seasonal-theme="diwali"] {
 @keyframes whatsapp-panel-enter {
   from { opacity: 0; transform: translateY(9px) scale(.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-html[data-seasonal-theme="christmas"] .bg-blue-600,
-html[data-seasonal-theme="christmas"] .bg-electric-gradient {
-  background-color: #b42338;
-}
-
-html[data-seasonal-theme="newYear"] .bg-blue-600,
-html[data-seasonal-theme="newYear"] .bg-electric-gradient {
-  background-color: #a87516;
-}
-
-html[data-seasonal-theme="valentines"] .bg-blue-600,
-html[data-seasonal-theme="valentines"] .bg-electric-gradient {
-  background-color: #b4234a;
-}
-
-html[data-seasonal-theme="diwali"] .bg-blue-600,
-html[data-seasonal-theme="diwali"] .bg-electric-gradient {
-  background-color: #a56518;
-}
-
-html[data-seasonal-theme="christmas"] .text-blue-700,
-html[data-seasonal-theme="valentines"] .text-blue-700,
-html[data-seasonal-theme="diwali"] .text-blue-700,
-html[data-seasonal-theme="newYear"] .text-blue-700 {
-  color: var(--electric-blue);
-}
-
-html[data-seasonal-theme="diwali"] button.bg-blue-600:hover,
-html[data-seasonal-theme="diwali"] a.bg-blue-600:hover {
-  box-shadow: 0 0 0 1px rgb(245 187 74 / 40%), 0 0 20px rgb(245 187 74 / 20%);
 }
 
 .seasonal-overlay {
@@ -4173,15 +4100,18 @@ a[href] {
 
 /* Division-specific identity layers used by the subdomain homepages. */
 #root:has(.u1-site) {
-  --color-blue-50: #fffdf5; --color-blue-100: #fff7d3; --color-blue-200: #f5e7a0;
-  --color-blue-300: #edd765; --color-blue-400: #e4c83e; --color-blue-500: #d8b900;
-  --color-blue-600: #171717; --color-blue-700: #111111; --color-blue-800: #090909;
-  --color-blue-900: #050505; --color-blue-950: #000000;
-  --color-slate-50: #ffffff; --color-slate-100: #f7f7f5; --color-slate-200: #e7e7e3;
-  --color-slate-300: #d0d0ca; --color-slate-400: #8e8e88; --color-slate-500: #666660;
-  --color-slate-600: #474742; --color-slate-700: #30302d; --color-slate-800: #1e1e1c;
-  --color-slate-900: #111111; --color-slate-950: #050505;
-  --color-amber-300: #F1D54A; --color-amber-400: #E8CB39; --color-amber-500: #D6B72A;
+  --color-blue-50: #ffffff; --color-blue-100: #ffffff; --color-blue-200: #ffffff;
+  --color-blue-300: #D6B72A; --color-blue-400: #D6B72A; --color-blue-500: #D6B72A;
+  --color-blue-600: #111111; --color-blue-700: #111111; --color-blue-800: #111111;
+  --color-blue-900: #111111; --color-blue-950: #000000;
+  --color-slate-50: #ffffff; --color-slate-100: #ffffff; --color-slate-200: #ffffff;
+  --color-slate-300: #111111; --color-slate-400: #111111; --color-slate-500: #111111;
+  --color-slate-600: #111111; --color-slate-700: #111111; --color-slate-800: #111111;
+  --color-slate-900: #111111; --color-slate-950: #000000;
+  --color-amber-50: #ffffff; --color-amber-100: #ffffff; --color-amber-200: #ffffff;
+  --color-amber-300: #D6B72A; --color-amber-400: #D6B72A; --color-amber-500: #D6B72A;
+  --color-amber-600: #8F6A00; --color-amber-700: #8F6A00; --color-amber-800: #8F6A00;
+  --color-amber-900: #8F6A00; --color-amber-950: #8F6A00;
 }
 .u1-site { background: #ffffff; color: #111111; }
 #root:has(.u1-site) [class*="text-[#861F31]"] { color: #111111 !important; }
@@ -4191,93 +4121,107 @@ a[href] {
 .u1-site .bg-blue-600, .u1-site .bg-indigo-600 { background-color: #111111; }
 
 #root:has(.mart-site) {
-  --color-blue-50: #f5f8ff; --color-blue-100: #e8efff; --color-blue-200: #cbdcff;
-  --color-blue-300: #9dbdff; --color-blue-400: #6798ff; --color-blue-500: #3f80f5;
-  --color-blue-600: #2874F0; --color-blue-700: #1b5ecb; --color-blue-800: #174da3;
-  --color-blue-900: #153f82; --color-blue-950: #102c5a;
-  --color-indigo-500: #2874F0; --color-indigo-600: #2874F0; --color-indigo-700: #1b5ecb;
-  --color-slate-50: #f5f7fa; --color-slate-100: #eef1f5; --color-slate-900: #172337;
-  --color-amber-300: #FFE500; --color-amber-400: #FFE500; --color-amber-500: #f4d500;
+  --color-blue-50: #FAF9FC; --color-blue-100: #FAF9FC; --color-blue-200: #FAF9FC;
+  --color-blue-300: #1D4ED8; --color-blue-400: #1D4ED8; --color-blue-500: #1D4ED8;
+  --color-blue-600: #1D4ED8; --color-blue-700: #1D4ED8; --color-blue-800: #1D4ED8;
+  --color-blue-900: #1D4ED8; --color-blue-950: #1D4ED8;
+  --color-indigo-50: #FAF9FC; --color-indigo-100: #FAF9FC; --color-indigo-200: #FAF9FC;
+  --color-indigo-300: #1D4ED8; --color-indigo-400: #1D4ED8; --color-indigo-500: #1D4ED8;
+  --color-indigo-600: #1D4ED8; --color-indigo-700: #1D4ED8; --color-indigo-800: #1D4ED8;
+  --color-indigo-900: #1D4ED8; --color-indigo-950: #1D4ED8;
+  --color-slate-50: #FAF9FC; --color-slate-100: #FAF9FC; --color-slate-200: #FAF9FC;
+  --color-slate-300: #1D4ED8; --color-slate-400: #1D4ED8; --color-slate-500: #1D4ED8;
+  --color-slate-600: #1D4ED8; --color-slate-700: #1D4ED8; --color-slate-800: #1D4ED8;
+  --color-slate-900: #1D4ED8; --color-slate-950: #1D4ED8;
+  --color-amber-50: #FAF9FC; --color-amber-100: #FAF9FC; --color-amber-200: #FAF9FC;
+  --color-amber-300: #1D4ED8; --color-amber-400: #1D4ED8; --color-amber-500: #1D4ED8;
+  --color-amber-600: #1D4ED8; --color-amber-700: #1D4ED8; --color-amber-800: #1D4ED8;
+  --color-amber-900: #1D4ED8; --color-amber-950: #1D4ED8;
 }
 #root:has(.mart-site) [class*="text-[#861F31]"] { color: #2874F0 !important; }
 #root:has(.mart-site) [class*="bg-[#861F31]"] { background-color: #2874F0 !important; }
 #root:has(.mart-site) [class*="border-[#861F31]"] { border-color: #2874F0 !important; }
 
 #root:has(.it-site) {
-  --color-blue-500: #48B6FF; --color-blue-600: #48B6FF; --color-blue-700: #248CCF;
-  --color-sky-600: #48B6FF; --color-sky-700: #48B6FF;
+  --color-blue-50: #FAF9FC; --color-blue-100: #FAF9FC; --color-blue-200: #FAF9FC;
+  --color-blue-300: #1D4ED8; --color-blue-400: #1D4ED8; --color-blue-500: #1D4ED8;
+  --color-blue-600: #1D4ED8; --color-blue-700: #1D4ED8; --color-blue-800: #1D4ED8;
+  --color-blue-900: #1D4ED8; --color-blue-950: #1D4ED8;
+  --color-slate-50: #FAF9FC; --color-slate-100: #FAF9FC; --color-slate-200: #FAF9FC;
+  --color-slate-300: #1D4ED8; --color-slate-400: #1D4ED8; --color-slate-500: #1D4ED8;
+  --color-slate-600: #1D4ED8; --color-slate-700: #1D4ED8; --color-slate-800: #1D4ED8;
+  --color-slate-900: #1D4ED8; --color-slate-950: #1D4ED8;
+  --color-amber-300: #1D4ED8; --color-amber-400: #1D4ED8; --color-amber-500: #1D4ED8;
 }
-#root:has(.it-site) [class*="text-[#861F31]"] { color: #1D1D1D !important; }
-#root:has(.it-site) [class*="bg-[#861F31]"] { background-color: #48B6FF !important; }
+#root:has(.it-site) [class*="text-[#861F31]"] { color: #1D4ED8 !important; }
+#root:has(.it-site) [class*="bg-[#861F31]"] { background-color: #1D4ED8 !important; }
 
 #root:has(.sws-site) {
-  --color-blue-600: #861F31; --color-blue-700: #6E1727; --color-amber-300: #DFC070;
-  --color-amber-400: #D4AF55; --color-amber-500: #C9A24A;
+  --color-blue-600: #6B0F1A; --color-blue-700: #45090F; --color-amber-300: #C9A24B;
+  --color-amber-400: #C9A24B; --color-amber-500: #C9A24B;
 }
-#root:has(.sws-site) .public-nav-shell { border-color: #E6DCCB; }
-#root:has(.sws-site) .division-context-notice { background: #2A0810; color: #F8F1E6; }
-#root:has(.sws-site) .division-context-title { color: #DFC070; }
-#root:has(.sws-site) .division-return-link { border-color: #8B6935; color: #F8F1E6; }
-#root:has(.sws-site) .public-site-footer { background: #2A0810; color: #F8F1E6; border-color: #8B6935; }
+#root:has(.sws-site) .public-nav-shell { border-color: #C9A24B; }
+#root:has(.sws-site) .division-context-notice { background: #45090F; color: #FFFCF7; }
+#root:has(.sws-site) .division-context-title { color: #C9A24B; }
+#root:has(.sws-site) .division-return-link { border-color: #C9A24B; color: #FFFCF7; }
+#root:has(.sws-site) .public-site-footer { background: #45090F; color: #FFFCF7; border-color: #C9A24B; }
 #root:has(.sws-site) .public-site-footer h3,
-#root:has(.sws-site) .public-site-footer h4 { color: #F8F1E6; }
-#root:has(.sws-site) .public-site-footer a { color: #E7DCCB; }
-#root:has(.u1-site) .public-nav-shell { border-color: #E4D64B; }
-#root:has(.u1-site) .division-context-notice { background: #111111; color: #FFFFFF; }
-#root:has(.u1-site) .division-context-title { color: #F1D54A; }
-#root:has(.u1-site) .division-return-link { border-color: #F1D54A; color: #FFFFFF; }
-#root:has(.u1-site) .public-site-footer { background: #111111; color: #FFFFFF; border-color: #F1D54A; }
+#root:has(.sws-site) .public-site-footer h4 { color: #FFFCF7; }
+#root:has(.sws-site) .public-site-footer a { color: #C9A24B; }
+#root:has(.u1-site) .public-nav-shell { border-color: #D6B72A; }
+#root:has(.u1-site) .division-context-notice { background: #000000; color: #FFFFFF; }
+#root:has(.u1-site) .division-context-title { color: #D6B72A; }
+#root:has(.u1-site) .division-return-link { border-color: #D6B72A; color: #FFFFFF; }
+#root:has(.u1-site) .public-site-footer { background: #000000; color: #FFFFFF; border-color: #D6B72A; }
 #root:has(.u1-site) .public-site-footer h3,
 #root:has(.u1-site) .public-site-footer h4 { color: #FFFFFF; }
-#root:has(.u1-site) .public-site-footer a { color: #F1D54A; }
-#root:has(.it-site) .public-nav-shell { border-color: #D7E7F2; }
-#root:has(.it-site) .division-context-notice { background: #1D1D1D; color: #FFFFFF; }
-#root:has(.it-site) .division-context-title { color: #48B6FF; }
-#root:has(.it-site) .division-return-link { border-color: #48B6FF; color: #FFFFFF; }
-#root:has(.it-site) .public-site-footer { background: #1D1D1D; color: #FFFFFF; border-color: #48B6FF; }
+#root:has(.u1-site) .public-site-footer a { color: #D6B72A; }
+#root:has(.it-site) .public-nav-shell { border-color: #1D4ED8; }
+#root:has(.it-site) .division-context-notice { background: #1D4ED8; color: #FAF9FC; }
+#root:has(.it-site) .division-context-title { color: #FAF9FC; }
+#root:has(.it-site) .division-return-link { border-color: #1D4ED8; color: #FAF9FC; }
+#root:has(.it-site) .public-site-footer { background: #1D4ED8; color: #FAF9FC; border-color: #1D4ED8; }
 #root:has(.it-site) .public-site-footer h3,
-#root:has(.it-site) .public-site-footer h4 { color: #FFFFFF; }
-#root:has(.it-site) .public-site-footer a { color: #48B6FF; }
-#root:has(.mart-site) .public-nav-shell { border-color: #D5E1F4; }
-#root:has(.mart-site) .division-context-notice { background: #172337; color: #FFFFFF; }
-#root:has(.mart-site) .division-context-title { color: #FFE500; }
-#root:has(.mart-site) .division-return-link { border-color: #FFE500; color: #FFFFFF; }
-#root:has(.mart-site) .public-site-footer { background: #172337; color: #FFFFFF; border-color: #2874F0; }
+#root:has(.it-site) .public-site-footer h4 { color: #FAF9FC; }
+#root:has(.it-site) .public-site-footer a { color: #FAF9FC; }
+#root:has(.mart-site) .public-nav-shell { border-color: #1D4ED8; }
+#root:has(.mart-site) .division-context-notice { background: #1D4ED8; color: #FAF9FC; }
+#root:has(.mart-site) .division-context-title { color: #FAF9FC; }
+#root:has(.mart-site) .division-return-link { border-color: #1D4ED8; color: #FAF9FC; }
+#root:has(.mart-site) .public-site-footer { background: #1D4ED8; color: #FAF9FC; border-color: #1D4ED8; }
 #root:has(.mart-site) .public-site-footer h3,
-#root:has(.mart-site) .public-site-footer h4 { color: #FFFFFF; }
-#root:has(.mart-site) .public-site-footer a { color: #FFE500; }
+#root:has(.mart-site) .public-site-footer h4 { color: #FAF9FC; }
+#root:has(.mart-site) .public-site-footer a { color: #FAF9FC; }
 
 /* Sign-in panels inherit the brand of the host division. */
-.auth-shell--u1 { background: #F7F7F5; }
-.auth-shell--u1 .auth-shell__brand-panel { background: linear-gradient(135deg, #050505, #171717 70%, #33301A); box-shadow: 0 25px 60px -25px rgb(0 0 0 / 35%); }
-.auth-shell--u1 .auth-shell__icon-mark { background: linear-gradient(135deg, #111111, #F1D54A); color: #111111; }
+.auth-shell--u1 { background: #FFFFFF; }
+.auth-shell--u1 .auth-shell__brand-panel { background: linear-gradient(135deg, #000000, #111111 70%, #D6B72A); box-shadow: 0 25px 60px -25px rgb(0 0 0 / 35%); }
+.auth-shell--u1 .auth-shell__icon-mark { background: linear-gradient(135deg, #111111, #D6B72A); color: #111111; }
 .auth-shell--u1 [class*="text-[#861F31]"] { color: #111111 !important; }
 .auth-shell--u1 [class*="bg-[#861F31]"] { background-color: #111111 !important; }
-.auth-shell--u1 [class*="border-[#861F31]"] { border-color: #F1D54A !important; }
-.auth-shell--it .auth-shell__brand-panel { background: linear-gradient(135deg, #1D1D1D 0%, #252525 58%, #48B6FF 140%); }
-.auth-shell--it .auth-shell__icon-mark { background: linear-gradient(135deg, #1D1D1D, #48B6FF); }
-.auth-shell--it [class*="text-[#861F31]"] { color: #1D1D1D !important; }
-.auth-shell--it [class*="bg-[#861F31]"] { background-color: #48B6FF !important; }
-.auth-shell--it [class*="border-[#861F31]"] { border-color: #48B6FF !important; }
-.auth-shell--mart .auth-shell__brand-panel { background: linear-gradient(135deg, #102C5A, #2874F0); }
-.auth-shell--mart .auth-shell__icon-mark { background: linear-gradient(135deg, #2874F0, #FFE500); color: #102C5A; }
-.auth-shell--mart [class*="text-[#861F31]"] { color: #2874F0 !important; }
-.auth-shell--mart [class*="bg-[#861F31]"] { background-color: #2874F0 !important; }
-.auth-shell--mart [class*="border-[#861F31]"] { border-color: #2874F0 !important; }
-.auth-shell--travels .auth-shell__brand-panel { background: linear-gradient(135deg, #102820, #1B765C); }
-.auth-shell--travels .auth-shell__icon-mark { background: linear-gradient(135deg, #1B765C, #9CC9AA); }
+.auth-shell--u1 [class*="border-[#861F31]"] { border-color: #D6B72A !important; }
+.auth-shell--it .auth-shell__brand-panel { background: linear-gradient(135deg, #1D4ED8, #1D4ED8); }
+.auth-shell--it .auth-shell__icon-mark { background: linear-gradient(135deg, #1D4ED8, #1D4ED8); }
+.auth-shell--it [class*="text-[#861F31]"] { color: #1D4ED8 !important; }
+.auth-shell--it [class*="bg-[#861F31]"] { background-color: #1D4ED8 !important; }
+.auth-shell--it [class*="border-[#861F31]"] { border-color: #1D4ED8 !important; }
+.auth-shell--mart .auth-shell__brand-panel { background: linear-gradient(135deg, #1D4ED8, #1D4ED8); }
+.auth-shell--mart .auth-shell__icon-mark { background: linear-gradient(135deg, #1D4ED8, #1D4ED8); color: #FAF9FC; }
+.auth-shell--mart [class*="text-[#861F31]"] { color: #1D4ED8 !important; }
+.auth-shell--mart [class*="bg-[#861F31]"] { background-color: #1D4ED8 !important; }
+.auth-shell--mart [class*="border-[#861F31]"] { border-color: #1D4ED8 !important; }
+.auth-shell--travels .auth-shell__brand-panel { background: linear-gradient(135deg, #1D0E40, #2B55F5); }
+.auth-shell--travels .auth-shell__icon-mark { background: linear-gradient(135deg, #2B55F5, #1D0E40); }
 
-/* Keep each division's hero lighting and accent gradients aligned with its
-   reference brand. The shared hero defaults to Mahdev maroon, so U1 needs its
-   own neutral black treatment and the studio's egg-yellow accent. */
+/* Keep each division's hero lighting and accents within its assigned palette. */
 #root:has(.sws-site) .sws-site .division-video-hero {
-  background: linear-gradient(118deg, #2A0810 0%, #5D172C 54%, #8A5A39 100%);
+  background: linear-gradient(118deg, #45090F 0%, #6B0F1A 54%, #C9A24B 100%);
 }
 #root:has(.sws-site) .sws-site .division-video-hero::after {
-  background: linear-gradient(90deg, rgb(42 8 16 / 88%) 0%, rgb(42 8 16 / 68%) 38%, rgb(42 8 16 / 24%) 74%, rgb(42 8 16 / 8%) 100%);
+  background: linear-gradient(90deg, rgb(69 9 15 / 88%) 0%, rgb(69 9 15 / 68%) 38%, rgb(69 9 15 / 24%) 74%, rgb(69 9 15 / 8%) 100%);
 }
 #root:has(.u1-site) .u1-site .division-video-hero {
-  background: linear-gradient(118deg, #050505 0%, #171717 65%, #34301A 100%);
+  background: linear-gradient(118deg, #000000 0%, #111111 65%, #D6B72A 100%);
 }
 #root:has(.u1-site) .u1-site .division-video-hero::after {
   background: linear-gradient(90deg, rgb(0 0 0 / 86%) 0%, rgb(0 0 0 / 64%) 40%, rgb(0 0 0 / 22%) 76%, rgb(0 0 0 / 8%) 100%);
@@ -4289,49 +4233,44 @@ a[href] {
 #root:has(.u1-site) .u1-site :is(
   [class*="bg-yellow-"], [class*="bg-amber-"], [class*="bg-[#F1D54A]"],
   [class*="bg-[#E8CB39]"]
-) { background-color: #F1D54A !important; }
+) { background-color: #D6B72A !important; }
 #root:has(.u1-site) .u1-site :is(
   [class*="border-yellow-"], [class*="border-amber-"], [class*="border-[#F1D54A]"]
-) { border-color: #F1D54A !important; }
+) { border-color: #D6B72A !important; }
 #root:has(.u1-site) .u1-site :is([class*="hover:bg-yellow-"], [class*="hover:bg-amber-"]):hover {
-  background-color: #E8CB39 !important;
+  background-color: #D6B72A !important;
 }
 
 /* IT follows the clean, blue-led digital agency language of the Xiteb
    reference while keeping this division focused on its project gallery. */
 #root:has(.it-site) {
-  --it-ink: #1D1D1D;
-  --it-blue: #48B6FF;
-  --it-cyan: #8BD0FF;
-  --it-line: #D9EAF5;
-  --color-blue-500: #48B6FF;
-  --color-blue-600: #48B6FF;
-  --color-blue-700: #248CCF;
-  --color-sky-600: #48B6FF;
-  --color-sky-700: #48B6FF;
+  --it-ink: #1D4ED8;
+  --it-blue: #1D4ED8;
+  --it-cyan: #1D4ED8;
+  --it-line: rgba(29, 78, 216, 0.2);
 }
-#root:has(.it-site) .it-site { background: #fff; color: var(--it-ink); }
+#root:has(.it-site) .it-site { background: #FAF9FC; color: var(--it-ink); }
 #root:has(.it-site) .it-projects-heading {
   padding: clamp(1.25rem, 3vw, 2rem);
   border: 1px solid var(--it-line);
   border-radius: 1.25rem;
-  background: linear-gradient(112deg, #fff 0%, #F4FAFE 58%, #E6F5FF 100%);
+  background: linear-gradient(112deg, #FAF9FC 0%, #FAF9FC 58%, #FAF9FC 100%);
 }
 #root:has(.it-site) .it-projects-heading > div > p { color: var(--it-blue) !important; }
 #root:has(.it-site) .it-projects-heading h1 {
-  background: linear-gradient(100deg, #1D1D1D 0%, #248CCF 55%, #48B6FF 100%);
+  background: linear-gradient(100deg, #1D4ED8 0%, #1D4ED8 55%, #1D4ED8 100%);
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 #root:has(.it-site) .it-site article,
 #root:has(.it-site) .it-site button.group { border-color: var(--it-line); }
 #root:has(.it-site) .it-site button.group:hover {
-  border-color: #62B6E2;
-  box-shadow: 0 18px 48px -28px rgb(72 182 255 / 58%);
+  border-color: #1D4ED8;
+  box-shadow: 0 18px 48px -28px rgb(29 78 216 / 25%);
 }
 #root:has(.it-site) .it-site button.group > div:first-child > span {
-  color: #fff;
-  background: linear-gradient(110deg, #1D1D1D 0%, #248CCF 60%, #48B6FF 100%);
+  color: #FAF9FC;
+  background: linear-gradient(110deg, #1D4ED8 0%, #1D4ED8 60%, #1D4ED8 100%);
 }
 
 /* Mahdev corporate portfolio palette: dark purple, electric blue and off-white. This
@@ -4348,9 +4287,9 @@ a[href] {
   --ink-hero: #180D31;
   --paper: var(--mahdev-paper);
   --surface: var(--mahdev-paper);
-  --surface-card: #FFFFFF;
+  --surface-card: #FAF9FC;
   --line: #E6E2EF;
-  --line-strong: #CFC9DD;
+  --line-strong: #E6E2EF;
   --muted: #6B6485;
   --body: #433B5C;
   --accent: var(--mahdev-purple-light);
@@ -4428,12 +4367,12 @@ a[href] {
 }
 
 /* ==========================================================================
- * Main Mahdev site palette: dark purple, electric blue and off-white only.
+ * Main and admin palette: dark purple, electric blue and off-white only.
  * Scope: [data-main-site], set by App.tsx on the root wrapper for the main-site routes
  * (utils/siteScope.ts isMainSiteRoute). Division sites (SWS, U1, IT, Travels, Mart) never get the
  * attribute, so nothing below can reach them. Tailwind v4 reads its colours from --color-* variables,
  * so re-pointing the scales here re-colours every existing utility inside the scope only.
- * red-* is left alone on purpose: it is the error/destructive signal.
+ * Error and destructive states also use the approved palette.
  * ========================================================================== */
 [data-main-site] {
   --ms-blue-50: #EEF3FF; --ms-blue-100: #DCE6FF; --ms-blue-200: #BDD0FF; --ms-blue-300: #8EAEFF; --ms-blue-400: #5C85FF; --ms-blue-500: #3A68FF; --ms-blue-600: #2B55F5; --ms-blue-700: #2243D1; --ms-blue-800: #1D38A6; --ms-blue-900: #1B3182; --ms-blue-950: #101C4D;
@@ -4462,6 +4401,7 @@ a[href] {
   background-color: var(--ms-surface);
 
   --color-blue-50: var(--ms-blue-50); --color-blue-100: var(--ms-blue-100); --color-blue-200: var(--ms-blue-200); --color-blue-300: var(--ms-blue-300); --color-blue-400: var(--ms-blue-400); --color-blue-500: var(--ms-blue-500); --color-blue-600: var(--ms-blue-600); --color-blue-700: var(--ms-blue-700); --color-blue-800: var(--ms-blue-800); --color-blue-900: var(--ms-blue-900); --color-blue-950: var(--ms-blue-950);
+  --color-red-50: var(--ms-blue-50); --color-red-100: var(--ms-blue-100); --color-red-200: var(--ms-blue-200); --color-red-300: var(--ms-blue-300); --color-red-400: var(--ms-blue-400); --color-red-500: var(--ms-blue-500); --color-red-600: var(--ms-blue-600); --color-red-700: var(--ms-blue-700); --color-red-800: var(--ms-blue-800); --color-red-900: var(--ms-blue-900); --color-red-950: var(--ms-blue-950);
   --color-sky-50: var(--ms-blue-50); --color-sky-100: var(--ms-blue-100); --color-sky-200: var(--ms-blue-200); --color-sky-300: var(--ms-blue-300); --color-sky-400: var(--ms-blue-400); --color-sky-500: var(--ms-blue-500); --color-sky-600: var(--ms-blue-600); --color-sky-700: var(--ms-blue-700); --color-sky-800: var(--ms-blue-800); --color-sky-900: var(--ms-blue-900); --color-sky-950: var(--ms-blue-950);
   --color-cyan-50: var(--ms-blue-50); --color-cyan-100: var(--ms-blue-100); --color-cyan-200: var(--ms-blue-200); --color-cyan-300: var(--ms-blue-300); --color-cyan-400: var(--ms-blue-400); --color-cyan-500: var(--ms-blue-500); --color-cyan-600: var(--ms-blue-600); --color-cyan-700: var(--ms-blue-700); --color-cyan-800: var(--ms-blue-800); --color-cyan-900: var(--ms-blue-900); --color-cyan-950: var(--ms-blue-950);
   --color-teal-50: var(--ms-blue-50); --color-teal-100: var(--ms-blue-100); --color-teal-200: var(--ms-blue-200); --color-teal-300: var(--ms-blue-300); --color-teal-400: var(--ms-blue-400); --color-teal-500: var(--ms-blue-500); --color-teal-600: var(--ms-blue-600); --color-teal-700: var(--ms-blue-700); --color-teal-800: var(--ms-blue-800); --color-teal-900: var(--ms-blue-900); --color-teal-950: var(--ms-blue-950);
@@ -4483,27 +4423,6 @@ a[href] {
   --color-neutral-50: var(--ms-n-50); --color-neutral-100: var(--ms-n-100); --color-neutral-200: var(--ms-n-200); --color-neutral-300: var(--ms-n-300); --color-neutral-400: var(--ms-n-400); --color-neutral-500: var(--ms-n-500); --color-neutral-600: var(--ms-n-600); --color-neutral-700: var(--ms-n-700); --color-neutral-800: var(--ms-n-800); --color-neutral-900: var(--ms-n-900); --color-neutral-950: var(--ms-n-950);
   --color-stone-50: var(--ms-n-50); --color-stone-100: var(--ms-n-100); --color-stone-200: var(--ms-n-200); --color-stone-300: var(--ms-n-300); --color-stone-400: var(--ms-n-400); --color-stone-500: var(--ms-n-500); --color-stone-600: var(--ms-n-600); --color-stone-700: var(--ms-n-700); --color-stone-800: var(--ms-n-800); --color-stone-900: var(--ms-n-900); --color-stone-950: var(--ms-n-950);
 }
-
-html[data-theme="dark"][data-main-site] {
-  --ms-n-50: #130C22; --ms-n-100: #1D1432; --ms-n-200: #2B2147; --ms-n-300: #433866; --ms-n-400: #8F86AD; --ms-n-500: #A59DBF; --ms-n-600: #BDB6D2; --ms-n-700: #D3CDE2; --ms-n-800: #E6E2F0; --ms-n-900: #F3F1F9; --ms-n-950: #F8F7FC;
-  --color-slate-50: var(--ms-n-50); --color-slate-100: var(--ms-n-100); --color-slate-200: var(--ms-n-200); --color-slate-300: var(--ms-n-300); --color-slate-400: var(--ms-n-400); --color-slate-500: var(--ms-n-500); --color-slate-600: var(--ms-n-600); --color-slate-700: var(--ms-n-700); --color-slate-800: var(--ms-n-800); --color-slate-900: var(--ms-n-900); --color-slate-950: var(--ms-n-950); --color-gray-50: var(--ms-n-50); --color-gray-100: var(--ms-n-100); --color-gray-200: var(--ms-n-200); --color-gray-300: var(--ms-n-300); --color-gray-400: var(--ms-n-400); --color-gray-500: var(--ms-n-500); --color-gray-600: var(--ms-n-600); --color-gray-700: var(--ms-n-700); --color-gray-800: var(--ms-n-800); --color-gray-900: var(--ms-n-900); --color-gray-950: var(--ms-n-950); --color-zinc-50: var(--ms-n-50); --color-zinc-100: var(--ms-n-100); --color-zinc-200: var(--ms-n-200); --color-zinc-300: var(--ms-n-300); --color-zinc-400: var(--ms-n-400); --color-zinc-500: var(--ms-n-500); --color-zinc-600: var(--ms-n-600); --color-zinc-700: var(--ms-n-700); --color-zinc-800: var(--ms-n-800); --color-zinc-900: var(--ms-n-900); --color-zinc-950: var(--ms-n-950); --color-neutral-50: var(--ms-n-50); --color-neutral-100: var(--ms-n-100); --color-neutral-200: var(--ms-n-200); --color-neutral-300: var(--ms-n-300); --color-neutral-400: var(--ms-n-400); --color-neutral-500: var(--ms-n-500); --color-neutral-600: var(--ms-n-600); --color-neutral-700: var(--ms-n-700); --color-neutral-800: var(--ms-n-800); --color-neutral-900: var(--ms-n-900); --color-neutral-950: var(--ms-n-950); --color-stone-50: var(--ms-n-50); --color-stone-100: var(--ms-n-100); --color-stone-200: var(--ms-n-200); --color-stone-300: var(--ms-n-300); --color-stone-400: var(--ms-n-400); --color-stone-500: var(--ms-n-500); --color-stone-600: var(--ms-n-600); --color-stone-700: var(--ms-n-700); --color-stone-800: var(--ms-n-800); --color-stone-900: var(--ms-n-900); --color-stone-950: var(--ms-n-950);
-  --ms-accent-text: var(--ms-blue-300);
-  --ms-deep: var(--ms-purple-950);
-  --surface: var(--ms-n-50); --surface-card: #18102A; --surface-secondary: var(--ms-n-100); --surface-tertiary: var(--ms-n-200);
-  --text-primary: var(--ms-n-900); --text-secondary: var(--ms-n-700); --text-muted: var(--ms-n-500);
-  --border: var(--ms-n-200); --border-subtle: var(--ms-n-100);
-  --paper: var(--ms-n-50); --ink: var(--ms-n-900); --line: var(--ms-n-200); --line-strong: #3A3059;
-  --muted: var(--ms-n-500); --body: var(--ms-n-700); --accent-soft: var(--ms-purple-900); --accent-text: var(--ms-blue-300);
-  --electric-blue-soft: var(--ms-purple-900); --electric-blue-subtle: var(--ms-n-100);
-  --purple-soft: var(--ms-purple-900); --purple-subtle: var(--ms-n-100);
-  background-color: var(--ms-n-50);
-  /* theme-dark.css reads these through var(--dk-*, warm fallback); the main site swaps in purple neutrals. */
-
-  --dk-bg: #130C22; --dk-100: #1D1432; --dk-200: #2B2147; --dk-300: #433866; --dk-400: #8F86AD; --dk-500: #A59DBF; --dk-600: #BDB6D2; --dk-700: #D3CDE2; --dk-800: #E6E2F0; --dk-900: #F3F1F9; --dk-950: #F8F7FC; --dk-card: #18102A; --dk-soft: #1D0E40; --dk-subtle: #18102A; --dk-250: #3A3059; --dk-accent-text: #8EAEFF; --dk-350: #4E4570; --dk-375: #6F668C; --dk-accent: #2B55F5; --dk-gold-dark: #2243D1; --dk-deep: #1D0E40; --dk-100b: #1D1432; --dk-purple: #6B49A6;
-}
-
-/* Light neutrals that theme-dark.css puts back on photo heroes and brand blocks. */
-[data-main-site] {  --dl-50: #FAF9FC; --dl-100: #F3F1F8; --dl-200: #E6E2EF; --dl-300: #CFC9DD; --dl-400: #A199B6; --dl-500: #766E8C; --dl-600: #574F6E; --dl-700: #3F3855; --dl-800: #2B2440; --dl-900: #1C1530; --dl-950: #110B20; }
 
 /* Arbitrary hex utilities left over from the old maroon and gold theme, re-pointed inside the scope. */
 [data-main-site] [class~="bg-[#25D366]" i] { background-color: var(--ms-accent); }
@@ -4603,4 +4522,202 @@ html[data-theme="dark"][data-main-site] {
   color: #6b7280 !important;
   box-shadow: none !important;
   opacity: 1;
+}
+
+/* Brand role tokens used by public sites, shared routes and admin. */
+#root:where(:has(.mahdev-portfolio), :has([data-admin-portal])) {
+  --brand-accent: #2B55F5;
+  --brand-dark: #1D0E40;
+  --brand-secondary: #2B55F5;
+  --brand-surface: #FAF9FC;
+  --brand-text: #1C1530;
+  --brand-line: #E6E2EF;
+}
+
+#root:where(:has(.sws2)) {
+  --brand-accent: #6B0F1A;
+  --brand-dark: #45090F;
+  --brand-secondary: #C9A24B;
+  --brand-surface: #FFFCF7;
+  --brand-text: #2D2927;
+  --brand-line: rgba(107, 15, 26, 0.2);
+}
+
+#root:where(:has(.u1x)) {
+  --brand-accent: #111111;
+  --brand-dark: #000000;
+  --brand-secondary: #D6B72A;
+  --brand-surface: #FFFFFF;
+  --brand-text: #111111;
+  --brand-line: rgba(17, 17, 17, 0.18);
+}
+
+#root:where(:has(.itx), :has(.mx)) {
+  --brand-accent: #1D4ED8;
+  --brand-dark: #1D4ED8;
+  --brand-secondary: #1D4ED8;
+  --brand-surface: #FAF9FC;
+  --brand-text: #1D4ED8;
+  --brand-line: rgba(29, 78, 216, 0.2);
+}
+
+#root:where(:has(.travels-site)) {
+  --brand-accent: #2B55F5;
+  --brand-dark: #1D0E40;
+  --brand-secondary: #2B55F5;
+  --brand-surface: #FAF9FC;
+  --brand-text: #1C1530;
+  --brand-line: #E6E2EF;
+}
+
+body.sws-own-chrome {
+  --brand-accent: #6B0F1A;
+  --brand-dark: #45090F;
+  --brand-secondary: #C9A24B;
+  --brand-surface: #FFFCF7;
+  --brand-text: #2D2927;
+  --brand-line: rgba(107, 15, 26, 0.2);
+}
+
+[data-division-site="sws"] {
+  --brand-accent: #6B0F1A;
+  --brand-dark: #45090F;
+  --brand-secondary: #C9A24B;
+  --brand-surface: #FFFCF7;
+  --brand-text: #2D2927;
+}
+[data-division-site="u1"] {
+  --brand-accent: #111111;
+  --brand-dark: #000000;
+  --brand-secondary: #D6B72A;
+  --brand-surface: #FFFFFF;
+  --brand-text: #111111;
+}
+[data-division-site="it"], [data-division-site="mart"] {
+  --brand-accent: #1D4ED8;
+  --brand-dark: #1D4ED8;
+  --brand-secondary: #1D4ED8;
+  --brand-surface: #FAF9FC;
+  --brand-text: #1D4ED8;
+}
+[data-division-site="travels"] {
+  --brand-accent: #2B55F5;
+  --brand-dark: #1D0E40;
+  --brand-secondary: #2B55F5;
+  --brand-surface: #FAF9FC;
+  --brand-text: #1C1530;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="text-blue-"], [class*="text-indigo-"], [class*="text-purple-"], [class*="text-violet-"], [class*="text-sky-"], [class*="text-cyan-"], [class*="text-teal-"], [class*="text-green-"], [class*="text-emerald-"], [class*="text-lime-"], [class*="text-yellow-"], [class*="text-amber-"], [class*="text-orange-"], [class*="text-red-"], [class*="text-pink-"], [class*="text-fuchsia-"], [class*="text-rose-"]) {
+  color: var(--brand-accent) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="text-amber-"], [class*="text-yellow-"]) {
+  color: var(--brand-secondary) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="text-slate-"], [class*="text-gray-"], [class*="text-zinc-"], [class*="text-neutral-"], [class*="text-stone-"]) {
+  color: var(--brand-text) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="bg-blue-"], [class*="bg-indigo-"], [class*="bg-purple-"], [class*="bg-violet-"], [class*="bg-sky-"], [class*="bg-cyan-"], [class*="bg-teal-"], [class*="bg-green-"], [class*="bg-emerald-"], [class*="bg-lime-"], [class*="bg-yellow-"], [class*="bg-amber-"], [class*="bg-orange-"], [class*="bg-red-"], [class*="bg-pink-"], [class*="bg-fuchsia-"], [class*="bg-rose-"]) {
+  background-color: var(--brand-accent) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="bg-amber-"], [class*="bg-yellow-"]) {
+  background-color: var(--brand-secondary) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-cyan-50"], [class*="bg-cyan-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-lime-50"], [class*="bg-lime-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-orange-50"], [class*="bg-orange-100"], [class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-pink-50"], [class*="bg-pink-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-gray-50"], [class*="bg-gray-100"], [class*="bg-zinc-50"], [class*="bg-zinc-100"], [class*="bg-neutral-50"], [class*="bg-neutral-100"], [class*="bg-stone-50"], [class*="bg-stone-100"]) {
+  background-color: var(--brand-surface) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="bg-slate-"], [class*="bg-gray-"], [class*="bg-zinc-"], [class*="bg-neutral-"], [class*="bg-stone-"]) {
+  background-color: var(--brand-surface) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="bg-purple-800"], [class*="bg-purple-900"], [class*="bg-purple-950"], [class*="bg-indigo-800"], [class*="bg-indigo-900"], [class*="bg-indigo-950"], [class*="bg-violet-800"], [class*="bg-violet-900"], [class*="bg-violet-950"], [class*="bg-slate-800"], [class*="bg-slate-900"], [class*="bg-slate-950"], [class*="bg-gray-800"], [class*="bg-gray-900"], [class*="bg-gray-950"], [class*="bg-zinc-800"], [class*="bg-zinc-900"], [class*="bg-zinc-950"], [class*="bg-neutral-800"], [class*="bg-neutral-900"], [class*="bg-neutral-950"], [class*="bg-stone-800"], [class*="bg-stone-900"], [class*="bg-stone-950"]) {
+  background-color: var(--brand-dark) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class~="bg-white"], [class*="bg-white/"], [class~="text-white"], [class*="text-white/"]) {
+  color: var(--brand-surface) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class~="text-black"], [class*="text-black/"]) {
+  color: var(--brand-text) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class~="bg-white"], [class*="bg-white/"]) {
+  background-color: var(--brand-surface) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class~="bg-black"], [class*="bg-black/"]) {
+  background-color: var(--brand-dark) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="text-[#"], [class*="border-[#"]) {
+  color: var(--brand-accent) !important;
+  border-color: var(--brand-line) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  [class*="bg-[#"] {
+  background-color: var(--brand-accent) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="bg-[#FAF9FC]" i], [class*="bg-[#FFFCF7]" i], [class*="bg-[#FFFFFF]" i]) {
+  background-color: var(--brand-surface) !important;
+}
+
+#root:where(:has(.sws2)) :is([class*="bg-[#C9A24B]" i], [class*="bg-[#D7B76B]" i]) {
+  background-color: var(--brand-secondary) !important;
+}
+#root:where(:has(.sws2)) :is([class*="text-[#C9A24B]" i], [class*="text-[#D7B76B]" i]) {
+  color: #8F6B1D !important;
+}
+#root:where(:has(.u1x)) :is([class*="bg-[#D6B72A]" i], [class*="bg-[#F1D54A]" i], [class*="bg-[#E8CB39]" i]) {
+  background-color: var(--brand-secondary) !important;
+}
+#root:where(:has(.u1x)) :is([class*="text-[#D6B72A]" i], [class*="text-[#F1D54A]" i], [class*="text-[#E8CB39]" i]) {
+  color: #8F6A00 !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="border-blue-"], [class*="border-indigo-"], [class*="border-purple-"], [class*="border-violet-"], [class*="border-sky-"], [class*="border-cyan-"], [class*="border-teal-"], [class*="border-green-"], [class*="border-emerald-"], [class*="border-lime-"], [class*="border-yellow-"], [class*="border-amber-"], [class*="border-orange-"], [class*="border-red-"], [class*="border-pink-"], [class*="border-fuchsia-"], [class*="border-rose-"], [class*="border-slate-"], [class*="border-gray-"], [class*="border-zinc-"], [class*="border-neutral-"], [class*="border-stone-"]) {
+  border-color: var(--brand-line) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is([class*="ring-blue-"], [class*="ring-indigo-"], [class*="ring-purple-"], [class*="ring-violet-"], [class*="ring-sky-"], [class*="ring-cyan-"], [class*="ring-green-"], [class*="ring-emerald-"], [class*="ring-red-"], [class*="ring-pink-"], [class*="ring-rose-"]) {
+  --tw-ring-color: var(--brand-accent) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  [class*="bg-[#861F31]"] {
+  background-color: var(--brand-accent) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  [class*="text-[#861F31]"] {
+  color: var(--brand-accent) !important;
+}
+
+#root :where(:has(.mahdev-portfolio), :has([data-admin-portal]), :has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  [class*="border-[#861F31]"] {
+  border-color: var(--brand-accent) !important;
 }

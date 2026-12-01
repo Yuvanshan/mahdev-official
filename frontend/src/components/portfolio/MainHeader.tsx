@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, Moon, Phone, Sun, User, X } from 'lucide-react';
+import { Menu, Phone, User, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
 import { scrollToSection, useActiveSection, useScrolled } from './useMainSite';
 
@@ -24,7 +23,6 @@ export const MainHeader: React.FC<MainHeaderProps> = ({ onNavigate }) => {
   const scrolled = useScrolled(20);
   const active = useActiveSection(SECTION_IDS);
   const { isAuthenticated } = useAuth();
-  const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
@@ -85,15 +83,6 @@ export const MainHeader: React.FC<MainHeaderProps> = ({ onNavigate }) => {
 
           <div className="mw-actions">
             <div className="mw-lang"><LanguageSwitcher /></div>
-            <button
-              type="button"
-              className="mw-iconbtn"
-              onClick={toggle}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-pressed={theme === 'dark'}
-            >
-              {theme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-            </button>
             <a
               href={isAuthenticated ? '/account' : '/login'}
               className="mw-iconbtn"

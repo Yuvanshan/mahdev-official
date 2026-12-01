@@ -2,15 +2,15 @@
 .account-page,
 .legal-page,
 .public-site-footer {
-  --division-accent: #861f31;
-  --division-dark: #2a0810;
-  --division-secondary: #fcd34d;
-  --division-paper: #faf6ef;
-  --division-page: #f8fafc;
-  --division-panel: #ffffff;
-  --division-outline: rgba(134, 31, 49, 0.18);
-  --division-focus: rgba(134, 31, 49, 0.15);
-  --division-shadow: rgba(134, 31, 49, 0.24);
+  --division-accent: #2b55f5;
+  --division-dark: #1d0e40;
+  --division-secondary: #2b55f5;
+  --division-paper: #faf9fc;
+  --division-page: #faf9fc;
+  --division-panel: #faf9fc;
+  --division-outline: rgba(43, 85, 245, 0.18);
+  --division-focus: rgba(43, 85, 245, 0.15);
+  --division-shadow: rgba(29, 14, 64, 0.24);
 }
 
 .auth-shell--sws,
@@ -18,10 +18,10 @@
 .legal-page--sws,
 .public-site-footer--sws {
   --division-accent: #6b0f1a;
-  --division-dark: #2a0810;
-  --division-secondary: #d7b76b;
-  --division-paper: #fffaf5;
-  --division-page: #fbf6ef;
+  --division-dark: #45090f;
+  --division-secondary: #c9a24b;
+  --division-paper: #fffcf7;
+  --division-page: #fffcf7;
   --division-outline: rgba(107, 15, 26, 0.2);
   --division-focus: rgba(107, 15, 26, 0.16);
   --division-shadow: rgba(107, 15, 26, 0.24);
@@ -31,56 +31,56 @@
 .account-page--u1,
 .legal-page--u1,
 .public-site-footer--u1 {
-  --division-accent: #342b25;
-  --division-dark: #171411;
-  --division-secondary: #d6bd91;
-  --division-paper: #f8f5f0;
-  --division-page: #f7f5f1;
-  --division-outline: rgba(52, 43, 37, 0.18);
-  --division-focus: rgba(52, 43, 37, 0.14);
-  --division-shadow: rgba(52, 43, 37, 0.2);
+  --division-accent: #111111;
+  --division-dark: #000000;
+  --division-secondary: #d6b72a;
+  --division-paper: #ffffff;
+  --division-page: #ffffff;
+  --division-outline: rgba(17, 17, 17, 0.18);
+  --division-focus: rgba(17, 17, 17, 0.14);
+  --division-shadow: rgba(17, 17, 17, 0.2);
 }
 
 .auth-shell--it,
 .account-page--it,
 .legal-page--it,
 .public-site-footer--it {
-  --division-accent: #126b4b;
-  --division-dark: #073a2a;
-  --division-secondary: #9ce0bd;
-  --division-paper: #f3f8f5;
-  --division-page: #f4f8f5;
-  --division-outline: rgba(18, 107, 75, 0.18);
-  --division-focus: rgba(18, 107, 75, 0.14);
-  --division-shadow: rgba(18, 107, 75, 0.2);
+  --division-accent: #1d4ed8;
+  --division-dark: #1d4ed8;
+  --division-secondary: #1d4ed8;
+  --division-paper: #faf9fc;
+  --division-page: #faf9fc;
+  --division-outline: rgba(29, 78, 216, 0.18);
+  --division-focus: rgba(29, 78, 216, 0.14);
+  --division-shadow: rgba(29, 78, 216, 0.2);
 }
 
 .auth-shell--travels,
 .account-page--travels,
 .legal-page--travels,
 .public-site-footer--travels {
-  --division-accent: #0e6b4f;
-  --division-dark: #073b2c;
-  --division-secondary: #b7d9bb;
-  --division-paper: #f1f7f3;
-  --division-page: #f3f8f5;
-  --division-outline: rgba(14, 107, 79, 0.18);
-  --division-focus: rgba(14, 107, 79, 0.14);
-  --division-shadow: rgba(14, 107, 79, 0.2);
+  --division-accent: #2b55f5;
+  --division-dark: #1d0e40;
+  --division-secondary: #2b55f5;
+  --division-paper: #faf9fc;
+  --division-page: #faf9fc;
+  --division-outline: rgba(43, 85, 245, 0.18);
+  --division-focus: rgba(43, 85, 245, 0.14);
+  --division-shadow: rgba(29, 14, 64, 0.2);
 }
 
 .auth-shell--mart,
 .account-page--mart,
 .legal-page--mart,
 .public-site-footer--mart {
-  --division-accent: #315dc2;
-  --division-dark: #172f69;
-  --division-secondary: #b9d1ff;
-  --division-paper: #f3f6fd;
-  --division-page: #f4f7fc;
-  --division-outline: rgba(49, 93, 194, 0.18);
-  --division-focus: rgba(49, 93, 194, 0.14);
-  --division-shadow: rgba(49, 93, 194, 0.2);
+  --division-accent: #1d4ed8;
+  --division-dark: #1d4ed8;
+  --division-secondary: #1d4ed8;
+  --division-paper: #faf9fc;
+  --division-page: #faf9fc;
+  --division-outline: rgba(29, 78, 216, 0.18);
+  --division-focus: rgba(29, 78, 216, 0.14);
+  --division-shadow: rgba(29, 78, 216, 0.2);
 }
 
 #root .auth-shell {
@@ -416,37 +416,37 @@
    active division's brand instead of falling back to the corporate Mahdev shell. */
 .division-utility--sws {
   --utility-accent: #6b0f1a;
-  --utility-dark: #2a0810;
-  --utility-paper: #fffaf5;
-  --utility-secondary: #d7b76b;
+  --utility-dark: #45090f;
+  --utility-paper: #fffcf7;
+  --utility-secondary: #c9a24b;
 }
 
 .division-utility--u1 {
-  --utility-accent: #342b25;
-  --utility-dark: #171411;
-  --utility-paper: #f8f5f0;
-  --utility-secondary: #d6bd91;
+  --utility-accent: #111111;
+  --utility-dark: #000000;
+  --utility-paper: #ffffff;
+  --utility-secondary: #d6b72a;
 }
 
 .division-utility--it {
-  --utility-accent: #126b4b;
-  --utility-dark: #073a2a;
-  --utility-paper: #f3f8f5;
-  --utility-secondary: #9ce0bd;
+  --utility-accent: #1d4ed8;
+  --utility-dark: #1d4ed8;
+  --utility-paper: #faf9fc;
+  --utility-secondary: #1d4ed8;
 }
 
 .division-utility--travels {
-  --utility-accent: #0e6b4f;
-  --utility-dark: #073b2c;
-  --utility-paper: #f1f7f3;
-  --utility-secondary: #b7d9bb;
+  --utility-accent: #2b55f5;
+  --utility-dark: #1d0e40;
+  --utility-paper: #faf9fc;
+  --utility-secondary: #2b55f5;
 }
 
 .division-utility--mart {
-  --utility-accent: #315dc2;
-  --utility-dark: #172f69;
-  --utility-paper: #f3f6fd;
-  --utility-secondary: #b9d1ff;
+  --utility-accent: #1d4ed8;
+  --utility-dark: #1d4ed8;
+  --utility-paper: #faf9fc;
+  --utility-secondary: #1d4ed8;
 }
 
 .division-utility__header {
@@ -732,101 +732,76 @@
   border-color: var(--division-outline, #e2e8f0) !important;
 }
 
-/* Light-mode division surfaces: keep brand accents, remove black-heavy backgrounds. */
-html[data-theme="light"] [data-division-site="sws"] .public-site-footer,
-html[data-theme="light"] [data-division-site="u1"] .public-site-footer,
-html[data-theme="light"] [data-division-site="it"] .public-site-footer,
-html[data-theme="light"] [data-division-site="travels"] .public-site-footer,
-html[data-theme="light"] [data-division-site="mart"] .public-site-footer {
-  background: #fffdf9 !important;
-  color: #1f2937 !important;
-  border-color: #e7e0d6 !important;
+/* Keep shared division cards, drawers and utility pages on the assigned palette in the single light mode. */
+#root:where(:has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is(.sws-lcard__img, .sws-drawer, .u1-drawer, .mx-drawer, .itx-menu-panel, .u1-card, .itx-card, .mx-card, .division-testimonials__card, .legal-page__banner, .auth-shell__card, .account-page__guest-card, .account-page__panel) {
+  background-color: var(--brand-surface) !important;
+  border-color: var(--brand-line) !important;
+  color: var(--brand-text) !important;
 }
 
-html[data-theme="light"] [data-division-site="sws"] .public-site-footer :is(*),
-html[data-theme="light"] [data-division-site="u1"] .public-site-footer :is(*),
-html[data-theme="light"] [data-division-site="it"] .public-site-footer :is(*),
-html[data-theme="light"] [data-division-site="travels"] .public-site-footer :is(*),
-html[data-theme="light"] [data-division-site="mart"] .public-site-footer :is(*) {
-  color: #374151 !important;
+#root:where(:has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is(.legal-page, .auth-shell, .account-page) {
+  background-color: var(--brand-surface) !important;
+  color: var(--brand-text) !important;
 }
 
-html[data-theme="light"] [data-division-site="sws"] .public-site-footer :is(h3,h4, h2, strong, a),
-html[data-theme="light"] [data-division-site="u1"] .public-site-footer :is(h3,h4,h2,strong,a),
-html[data-theme="light"] [data-division-site="it"] .public-site-footer :is(h3,h4,h2,strong,a),
-html[data-theme="light"] [data-division-site="travels"] .public-site-footer :is(h3,h4,h2,strong,a),
-html[data-theme="light"] [data-division-site="mart"] .public-site-footer :is(h3,h4,h2,strong,a) {
-  color: #111827 !important;
+#root:where(:has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  :is(.legal-page, .auth-shell, .account-page) :is(p, li, dd, dt, span, label, address, blockquote, h1, h2, h3, h4, strong, b) {
+  color: var(--brand-text) !important;
 }
 
-html[data-theme="light"] [data-division-site] :is(.sws-drawer, .u1-drawer, .mx-drawer, .itx-menu-panel) {
-  background: #fffdf9 !important;
-  color: #1f2937 !important;
-  border-color: #e7e0d6 !important;
+#root:where(:has(.sws2)) .public-site-footer,
+#root:where(:has(.u1x)) .public-site-footer,
+#root:where(:has(.itx)) .public-site-footer,
+#root:where(:has(.mx)) .public-site-footer,
+#root:where(:has(.travels-site)) .public-site-footer {
+  background-color: var(--brand-dark) !important;
+  border-color: var(--brand-secondary) !important;
+  color: var(--brand-surface) !important;
 }
 
-html[data-theme="light"] [data-division-site] :is(.sws-drawer, .u1-drawer, .mx-drawer, .itx-menu-panel)
-  :is(p, span, a, button, li) {
-  color: #374151 !important;
+#root:where(:has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  .public-site-footer :is(h2, h3, h4, p, a, span, li, strong) {
+  color: var(--brand-surface) !important;
 }
 
-html[data-theme="light"] [data-division-site] :is(.sws-drawer, .u1-drawer, .mx-drawer, .itx-menu-panel)
-  :is(h1,h2,h3,h4,strong) {
-  color: #111827 !important;
+#root:where(:has(.sws2), :has(.u1x), :has(.itx), :has(.mx), :has(.travels-site))
+  .public-site-footer a:hover {
+  color: var(--brand-secondary) !important;
 }
 
-/* Soft off-white cards and panels for every division in light mode. */
-html[data-theme="light"] [data-division-site] :is(.sws-lcard__img, .u1-card, .itx-card, .mx-card, .division-testimonials__card) {
-  background: #fffdf9 !important;
-  border-color: #e8e1d7 !important;
-  color: #1f2937 !important;
+#root :is(.legal-page, .auth-shell, .account-page, .division-utility) {
+  --brand-accent: var(--division-accent);
+  --brand-dark: var(--division-dark);
+  --brand-secondary: var(--division-secondary);
+  --brand-surface: var(--division-paper);
+  --brand-text: var(--division-accent);
+  --brand-line: var(--division-outline);
+  background-color: var(--brand-surface) !important;
+  color: var(--brand-text) !important;
 }
 
-html[data-theme="light"] [data-division-site] :is(.sws-lcard__title, .u1-card, .itx-card, .mx-card)
-  :is(h1,h2,h3,h4,p,span,li) {
-  color: #374151 !important;
+#root :is(.legal-page, .auth-shell, .account-page, .division-utility)
+  :is([class*="text-blue-"], [class*="text-indigo-"], [class*="text-purple-"], [class*="text-violet-"], [class*="text-sky-"], [class*="text-cyan-"], [class*="text-teal-"], [class*="text-green-"], [class*="text-emerald-"], [class*="text-lime-"], [class*="text-yellow-"], [class*="text-amber-"], [class*="text-orange-"], [class*="text-red-"], [class*="text-pink-"], [class*="text-fuchsia-"], [class*="text-rose-"], [class*="text-slate-"], [class*="text-gray-"], [class*="text-zinc-"], [class*="text-neutral-"], [class*="text-stone-"]) {
+  color: var(--brand-text) !important;
 }
 
-html[data-theme="light"] [data-division-site] :is(.sws-lcard__title, .u1-card, .itx-card, .mx-card)
-  :is(h1,h2,h3,h4,strong) {
-  color: #111827 !important;
+#root :is(.legal-page, .auth-shell, .account-page, .division-utility)
+  :is([class*="bg-blue-"], [class*="bg-indigo-"], [class*="bg-purple-"], [class*="bg-violet-"], [class*="bg-sky-"], [class*="bg-cyan-"], [class*="bg-teal-"], [class*="bg-green-"], [class*="bg-emerald-"], [class*="bg-lime-"], [class*="bg-yellow-"], [class*="bg-amber-"], [class*="bg-orange-"], [class*="bg-red-"], [class*="bg-pink-"], [class*="bg-fuchsia-"], [class*="bg-rose-"]) {
+  background-color: var(--brand-accent) !important;
 }
 
-/* Legal pages remain editorial and light on every host, even in dark system mode. */
-#root .legal-page,
-#root .legal-page > * ,
-#root .legal-page section,
-#root .legal-page article,
-#root .legal-page aside,
-#root .legal-page .bg-slate-50,
-#root .legal-page .bg-slate-100,
-#root .legal-page .bg-slate-100\/80,
-#root .legal-page [class*="bg-slate-"] {
-  background-color: #fff !important;
+#root :is(.legal-page, .auth-shell, .account-page, .division-utility)
+  :is([class*="bg-blue-50"], [class*="bg-blue-100"], [class*="bg-indigo-50"], [class*="bg-indigo-100"], [class*="bg-purple-50"], [class*="bg-purple-100"], [class*="bg-violet-50"], [class*="bg-violet-100"], [class*="bg-sky-50"], [class*="bg-sky-100"], [class*="bg-cyan-50"], [class*="bg-cyan-100"], [class*="bg-teal-50"], [class*="bg-teal-100"], [class*="bg-green-50"], [class*="bg-green-100"], [class*="bg-emerald-50"], [class*="bg-emerald-100"], [class*="bg-lime-50"], [class*="bg-lime-100"], [class*="bg-yellow-50"], [class*="bg-yellow-100"], [class*="bg-amber-50"], [class*="bg-amber-100"], [class*="bg-orange-50"], [class*="bg-orange-100"], [class*="bg-red-50"], [class*="bg-red-100"], [class*="bg-pink-50"], [class*="bg-pink-100"], [class*="bg-fuchsia-50"], [class*="bg-fuchsia-100"], [class*="bg-rose-50"], [class*="bg-rose-100"], [class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-gray-50"], [class*="bg-gray-100"], [class*="bg-zinc-50"], [class*="bg-zinc-100"], [class*="bg-neutral-50"], [class*="bg-neutral-100"], [class*="bg-stone-50"], [class*="bg-stone-100"], [class~="bg-white"]) {
+  background-color: var(--brand-surface) !important;
 }
 
-#root .legal-page {
-  --tw-text-opacity: 1;
-  background-color: #f8fafc !important;
-  color: #1f2937 !important;
+#root :is(.legal-page, .auth-shell, .account-page, .division-utility)
+  :is([class*="border-blue-"], [class*="border-indigo-"], [class*="border-purple-"], [class*="border-violet-"], [class*="border-sky-"], [class*="border-cyan-"], [class*="border-teal-"], [class*="border-green-"], [class*="border-emerald-"], [class*="border-lime-"], [class*="border-yellow-"], [class*="border-amber-"], [class*="border-orange-"], [class*="border-red-"], [class*="border-pink-"], [class*="border-fuchsia-"], [class*="border-rose-"], [class*="border-slate-"], [class*="border-gray-"], [class*="border-zinc-"], [class*="border-neutral-"], [class*="border-stone-"]) {
+  border-color: var(--brand-line) !important;
 }
 
-#root .legal-page :is(p, span, li, dd, dt, label, blockquote),
-#root .legal-page [class*="text-slate-"],
-#root .legal-page [class*="text-gray-"] {
-  color: #374151 !important;
-}
-
-#root .legal-page :is(h1, h2, h3, h4, h5, strong, b),
-#root .legal-page [class*="text-slate-900"],
-#root .legal-page [class*="text-slate-800"] {
-  color: #111827 !important;
-}
-
-html[data-theme="dark"] #root :is(.legal-page, .auth-shell, .account-page),
-html[data-theme="dark"] #root .legal-page__banner,
-html[data-theme="dark"] #root .legal-page article,
-html[data-theme="dark"] #root .auth-shell__card {
-  background: #fff !important;
-  color: #1f2937 !important;
+#root :is(.legal-page, .auth-shell, .account-page, .division-utility) [class~="text-white"] {
+  color: var(--brand-surface) !important;
 }

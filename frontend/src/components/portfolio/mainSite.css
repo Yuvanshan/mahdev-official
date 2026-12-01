@@ -54,20 +54,6 @@
   overflow-x: clip;
 }
 
-html[data-theme="dark"] #root .mw {
-  --mw-bg: #130c22;
-  --mw-fg: #f3f1f9;
-  --mw-card: #1d1432;
-  --mw-secondary: #2b2147;
-  --mw-muted-fg: #a59dbf;
-  --mw-border: #2b2147;
-  --mw-primary: #2a1459;
-  --mw-accent-ink: #8eaeff;
-  --mw-ring: #8eaeff;
-  --mw-shadow-md: 0 8px 24px 0 rgb(0 0 0 / 0.4);
-  --mw-shadow-lg: 0 16px 40px 0 rgb(0 0 0 / 0.45);
-}
-
 #root .mw *,
 #root .mw *::before,
 #root .mw *::after {

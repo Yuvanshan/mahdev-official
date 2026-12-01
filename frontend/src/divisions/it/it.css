@@ -11,18 +11,23 @@
 @font-face { font-family: 'ITX Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/it/inter-latin-ext-var.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 .itx {
-  /* Palette measured from the reference. */
-  --itx-ink: #1d1d1d;
-  --itx-mute: rgba(29, 29, 29, 0.7);
-  --itx-label: #595959;
-  --itx-green: #6dbe45;
-  --itx-green-dark: #397d21;
-  --itx-green-link: #8ad252;
-  --itx-green-btn: #359e00;
-  --itx-line: #60b634;
+  --brand-accent: #1D4ED8;
+  --brand-dark: #1D4ED8;
+  --brand-secondary: #1D4ED8;
+  --brand-surface: #FAF9FC;
+  --brand-text: #1D4ED8;
+  --brand-line: rgba(29, 78, 216, 0.2);
+  --itx-ink: #1D4ED8;
+  --itx-mute: rgba(29, 78, 216, 0.72);
+  --itx-label: #1D4ED8;
+  --itx-green: #1D4ED8;
+  --itx-green-dark: #1D4ED8;
+  --itx-green-link: #1D4ED8;
+  --itx-green-btn: #1D4ED8;
+  --itx-line: #1D4ED8;
   --itx-ease: cubic-bezier(0.25, 0.75, 0.2, 1);
   color: var(--itx-ink);
-  background: #fff;
+  background: #FAF9FC;
   font-family: 'ITX Inter', 'SF Pro Display', 'Segoe UI', 'Noto Sans', Roboto, Helvetica, -apple-system, system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.5;
@@ -56,25 +61,25 @@
 @media (min-width: 992px) { .itx .itx-h2 { font-size: 48px; } }
 
 /* Buttons */
-.itx .itx-btn-outline { display: inline-block; padding: 6px 12px; border: 1px solid #212529; border-radius: 800px; font-size: 16px; line-height: 24px; transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out; }
-.itx .itx-btn-outline:hover { background: #212529; color: #fff; }
-.itx .itx-pill { display: inline-flex; white-space: nowrap; align-items: center; min-height: 48px; padding: 12px 30px; border-radius: 800px; font-size: 16px; line-height: 16px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.2); transition: box-shadow .3s; }
+.itx .itx-btn-outline { display: inline-block; padding: 6px 12px; border: 1px solid #1D4ED8; border-radius: 800px; font-size: 16px; line-height: 24px; transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out; }
+.itx .itx-btn-outline:hover { background: #1D4ED8; color: #FAF9FC; }
+.itx .itx-pill { display: inline-flex; white-space: nowrap; align-items: center; min-height: 48px; padding: 12px 30px; border-radius: 800px; font-size: 16px; line-height: 16px; box-shadow: inset 0 0 0 2px rgba(29, 78, 216, 0.2); transition: box-shadow .3s; }
 .itx .itx-pill:hover { box-shadow: inset 0 0 0 2px var(--itx-ink); }
-.itx .itx-btn-green { display: inline-flex; align-items: center; justify-content: center; padding: 12px 30px; min-height: 50px; border: 1px solid var(--itx-green-btn); border-radius: 800px; background: #fff; color: var(--itx-green-btn); transition: background .3s, color .3s; }
-.itx .itx-btn-green:hover:not(:disabled) { background: var(--itx-green); color: #fff; }
+.itx .itx-btn-green { display: inline-flex; align-items: center; justify-content: center; padding: 12px 30px; min-height: 50px; border: 1px solid var(--itx-green-btn); border-radius: 800px; background: #FAF9FC; color: var(--itx-green-btn); transition: background .3s, color .3s; }
+.itx .itx-btn-green:hover:not(:disabled) { background: var(--itx-green); color: #FAF9FC; }
 .itx .itx-btn-green:disabled { opacity: .6; cursor: progress; }
 .itx-link { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 14px; color: var(--itx-green-dark) !important; }
 .itx-link svg { width: 1em; height: 1em; }
 
 /* Back to top sits above the shared 56px WhatsApp launcher with a clear tap gap. */
-.itx .itx-top { position: fixed; right: 16px; bottom: 96px; z-index: 121; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 30px; border: 1px solid #111827; background: #111827; color: #fff; opacity: 0; pointer-events: none; transition: opacity .3s, background-color .3s, color .3s; }
+.itx .itx-top { position: fixed; right: 16px; bottom: 96px; z-index: 121; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 30px; border: 1px solid #1D4ED8; background: #1D4ED8; color: #FAF9FC; opacity: 0; pointer-events: none; transition: opacity .3s, background-color .3s, color .3s; }
 .itx .itx-top.is-visible { opacity: 1; pointer-events: auto; }
 .itx .itx-top:hover { background: var(--itx-green-btn); }
 .itx .itx-top svg { width: 22px; height: 22px; }
 @media (min-width: 640px) { .itx .itx-top { right: 24px; } }
 
 /* States */
-.itx-state { position: relative; min-height: 280px; border: 1px dashed #c9c9c9; border-radius: 12px; background: #f6f6f6; margin-top: 32px; overflow: hidden; }
+.itx-state { position: relative; min-height: 280px; border: 1px dashed #1D4ED8; border-radius: 12px; background: #FAF9FC; margin-top: 32px; overflow: hidden; }
 .itx-state--empty { display: grid; align-content: center; justify-items: center; text-align: center; padding: 48px 24px; }
 .itx-state h2 { font-size: 20px; margin: 0 0 6px; }
 .itx-state p { color: var(--itx-mute); }

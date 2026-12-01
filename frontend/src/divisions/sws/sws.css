@@ -28,15 +28,15 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 .sws2, body.sws-own-chrome {
   --sws-maroon: #6B0F1A;
   --sws-maroon-deep: #45090F;
-  --sws-maroon-soft: #8E1B2C;
+  --sws-maroon-soft: #6B0F1A;
   --sws-gold: #C9A24B;
-  --sws-gold-soft: #F5D98B;
+  --sws-gold-soft: #C9A24B;
   --sws-gold-text: #8F6B1D; /* gold dark enough for text on off-white */
   --sws-cream: #FAF6EF;
-  --sws-blush: #F7EFEA;
-  --sws-ink: #2F2527;
-  --sws-muted: #6B5E60;
-  --sws-gold-deep: #B38A25; /* gold used in text gradients */
+  --sws-blush: #6B0F1A;
+  --sws-ink: #6B0F1A;
+  --sws-muted: #6B0F1A;
+  --sws-gold-deep: #C9A24B; /* gold used in text gradients */
   --sws-paper: #FFFCF7; /* off-white for cards and panels */
   --sws-line: rgba(201, 162, 75, 0.35); /* hairlines and borders */
   --sws-wash: rgba(201, 162, 75, 0.14); /* hover and pressed tint */
@@ -61,12 +61,12 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 
 /* Light, readable SWS surface palette: warm cards and dark copy instead of broad maroon fills. */
 .sws2.sws-site {
-  --sws-blush: #F8F4EE;
-  --sws-cream: #FFFDF9;
-  --sws-paper: #FFFFFF;
-  --sws-ink: #2D2927;
-  --sws-muted: #665D58;
-  --sws-line: rgba(91, 62, 48, 0.16);
+  --sws-blush: #FFFCF7;
+  --sws-cream: #FFFCF7;
+  --sws-paper: #FFFCF7;
+  --sws-ink: #6B0F1A;
+  --sws-muted: #6B0F1A;
+  --sws-line: rgba(107, 15, 26, 0.16);
 }
 
 .sws2.sws-site :is(.sws-why, .sws-services, .sws-footer) {
@@ -79,20 +79,35 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 .sws2.sws-site .sws-stack__card li,
 .sws2.sws-site .sws-footer p,
 .sws2.sws-site .sws-footer li {
-  color: #4A4240;
+  color: #6B0F1A;
 }
 
 .sws2.sws-site .sws-stack__card,
 .sws2.sws-site .sws-footer,
 .sws2.sws-site .division-testimonials__card,
 .sws2.sws-site .sws-drawer {
-  background: #FFFFFF;
-  color: #2D2927;
+  background: var(--sws-paper);
+  color: #6B0F1A;
+}
+
+.sws2.sws-site :is(.sws-info__item, .sws-banner, .sws-listing #browse .rounded-2xl.border) {
+  background: var(--sws-paper) !important;
+}
+
+.sws2.sws-site .sws-listing #browse .rounded-2xl.border {
+  border-color: var(--sws-line) !important;
+  color: var(--sws-ink);
+}
+
+.sws2.sws-site .sws-listing #browse input[type='search'] {
+  border-color: var(--sws-line);
+  background: var(--sws-cream);
+  color: var(--sws-ink);
 }
 
 .sws2.sws-site .sws-drawer__group,
 .sws2.sws-site .sws-group {
-  background: #F8F4EE;
+  background: #FFFCF7;
 }
 .sws2 :where(h1, h2, h3, p, ul, figure) { margin: 0; }
 .sws2 ul { padding: 0; list-style: none; }
@@ -123,10 +138,10 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
   font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 10px 30px rgba(107, 15, 26, 0.25);
   transition: transform 0.35s, box-shadow 0.35s;
 }
-.sws-cta::before { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%); transform: translateX(-100%); }
+.sws-cta::before { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 20%, rgba(255, 252, 247, 0.7) 50%, transparent 80%); transform: translateX(-100%); }
 .sws-cta:hover::before { animation: sws-shimmer 1.2s ease 1 forwards; }
 .sws-cta:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 45px rgba(107, 15, 26, 0.45); }
-.sws-cta--block { display: block; width: 100%; padding: 0.9rem; background: linear-gradient(135deg, var(--sws-gold), var(--sws-maroon)); color: #fff; text-align: center; box-shadow: 0 8px 20px rgba(107, 15, 26, 0.25); }
+.sws-cta--block { display: block; width: 100%; padding: 0.9rem; background: linear-gradient(135deg, var(--sws-gold), var(--sws-maroon)); color: #FFFCF7; text-align: center; box-shadow: 0 8px 20px rgba(107, 15, 26, 0.25); }
 @keyframes sws-shimmer { to { transform: translateX(100%); } }
 
 .sws-btn { padding: 0.5rem 1rem; border: 1px solid var(--sws-gold); border-radius: 999px; background: var(--sws-paper); color: var(--sws-maroon); font-weight: 700; cursor: pointer; }
@@ -136,7 +151,7 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 .sws-header { position: fixed; inset: 0 0 auto 0; z-index: 997; padding: 10px 0; }
 .sws-header__pill {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-inline: 10px; padding: 10px 5px 10px 15px;
-  border-radius: 50px; background: rgba(255, 252, 247, 0.92); box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+  border-radius: 50px; background: rgba(255, 252, 247, 0.92); box-shadow: 0 2px 15px rgba(107, 15, 26, 0.1);
 }
 .sws-logo { display: inline-flex; align-items: center; gap: 8px; line-height: 1; color: var(--sws-maroon); }
 .sws-logo img { height: 42px; width: 42px; border-radius: 50%; object-fit: cover; }
@@ -146,7 +161,7 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 .sws-iconbtn { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--sws-maroon); cursor: pointer; transition: background-color 0.3s; }
 .sws-iconbtn:hover { background: rgba(107, 15, 26, 0.08); }
 .sws-iconbtn svg { width: 24px; height: 24px; }
-.sws-iconbtn__count { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--sws-maroon); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
+.sws-iconbtn__count { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--sws-maroon); color: #FFFCF7; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
 .sws-account { display: inline-flex; gap: 6px; width: auto; padding-inline: 9px; text-decoration: none; }
 .sws-account span { display: none; font-size: 13px; font-weight: 700; }
 
@@ -174,8 +189,8 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
   .sws-nav li > :is(a, button) svg { width: 11px; height: 11px; margin-left: 6px; opacity: 0.7; }
 
   .sws-dropdown > ul {
-    position: absolute; top: 120%; left: 0; z-index: 99; min-width: 260px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 16px;
-    background: rgba(255, 252, 247, 0.96); backdrop-filter: blur(20px); box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.02);
+    position: absolute; top: 120%; left: 0; z-index: 99; min-width: 260px; padding: 12px; border: 1px solid rgba(255, 252, 247, 0.6); border-radius: 16px;
+    background: rgba(255, 252, 247, 0.96); backdrop-filter: blur(20px); box-shadow: 0 10px 40px -10px rgba(107, 15, 26, 0.1), 0 0 0 1px rgba(107, 15, 26, 0.02);
     opacity: 0; visibility: hidden; transform: translateY(15px) scale(0.98); transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .sws-dropdown:hover > ul, .sws-dropdown:focus-within > ul { top: 100%; opacity: 1; visibility: visible; transform: none; }
@@ -198,14 +213,14 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
    Slides on transform and fades the backdrop on opacity only (no layout work). It eases out when opening and eases in
    when closing; `visibility` flips after the close transition so the exit is seen instead of the panel vanishing.
    Reduced motion is handled by the rule at the bottom of this file. */
-.sws-overlay { position: fixed; inset: 0; z-index: 1200; pointer-events: none; background: rgba(15, 23, 42, 0.18); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+.sws-overlay { position: fixed; inset: 0; z-index: 1200; pointer-events: none; background: rgba(107, 15, 26, 0.18); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
 .sws-overlay.is-open { pointer-events: auto; opacity: 1; visibility: visible; transition: opacity 0.3s ease, visibility 0s; }
 .sws-drawer {
   position: fixed; top: 0; bottom: 0; left: 0; z-index: 1201; display: flex; flex-direction: column; width: min(95%, 420px); pointer-events: none; background: var(--sws-paper); color: var(--sws-ink);
   transform: translate3d(-100%, 0, 0); visibility: hidden; will-change: transform; box-shadow: none;
   transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), box-shadow 0.3s ease, visibility 0s 0.3s;
 }
-.sws-drawer.is-open { transform: none; visibility: visible; pointer-events: auto; box-shadow: 8px 0 32px rgba(69, 9, 15, 0.18); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, visibility 0s; }
+.sws-drawer.is-open { transform: none; visibility: visible; pointer-events: auto; box-shadow: 8px 0 32px rgba(107, 15, 26, 0.18); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, visibility 0s; }
 .sws-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 10px 10px; border-bottom: 1px solid var(--sws-line); }
 .sws-drawer__head img { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; }
 .sws-drawer__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 1.2rem; }
@@ -260,7 +275,7 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
     position: fixed; inset: auto 0 0; z-index: 998; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     border-top: 1px solid var(--sws-line); background: rgba(255, 252, 247, 0.96); color: var(--sws-muted);
-    box-shadow: 0 -8px 24px rgba(69, 9, 15, 0.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 -8px 24px rgba(107, 15, 26, 0.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   }
   .sws-bottom-nav__link { display: flex; min-width: 0; min-height: 48px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; color: inherit; }
   .sws-bottom-nav__link svg { width: 19px; height: 19px; }
@@ -268,25 +283,20 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
   .sws-bottom-nav__link[aria-current='page'] { background: var(--sws-wash); color: var(--sws-maroon); }
 }
 
-/* ---------- Shared pop-ups on SWS (service details, cart, product) ----------
-   Those components use Tailwind colours shared by every division. The project theme already maps blue, slate, amber and
-   the purple family to maroon, gold and sand; emerald (the WhatsApp buttons) is the one hue left over, so remap it here.
-   Scoped to .sws-themed under body.sws-own-chrome, so other divisions are untouched. Red stays for form errors. */
-body.sws-own-chrome .sws-themed :is([class*="bg-emerald-"], [class*="bg-green-"]) { background-color: var(--sws-maroon); color: #fff; }
+/* ---------- Shared pop-ups on SWS (service details, cart, product) ---------- */
+body.sws-own-chrome .sws-themed :is([class*="bg-emerald-"], [class*="bg-green-"]) { background-color: var(--sws-maroon); color: #FFFCF7; }
 body.sws-own-chrome .sws-themed :is([class*="bg-emerald-"], [class*="bg-green-"]):hover { background-color: var(--sws-maroon-soft); }
 body.sws-own-chrome .sws-themed :is([class*="text-emerald-"], [class*="text-green-"]) { color: var(--sws-gold-text); }
 body.sws-own-chrome .sws-themed [class*="text-emerald-400"] { color: var(--sws-gold); }
 body.sws-own-chrome [role="dialog"][aria-label^="Enlarged image:"] { z-index: 1300 !important; }
 
-html[data-theme="light"] body.sws-own-chrome .sws-themed [class*="bg-slate-950"],
-html[data-theme="light"] body.sws-own-chrome .sws-themed [class*="bg-neutral-950"],
-html[data-theme="light"] body.sws-own-chrome .sws-themed [class*="bg-black"] {
-  background-color: #fffdf9 !important;
-  color: #1f2937 !important;
+body.sws-own-chrome .sws-themed :is([class*="bg-slate-950"], [class*="bg-neutral-950"], [class*="bg-black"]) {
+  background-color: var(--sws-paper) !important;
+  color: var(--sws-ink) !important;
 }
 
-html[data-theme="light"] body.sws-own-chrome .sws-themed [class*="text-white"] {
-  color: #1f2937 !important;
+body.sws-own-chrome .sws-themed [class*="text-white"] {
+  color: var(--sws-ink) !important;
 }
 
 @media (max-width: 767px) {

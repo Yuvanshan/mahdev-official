@@ -30,7 +30,7 @@ export const TravelsView: React.FC<TravelsViewProps> = () => {
   const otherSites = DIVISION_SITE_IDS.filter((id) => id !== 'travels');
 
   return (
-    <div className="relative flex min-h-[100svh] flex-col bg-[#10201b] text-white">
+    <div className="travels-site relative flex min-h-[100svh] flex-col bg-[#1D0E40] text-white">
       <SEOHead
         title={divisionSeo.title}
         description={divisionSeo.description}
@@ -61,7 +61,7 @@ export const TravelsView: React.FC<TravelsViewProps> = () => {
             />
           )}
         </div>
-        <div className="absolute inset-0 -z-10 bg-[#0b1713]/70" />
+        <div className="absolute inset-0 -z-10 bg-[#1D0E40]/70" />
 
         <Reveal className="mx-auto max-w-3xl">
           <img src={siteIdentity.logoPath} alt={siteIdentity.name} className="mx-auto h-20 w-auto sm:h-24" />
@@ -70,7 +70,7 @@ export const TravelsView: React.FC<TravelsViewProps> = () => {
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <a
               href={getMailtoLink(email, 'Notify me when Mahdev Travels launches')}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#10201b] transition hover:bg-[#E5C67A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#FAF9FC] px-6 py-3 text-sm font-bold text-[#2B55F5] transition hover:bg-[#2B55F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF9FC]"
             >
               <Mail className="h-4 w-4" aria-hidden="true" /> Email us to be notified
             </a>
@@ -86,7 +86,7 @@ export const TravelsView: React.FC<TravelsViewProps> = () => {
       <DivisionStatisticsSection divisionId="travels" />
       <DivisionTestimonialsSection divisionId="travels" title="What our travelers say" />
 
-      <footer className="border-t border-white/10 bg-[#0b1713] px-[var(--page-gutter)] py-8">
+      <footer className="border-t border-white/10 bg-[#1D0E40] px-[var(--page-gutter)] py-8">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 text-center">
           <nav aria-label="Other Mahdev sites">
             <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">

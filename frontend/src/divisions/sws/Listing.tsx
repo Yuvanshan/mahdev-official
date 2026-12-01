@@ -65,7 +65,7 @@ export const ListingLayout: React.FC<ListingLayoutProps> = ({ title, crumb, cate
         </nav>
         <div className={`sws-listing__row${categories.length > 0 && filter ? ' sws-listing__row--cats' : ''}`}>
           {categories.length > 0 && filter && (
-            <aside className="sws-cats" aria-label={`${crumb} categories`}>
+            <aside className={`sws-cats sws-cats--${crumb.toLowerCase()}`} aria-label={`${crumb} categories`}>
               <ul>
                 <li>
                   <button type="button" aria-pressed={active === 'all'} onClick={() => select('all')}>

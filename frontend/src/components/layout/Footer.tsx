@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Mail, Phone, MessageCircle, MapPin, ArrowRight, Shield, FileText, Check, ExternalLink, Globe } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { LanguageSwitcher } from '../ui/LanguageSwitcher';
-import { ThemeToggle } from '../ui/ThemeToggle';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
@@ -262,7 +261,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
             </span>
             <div className="flex items-center gap-2">
               <LanguageSwitcher variant="segmented" className="w-56" />
-              <ThemeToggle className="border-slate-200 bg-white text-slate-800" />
             </div>
           </div>
         </div>
