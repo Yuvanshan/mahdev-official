@@ -319,6 +319,14 @@ html[data-theme="dark"] #root .mw {
 #root .mw .mw-nav { display: flex; align-items: center; justify-content: space-between; }
 
 #root .mw .mw-logo { display: flex; align-items: center; gap: 8px; }
+#root .mw .mw-logo__img {
+  display: block;
+  width: 88px;
+  height: 58px;
+  object-fit: contain;
+  transition: transform 0.3s var(--mw-ease);
+}
+#root .mw .mw-logo:hover .mw-logo__img { transform: scale(1.04); }
 #root .mw .mw-logo__mark {
   display: flex;
   align-items: center;
@@ -872,7 +880,7 @@ html[data-theme="dark"] #root .mw {
   padding-bottom: 64px;
 }
 #root .mw .mw-footer .mw-logo { margin-bottom: 24px; }
-#root .mw .mw-footer .mw-logo__mark { background: var(--mw-accent); color: var(--mw-accent-fg); }
+#root .mw .mw-footer .mw-logo__img { width: 98px; height: 66px; padding: 4px 8px; border-radius: 12px; background: var(--mw-bg); }
 #root .mw .mw-footer .mw-logo__name { color: var(--mw-primary-fg); }
 #root .mw .mw-footer__about { max-width: 320px; margin-bottom: 24px; font-size: 14px; line-height: 22.75px; color: rgb(250 249 252 / 0.7); }
 #root .mw .mw-socials { display: flex; gap: 12px; }

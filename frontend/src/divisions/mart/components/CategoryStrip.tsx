@@ -1,10 +1,25 @@
 import React from 'react';
-import { Headphones, Home, Laptop, LucideIcon, Package, ShoppingBag, Smartphone, Sparkles, Zap } from 'lucide-react';
+import { Camera, FolderTree, Gift, Headphones, Home, Laptop, Lightbulb, LucideIcon, Monitor, Package, ShoppingBag, Smartphone, Sparkles, Tag, Zap } from 'lucide-react';
 import { MartCategory } from '../../../data/martData';
 import { useMartNav } from '../MartNavContext';
 import { EMPTY_QUERY } from '../route';
 
-const ICONS: Record<string, LucideIcon> = { Headphones, Home, Laptop, ShoppingBag, Smartphone, Sparkles, Zap };
+const ICONS: Record<string, LucideIcon> = {
+  Camera,
+  FolderTree,
+  Gift,
+  Headphones,
+  Home,
+  Laptop,
+  Lightbulb,
+  Monitor,
+  Package,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Tag,
+  Zap,
+};
 
 interface CategoryStripProps {
   categories: MartCategory[];

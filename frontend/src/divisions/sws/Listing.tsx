@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useDivisionFilter } from '../../components/common/DivisionFilter';
 import { ImageWithShimmer } from '../../components/ui/ImageWithShimmer';
-import { pageHref } from './nav';
+import { pageHref, swsGalleryCategoryFromPath, swsGalleryCategoryHref } from './nav';
 
 /** Same normalisation DivisionFilter uses for category ids ("day-tours" and "Day Tours" match). */
 export const categoryKey = (label: string) => label.trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
@@ -32,8 +32,28 @@ interface ListingLayoutProps {
 /** Inner-page frame: breadcrumb, category list on the left (chips on phones), content on the right. */
 export const ListingLayout: React.FC<ListingLayoutProps> = ({ title, crumb, categories, children }) => {
   const filter = useDivisionFilter();
+  const setFilter = filter?.setFilter;
   const active = filter?.filter.category ?? 'all';
-  const select = (key: string) => filter?.setFilter({ category: key });
+  useEffect(() => {
+    if (crumb.toLowerCase() !== 'gallery' || !setFilter) return;
+    const syncCategory = () => {
+      const category = swsGalleryCategoryFromPath(window.location.pathname)
+        || new URLSearchParams(window.location.search).get('category')
+        || '';
+      setFilter({ category: category ? categoryKey(category) : 'all' });
+    };
+    window.addEventListener('popstate', syncCategory);
+    return () => window.removeEventListener('popstate', syncCategory);
+  }, [crumb, setFilter]);
+  const select = (key: string) => {
+    setFilter?.({ category: key });
+    if (crumb.toLowerCase() !== 'gallery') return;
+    const nextPath = swsGalleryCategoryHref(key === 'all' ? '' : key);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(window.history.state, '', nextPath);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+  };
 
   return (
     <div className="sws-listing">

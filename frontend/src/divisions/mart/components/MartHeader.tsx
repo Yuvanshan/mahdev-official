@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink, FileText, Heart, LogOut, Menu, Search, ShieldCheck, ShoppingCart, User } from 'lucide-react';
+import { ExternalLink, FileText, Heart, LogOut, Menu, Search, ShieldCheck, ShoppingBag, ShoppingCart, User } from 'lucide-react';
 import { MartCategory } from '../../../data/martData';
 import { useCart } from '../../../context/CartContext';
 import { useWishlist } from '../../../context/WishlistContext';
@@ -37,6 +37,7 @@ export const MartHeader: React.FC<MartHeaderProps> = ({ categories }) => {
   const homeClick = (event: React.MouseEvent) => { event.preventDefault(); go({ view: 'home' }); };
   const wishlistLink = hrefFor({ view: 'wishlist' });
   const cartLink = hrefFor({ view: 'cart' });
+  const ordersLink = '/account/orders?division=mart';
   const wishCount = <span className="mx-dd-count">{wishlistItems.length}</span>;
 
   const signOut = async () => {
@@ -48,7 +49,16 @@ export const MartHeader: React.FC<MartHeaderProps> = ({ categories }) => {
     <header className="mx-header">
       <div className="mx-header-inner">
         <div className="mx-hl">
-          <button type="button" className="mx-menu-btn" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu aria-hidden="true" /></button>
+          <button
+            type="button"
+            className="mx-menu-btn"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="mx-mobile-menu"
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu aria-hidden="true" />
+          </button>
           <a className="mx-logo" href={hrefFor({ view: 'home' })} onClick={homeClick} aria-label={`${siteIdentity.name} home`}>
             <img src={siteIdentity.logoPath} alt="" width={28} height={28} />
             <span className="mx-logo-text">{siteIdentity.shortName}<small>{siteIdentity.name}</small></span>
@@ -79,6 +89,9 @@ export const MartHeader: React.FC<MartHeaderProps> = ({ categories }) => {
                   <a className="mx-dd-item" href={account.href} onClick={(e) => { e.preventDefault(); close(); navigateApp(account.href); }}>
                     <User size={18} aria-hidden="true" />My Account
                   </a>
+                  <a className="mx-dd-item" href={ordersLink} onClick={(e) => { e.preventDefault(); close(); navigateApp(ordersLink); }}>
+                    <ShoppingBag size={18} aria-hidden="true" />My Orders
+                  </a>
                   <a className="mx-dd-item" href={wishlistLink} onClick={(e) => { e.preventDefault(); close(); go({ view: 'wishlist' }); }}>
                     <Heart size={18} aria-hidden="true" />Wishlist{wishCount}
                   </a>
@@ -101,6 +114,9 @@ export const MartHeader: React.FC<MartHeaderProps> = ({ categories }) => {
                 <a className="mx-dd-item" href={wishlistLink} onClick={(e) => { e.preventDefault(); close(); go({ view: 'wishlist' }); }}>
                   <Heart size={18} aria-hidden="true" />Wishlist{wishCount}
                 </a>
+                <a className="mx-dd-item" href={ordersLink} onClick={(e) => { e.preventDefault(); close(); navigateApp(ordersLink); }}>
+                  <ShoppingBag size={18} aria-hidden="true" />My Orders
+                </a>
                 {SITE_LINKS.map((site) => (
                   <a key={site.id} className="mx-dd-item" href={site.href}><ExternalLink size={18} aria-hidden="true" />{site.label}</a>
                 ))}
@@ -114,7 +130,13 @@ export const MartHeader: React.FC<MartHeaderProps> = ({ categories }) => {
             )}
           </HeaderMenu>
 
-          <a className="mx-cart-link" href={cartLink} onClick={(e) => { e.preventDefault(); go({ view: 'cart' }); }} aria-label={`Cart, ${totalQuantity} items`}>
+          <a
+            className="mx-cart-link"
+            href={cartLink}
+            onClick={(e) => { e.preventDefault(); go({ view: 'cart' }); }}
+            aria-label={`Cart, ${totalQuantity} ${totalQuantity === 1 ? 'item' : 'items'}`}
+            title="Cart"
+          >
             <ShoppingCart size={24} aria-hidden="true" />
             {totalQuantity > 0 && <span className="mx-badge" aria-hidden="true">{totalQuantity}</span>}
             <span className="mx-cart-label">Cart</span>

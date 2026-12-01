@@ -1,15 +1,17 @@
 /* Hero: compact single-column layout on phones and tablets; split copy/media on desktop. */
-.itx-hero { min-height: auto; display: flex; align-items: flex-start; padding: 112px 0 40px; }
+.itx-hero { min-height: auto; display: flex; align-items: flex-start; padding: 88px 0 32px; }
 .itx-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; }
 .itx-kicker { font-size: clamp(14px, 4vw, 16px); line-height: 1.45; color: var(--itx-mute); margin-bottom: 10px; }
-.itx-hero h1 { font-size: clamp(32px, 8.6vw, 40px); font-weight: 800; line-height: 1.08; margin-bottom: 12px; }
+.itx-hero h1 { font-size: clamp(30px, 8vw, 34px); font-weight: 800; line-height: 1.08; margin-bottom: 10px; }
 .itx-hero h1 span { color: var(--itx-green-dark); }
-.itx-lede { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.6; color: var(--itx-mute); }
-.itx-hero .itx-btn-outline { margin-top: 24px; }
+.itx-lede { font-size: 16px; line-height: 1.55; color: var(--itx-mute); }
 .itx-hero-media { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 440px; border-radius: 16px; overflow: hidden; background: #f1f0ee; }
 .itx-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .itx-hero-media .itx-hero-logo { object-fit: contain; padding: 18%; }
 
+@media (max-width: 767px) {
+  .itx-hero .itx-kicker { display: none; }
+}
 @media (min-width: 768px) {
   .itx-hero { padding: 96px 0 48px; }
   .itx-hero-grid { gap: 32px; }
@@ -23,7 +25,6 @@
   .itx-kicker { font-size: 32px; }
   .itx-hero h1 { font-size: 64px; }
   .itx-lede { font-size: 24px; line-height: 39px; }
-  .itx-hero .itx-btn-outline { margin-top: 32px; }
 }
 @media (min-width: 1200px) {
   .itx-hero { padding: 0; }

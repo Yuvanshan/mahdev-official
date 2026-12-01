@@ -1,4 +1,5 @@
 import { FORCED_COMING_SOON_DIVISIONS } from '../config/divisions';
+import { DIVISION_SITE_IDS, getDivisionSiteUrl } from '../config/divisionSites';
 import { FirestoreDivision } from '../types/firestore';
 
 export interface DivisionCardItem {
@@ -93,6 +94,7 @@ export function getDivisionCardItems(divisions: FirestoreDivision[]): DivisionCa
         hero?.bgImage ||
         '';
       const mediaUrl = mediaType === 'video' ? configuredVideo : imageUrl;
+      const divisionSiteId = DIVISION_SITE_IDS.find((siteId) => siteId === id);
       // SWS always uses the bundled brand logo on the divisions cards.
       const logoUrl = id === 'sws'
         ? DEFAULT_DIVISION_LOGOS.sws
@@ -103,7 +105,7 @@ export function getDivisionCardItems(divisions: FirestoreDivision[]): DivisionCa
         name: division.name,
         categoryLabel: CATEGORY_LABELS[id] || division.shortName || division.name,
         route: division.route || `/${division.slug || id}`,
-        externalUrl: division.externalUrl,
+        externalUrl: divisionSiteId ? getDivisionSiteUrl(divisionSiteId) : division.externalUrl,
         description: shortDescription(
           division.description || division.shortDescription || hero?.subtitle || ''
         ),

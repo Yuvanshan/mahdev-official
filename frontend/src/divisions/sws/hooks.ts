@@ -1,20 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
-import { pageFromHash, type SwsPage } from './nav';
+import { pageFromLocation, type SwsPage } from './nav';
 
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** The current SWS page, kept in the URL hash so the browser Back button works. Scrolls to the top on change. */
+/** Reads legacy hash routes and shareable gallery category paths. */
 export function useSwsPage(): SwsPage {
-  const [page, setPage] = useState<SwsPage>(() => pageFromHash(window.location.hash));
+  const [page, setPage] = useState<SwsPage>(() => pageFromLocation(window.location.pathname, window.location.hash));
+  const pageRef = useRef(page);
   useEffect(() => {
     const onHash = () => {
-      setPage(pageFromHash(window.location.hash));
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      const nextPage = pageFromLocation(window.location.pathname, window.location.hash);
+      if (nextPage !== pageRef.current) window.scrollTo({ top: 0, behavior: 'instant' });
+      pageRef.current = nextPage;
+      setPage(nextPage);
     };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('popstate', onHash);
+    };
   }, []);
   return page;
 }

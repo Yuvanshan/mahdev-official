@@ -50,6 +50,22 @@ export const AccountBookingsTab: React.FC<AccountBookingsTabProps> = ({
   bookings,
   onNavigate,
 }) => {
+  const requestedDivision = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('division')?.toLowerCase()
+    : null;
+  const divisionLabels: Record<string, string> = {
+    sws: 'SWS Event Management',
+    u1: 'U1 Studio',
+    it: 'Mahdev IT',
+    travels: 'Mahdev Travels',
+  };
+  const divisionId = requestedDivision && requestedDivision in divisionLabels
+    ? requestedDivision
+    : undefined;
+  const divisionName = divisionId ? divisionLabels[divisionId] : undefined;
+  const scopedBookings = divisionId
+    ? bookings.filter((booking) => booking.divisionId === divisionId)
+    : bookings;
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [paying, setPaying] = useState<Booking | null>(null);
@@ -69,7 +85,7 @@ export const AccountBookingsTab: React.FC<AccountBookingsTabProps> = ({
     }
   };
 
-  const filteredBookings = bookings.filter((b) => {
+  const filteredBookings = scopedBookings.filter((b) => {
     const matchesFilter = filterStatus === 'all' || b.status === filterStatus || b.paymentStatus === filterStatus;
     const matchesSearch =
       searchQuery === '' ||
@@ -93,10 +109,12 @@ export const AccountBookingsTab: React.FC<AccountBookingsTabProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-display text-base font-bold text-slate-900">
-              My Service & Event Bookings ({bookings.length})
+              {divisionName ? `My ${divisionName} Bookings` : 'My Service & Event Bookings'} ({scopedBookings.length})
             </h3>
             <p className="text-xs text-slate-500">
-              Universal bookings across SWS Events, U1 Studios, Mahdev Travels, and IT Solutions.
+              {divisionName
+                ? `View and manage your bookings with ${divisionName}.`
+                : 'Universal bookings across SWS Events, U1 Studios, Mahdev Travels, and IT Solutions.'}
             </p>
           </div>
 
@@ -114,7 +132,7 @@ export const AccountBookingsTab: React.FC<AccountBookingsTabProps> = ({
             <Button
               variant="electric"
               size="sm"
-              onClick={() => onNavigate('/services')}
+              onClick={() => onNavigate(divisionId ? `/book/${divisionId}` : '/services')}
               leftIcon={<Plus className="w-3.5 h-3.5" />}
               className="text-xs font-bold shrink-0"
             >
@@ -160,13 +178,15 @@ export const AccountBookingsTab: React.FC<AccountBookingsTabProps> = ({
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
               {searchQuery || filterStatus !== 'all'
                 ? 'No bookings match your current filter. Try selecting "All Bookings".'
-                : "You don't have any event, photography, travel, or IT service reservations yet."}
+                : divisionName
+                  ? `You don't have any ${divisionName} bookings yet.`
+                  : "You don't have any event, photography, travel, or IT service reservations yet."}
             </p>
           </div>
           <Button
             variant="electric"
             size="sm"
-            onClick={() => onNavigate('/services')}
+            onClick={() => onNavigate(divisionId ? `/book/${divisionId}` : '/services')}
             leftIcon={<Plus className="w-4 h-4" />}
             className="text-xs font-bold"
           >

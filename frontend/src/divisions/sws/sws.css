@@ -171,20 +171,22 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
    Slides on transform and fades the backdrop on opacity only (no layout work). It eases out when opening and eases in
    when closing; `visibility` flips after the close transition so the exit is seen instead of the panel vanishing.
    Reduced motion is handled by the rule at the bottom of this file. */
-.sws-overlay { position: fixed; inset: 0; z-index: 1040; background: rgba(69, 9, 15, 0.45); opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
-.sws-overlay.is-open { opacity: 1; visibility: visible; transition: opacity 0.3s ease, visibility 0s; }
+.sws-overlay { position: fixed; inset: 0; z-index: 1200; pointer-events: none; background: rgba(69, 9, 15, 0.45); opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+.sws-overlay.is-open { pointer-events: auto; opacity: 1; visibility: visible; transition: opacity 0.3s ease, visibility 0s; }
 .sws-drawer {
-  position: fixed; top: 0; bottom: 0; left: 0; z-index: 1050; display: flex; flex-direction: column; width: min(95%, 420px); background: var(--sws-paper); color: var(--sws-ink);
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 1201; display: flex; flex-direction: column; width: min(95%, 420px); pointer-events: none; background: var(--sws-paper); color: var(--sws-ink);
   transform: translate3d(-100%, 0, 0); visibility: hidden; will-change: transform; box-shadow: none;
   transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), box-shadow 0.3s ease, visibility 0s 0.3s;
 }
-.sws-drawer.is-open { transform: none; visibility: visible; box-shadow: 8px 0 32px rgba(69, 9, 15, 0.18); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, visibility 0s; }
+.sws-drawer.is-open { transform: none; visibility: visible; pointer-events: auto; box-shadow: 8px 0 32px rgba(69, 9, 15, 0.18); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, visibility 0s; }
 .sws-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 10px 10px; border-bottom: 1px solid var(--sws-line); }
 .sws-drawer__head img { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; }
 .sws-drawer__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 1.2rem; }
 .sws-drawer__link { display: block; padding: 0.9rem 1rem; margin-bottom: 0.4rem; border-radius: 12px; font-size: 1rem; font-weight: 500; transition: background 0.25s; }
 .sws-drawer__link:hover { background: var(--sws-wash); }
 .sws-drawer__link[aria-current='page'] { color: var(--sws-maroon); font-weight: 700; }
+.sws-drawer__bookings { display: flex; align-items: center; gap: 10px; }
+.sws-drawer__bookings svg { width: 18px; height: 18px; }
 .sws-group { margin-bottom: 0.8rem; border-radius: 14px; background: var(--sws-blush); }
 .sws-group__btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0.9rem 1rem; border: 0; border-radius: 14px; background: transparent; font-size: 1rem; font-weight: 600; cursor: pointer; }
 .sws-group__btn:hover { background: var(--sws-wash); }
@@ -247,6 +249,7 @@ body.sws-own-chrome .sws-themed :is([class*="bg-emerald-"], [class*="bg-green-"]
 body.sws-own-chrome .sws-themed :is([class*="bg-emerald-"], [class*="bg-green-"]):hover { background-color: var(--sws-maroon-soft); }
 body.sws-own-chrome .sws-themed :is([class*="text-emerald-"], [class*="text-green-"]) { color: var(--sws-gold-text); }
 body.sws-own-chrome .sws-themed [class*="text-emerald-400"] { color: var(--sws-gold); }
+body.sws-own-chrome [role="dialog"][aria-label^="Enlarged image:"] { z-index: 1300 !important; }
 
 @media (max-width: 767px) {
   .sws-header { padding-top: max(10px, env(safe-area-inset-top)); }

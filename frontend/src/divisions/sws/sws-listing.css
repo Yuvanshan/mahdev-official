@@ -92,8 +92,10 @@
   .sws-cats { min-width: 0; }
   .sws-cats ul { width: 100%; scroll-padding-inline: 8px; scroll-snap-type: x proximity; }
   .sws-cats li { flex: none; scroll-snap-align: start; }
+  .sws-chips { display: grid; grid-template-rows: repeat(2, minmax(44px, auto)); grid-auto-columns: max-content; grid-auto-flow: column; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  .sws-chips button { white-space: nowrap; }
   .sws2.sws-site .sws-listing__title { font-size: clamp(24px, 7vw, 28px); }
-  .sws-lgrid { gap: 18px; }
+  .sws-lgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .sws-lcard__img { border-radius: 18px; }
   .sws-lcard__pill { left: 12px; right: 12px; bottom: 12px; }
 }

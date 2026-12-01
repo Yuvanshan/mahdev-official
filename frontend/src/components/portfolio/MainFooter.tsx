@@ -29,9 +29,8 @@ export const MainFooter: React.FC<MainFooterProps> = ({ onNavigate }) => {
     <footer className="mw-footer">
       <div className="mw-c mw-footer__grid">
         <div>
-          <a href="/" className="mw-logo" onClick={(e) => { e.preventDefault(); scrollToSection(''); }}>
-            <span className="mw-logo__mark" aria-hidden="true">M</span>
-            <span className="mw-logo__text"><span className="mw-logo__name">Mahdev</span></span>
+          <a href="/" className="mw-logo" aria-label="Mahdev home" onClick={(e) => { e.preventDefault(); scrollToSection(''); }}>
+            <img className="mw-logo__img" src="/logo.png" alt="" width="98" height="66" />
           </a>
           <p className="mw-footer__about">{COMPANY_INFO.tagline.split('|').map((part) => part.trim()).join(', ')}</p>
           {socials.length > 0 && (

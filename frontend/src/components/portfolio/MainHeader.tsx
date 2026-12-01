@@ -65,11 +65,7 @@ export const MainHeader: React.FC<MainHeaderProps> = ({ onNavigate }) => {
       <div className="mw-c">
         <nav className="mw-nav" aria-label="Primary">
           <a href="/" className="mw-logo" onClick={(e) => { e.preventDefault(); go(''); }} aria-label="Mahdev home">
-            <span className="mw-logo__mark" aria-hidden="true">M</span>
-            <span className="mw-logo__text">
-              <span className="mw-logo__name">Mahdev</span>
-              <span className="mw-logo__tag">Pvt Ltd · Sri Lanka</span>
-            </span>
+            <img className="mw-logo__img" src="/logo.png" alt="" width="88" height="58" />
           </a>
 
           <div className="mw-links">

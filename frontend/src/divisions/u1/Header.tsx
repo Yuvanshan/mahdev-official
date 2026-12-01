@@ -46,6 +46,7 @@ export const Header: React.FC<{ page: U1Page; onBook: () => void }> = ({ page, o
         </nav>
         <div className="u1-header__cta">
           <DivisionAccountLink className="u1-account" />
+          <a className="u1-header__bookings" href="/account/bookings?division=u1">My Bookings</a>
           <Pill label="Book a Session" size="sm" onClick={onBook} />
         </div>
         <div className="u1-header__mobile">
@@ -74,6 +75,9 @@ export const Header: React.FC<{ page: U1Page; onBook: () => void }> = ({ page, o
         </nav>
         <div className="u1-drawer__foot">
           <DivisionAccountLink className="u1-drawer__account" />
+          <a className="u1-drawer__account" href="/account/bookings?division=u1" onClick={() => setOpen(false)}>
+            My Studio Bookings
+          </a>
           <button
             type="button"
             className="u1-drawer__book"

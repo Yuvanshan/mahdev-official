@@ -13,10 +13,10 @@ interface AboutSectionProps {
 // Image with a corner frame and badge beside the company text; the two halves slide in from opposite sides.
 export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
   const { milestones } = useFirestoreDataContext();
-  // Years since the earliest published milestone; no badge when there is nothing to derive it from.
+  // Keep the requested 5+ years claim visible even when milestone data is unavailable.
   const years = useMemo(() => {
     const first = Math.min(...milestones.filter((m) => m.isPublished !== false).map((m) => parseInt(m.year, 10)).filter(Number.isFinite));
-    return Number.isFinite(first) ? new Date().getFullYear() - first : 0;
+    return Number.isFinite(first) ? Math.max(5, new Date().getFullYear() - first) : 5;
   }, [milestones]);
   const headline = COMPANY_INFO.tagline.split('|').map((part) => part.trim()).join(', ');
 
@@ -32,8 +32,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
                 </div>
                 {years > 0 && (
                   <div className="mw-about__badge">
-                    <strong>{years}</strong>
-                    <span>Years of excellence</span>
+                    <strong>{years}+</strong>
+                    <span>Years of Excellence</span>
                   </div>
                 )}
               </div>

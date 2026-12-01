@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FolderTree,
   Search,
   Plus,
   Edit2,
@@ -8,12 +7,11 @@ import {
   RotateCcw,
   CheckCircle2,
   XCircle,
-  Tag,
-  Package,
 } from 'lucide-react';
 import { CmsCategory } from '../../types/cms';
 import { cmsService } from '../../services/cmsService';
 import { Button } from '../../components/ui/Button';
+import { IconRenderer } from '../../components/ui/IconRenderer';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminConfirmDialog } from '../../components/admin/AdminConfirmDialog';
 import { AdminToast, ToastMessage } from '../../components/admin/AdminToast';
@@ -259,7 +257,7 @@ export const AdminCategoriesView: React.FC = () => {
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                          <FolderTree className="w-4 h-4" />
+                          <IconRenderer name={cat.iconName || 'FolderTree'} className="w-4 h-4" />
                         </div>
                         <span className="font-bold text-slate-900">{cat.name}</span>
                       </div>
@@ -382,6 +380,29 @@ export const AdminCategoriesView: React.FC = () => {
               />
             </div>
           </div>
+
+          {formData.divisionId === 'mart' && (
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Category Icon</label>
+              <div className="flex items-center gap-2">
+                <select
+                  value={formData.iconName}
+                  onChange={(e) => {
+                    setFormData({ ...formData, iconName: e.target.value });
+                    setIsDirty(true);
+                  }}
+                  className="w-full px-3 py-2 border rounded-xl border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  {['FolderTree', 'Package', 'Sparkles', 'ShoppingBag', 'Home', 'Camera', 'Laptop', 'Smartphone', 'Headphones', 'Cpu', 'Gift', 'Film', 'Layers', 'Code', 'Plane'].map((iconName) => (
+                    <option key={iconName} value={iconName}>{iconName}</option>
+                  ))}
+                </select>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600" aria-hidden="true">
+                  <IconRenderer name={formData.iconName} className="h-4 w-4" />
+                </span>
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="block font-semibold text-slate-700 mb-1">Description</label>

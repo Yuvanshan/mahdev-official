@@ -813,7 +813,7 @@ function AppContent() {
 
     if (normalizedPath === '/account/orders') {
       return (
-        <ProtectedRoute onNavigate={navigate} currentPath="/account/orders">
+        <ProtectedRoute onNavigate={navigate} currentPath={`/account/orders${searchParamsString ? `?${searchParamsString}` : ''}`}>
           <AccountLayout currentTab="orders" onNavigate={navigate} />
         </ProtectedRoute>
       );
@@ -821,7 +821,7 @@ function AppContent() {
 
     if (normalizedPath === '/account/bookings') {
       return (
-        <ProtectedRoute onNavigate={navigate} currentPath="/account/bookings">
+        <ProtectedRoute onNavigate={navigate} currentPath={`/account/bookings${searchParamsString ? `?${searchParamsString}` : ''}`}>
           <AccountLayout currentTab="bookings" onNavigate={navigate} />
         </ProtectedRoute>
       );
@@ -922,7 +922,7 @@ function AppContent() {
     // Protected Direct /orders and /bookings shortcuts
     if (normalizedPath === '/orders') {
       return (
-        <ProtectedRoute onNavigate={navigate} currentPath="/account/orders">
+        <ProtectedRoute onNavigate={navigate} currentPath={`/account/orders${searchParamsString ? `?${searchParamsString}` : ''}`}>
           <AccountLayout currentTab="orders" onNavigate={navigate} />
         </ProtectedRoute>
       );
@@ -930,7 +930,7 @@ function AppContent() {
 
     if (normalizedPath === '/bookings') {
       return (
-        <ProtectedRoute onNavigate={navigate} currentPath="/account/bookings">
+        <ProtectedRoute onNavigate={navigate} currentPath={`/account/bookings${searchParamsString ? `?${searchParamsString}` : ''}`}>
           <AccountLayout currentTab="bookings" onNavigate={navigate} />
         </ProtectedRoute>
       );

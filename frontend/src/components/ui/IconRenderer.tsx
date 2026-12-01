@@ -36,6 +36,11 @@ import {
   Users,
   ExternalLink,
   Search,
+  FolderTree,
+  Package,
+  Gift,
+  Smartphone,
+  Headphones,
   LucideIcon,
 } from 'lucide-react';
 
@@ -76,6 +81,11 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Users,
   ExternalLink,
   Search,
+  FolderTree,
+  Package,
+  Gift,
+  Smartphone,
+  Headphones,
 };
 
 interface IconRendererProps {

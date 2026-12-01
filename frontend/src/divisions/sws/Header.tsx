@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ChevronDown, Menu, ShoppingBag, X } from 'lucide-react';
+import { CalendarCheck, ChevronDown, Menu, ShoppingBag, X } from 'lucide-react';
 import type { SWSService } from '../../data/swsData';
 import { useCart } from '../../context/CartContext';
 import { DivisionAccountLink } from '../../components/common/DivisionAccountLink';
@@ -14,6 +14,7 @@ interface HeaderProps extends PageNav {
 }
 
 const MENU_SERVICE_COUNT = 8;
+const BOOKINGS_HREF = '/account/bookings?division=sws';
 
 /** Floating white pill header: logo, centred nav with hover dropdowns, quote link. Mobile uses a left drawer. */
 export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, onQuote }) => {
@@ -58,6 +59,7 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
                   )}
                 </li>
               ))}
+              <li><a href={BOOKINGS_HREF}>Bookings</a></li>
               <li className="sws-dropdown">
                 <button type="button" aria-haspopup="true">
                   <span>Mahdev sites</span>
@@ -108,6 +110,10 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
               {PAGE_LABELS[target]}
             </a>
           ))}
+          <a className="sws-drawer__link sws-drawer__bookings" href={BOOKINGS_HREF} onClick={closeDrawer}>
+            <CalendarCheck aria-hidden="true" />
+            <span>Bookings</span>
+          </a>
           {menuServices.length > 0 && (
             <DrawerGroup id="services" label="Our services" open={openGroup === 'services'} onToggle={setOpenGroup}>
               {menuServices.map((service) => (

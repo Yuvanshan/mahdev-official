@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExternalLink, Heart, LogIn, User, X } from 'lucide-react';
+import { ExternalLink, Heart, LogIn, ShoppingBag, User, X } from 'lucide-react';
 import { MartCategory } from '../../../data/martData';
 import { useDialogFocus } from '../../../hooks/useDialogFocus';
 import { SITE_LINKS } from '../siteLinks';
@@ -25,13 +25,16 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ open, onClose, categorie
   return (
     <>
       <div className="mx-drawer-backdrop" onClick={onClose} aria-hidden="true" />
-      <div className="mx-drawer" ref={ref} role="dialog" aria-modal="true" aria-label="Menu" tabIndex={-1}>
+      <div id="mx-mobile-menu" className="mx-drawer" ref={ref} role="dialog" aria-modal="true" aria-label="Menu" tabIndex={-1}>
         <div className="mx-drawer-head">
           <span>Menu</span>
           <button type="button" onClick={onClose} aria-label="Close menu"><X aria-hidden="true" /></button>
         </div>
         <button type="button" className="mx-drawer-item" onClick={run(() => navigateApp(account.href))}>
           {account.signedIn ? <User size={18} aria-hidden="true" /> : <LogIn size={18} aria-hidden="true" />}{account.label}
+        </button>
+        <button type="button" className="mx-drawer-item" onClick={run(() => navigateApp('/account/orders?division=mart'))}>
+          <ShoppingBag size={18} aria-hidden="true" />My Orders
         </button>
         <button type="button" className="mx-drawer-item" onClick={run(() => go({ view: 'wishlist' }))}>
           <Heart size={18} aria-hidden="true" />Wishlist

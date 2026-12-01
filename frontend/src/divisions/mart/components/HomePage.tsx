@@ -4,7 +4,6 @@ import { MartCategory, Product, productInMartCategory } from '../../../data/mart
 import { sortProducts } from '../catalog';
 import { useMartNav } from '../MartNavContext';
 import { EMPTY_QUERY } from '../route';
-import { BannerSlider } from './BannerSlider';
 import { EmptyState } from './EmptyState';
 import { ProductRow } from './ProductRow';
 import { RowSkeleton } from './Skeletons';
@@ -27,7 +26,7 @@ export const HomePage: React.FC<HomePageProps> = ({ products, categories, loadin
   const { go } = useMartNav();
   const shopAll = () => go({ view: 'list', query: EMPTY_QUERY });
 
-  const { featured, rows } = useMemo(() => {
+  const rows = useMemo(() => {
     const newest = sortProducts(products, 'featured');
     const toList = (query: Partial<typeof EMPTY_QUERY>) => () => go({ view: 'list', query: { ...EMPTY_QUERY, ...query } });
     const candidates: Row[] = [
@@ -48,10 +47,7 @@ export const HomePage: React.FC<HomePageProps> = ({ products, categories, loadin
       seen.add(key);
       return true;
     });
-    return {
-      featured: newest.filter((p) => p.isFeatured || p.isBestSeller || p.isTrending),
-      rows: unique,
-    };
+    return unique;
   }, [products, categories, go]);
 
   return (
@@ -82,17 +78,14 @@ export const HomePage: React.FC<HomePageProps> = ({ products, categories, loadin
           hint="Products will appear here as soon as the store inventory is available."
         />
       ) : (
-        <>
-          <BannerSlider products={featured.length ? featured : products} />
-          {rows.map((row) => (
-            <ProductRow
-              key={`${row.title}-${row.items[0].id}`}
-              title={row.title}
-              products={row.items.slice(0, ROW_SIZE)}
-              onViewAll={row.viewAll}
-            />
-          ))}
-        </>
+        rows.map((row) => (
+          <ProductRow
+            key={`${row.title}-${row.items[0].id}`}
+            title={row.title}
+            products={row.items.slice(0, ROW_SIZE)}
+            onViewAll={row.viewAll}
+          />
+        ))
       )}
     </div>
   );

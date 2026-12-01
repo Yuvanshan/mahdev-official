@@ -28,6 +28,23 @@ interface AccountOrdersTabProps {
 }
 
 export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNavigate }) => {
+  const requestedDivision = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('division')?.toLowerCase()
+    : null;
+  const divisionLabels: Record<string, string> = {
+    sws: 'SWS Event Management',
+    u1: 'U1 Studio',
+    it: 'Mahdev IT',
+    travels: 'Mahdev Travels',
+    mart: 'Mahdev Mart',
+  };
+  const divisionId = requestedDivision && requestedDivision in divisionLabels
+    ? requestedDivision
+    : undefined;
+  const divisionName = divisionId ? divisionLabels[divisionId] : undefined;
+  const scopedOrders = divisionId
+    ? orders.filter((order) => order.items.some((item) => item.divisionId === divisionId))
+    : orders;
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -39,7 +56,7 @@ export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNa
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const filteredOrders = orders.filter((o) => {
+  const filteredOrders = scopedOrders.filter((o) => {
     const matchesFilter = filterStatus === 'all' || o.paymentStatus === filterStatus || o.status === filterStatus;
     const matchesSearch =
       searchQuery === '' ||
@@ -55,10 +72,12 @@ export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNa
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-display text-base font-bold text-slate-900">
-              My Orders Repository ({orders.length})
+              {divisionName ? `My ${divisionName} Orders` : 'My Orders Repository'} ({scopedOrders.length})
             </h3>
             <p className="text-xs text-slate-500">
-              Filtered strictly to your authorized customer credentials.
+              {divisionName
+                ? `View orders containing products from ${divisionName}.`
+                : 'Filtered strictly to your authorized customer credentials.'}
             </p>
           </div>
 

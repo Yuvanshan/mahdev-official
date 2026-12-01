@@ -18,6 +18,7 @@ import { GalleryPage } from './GalleryPage';
 import { RentalsPage } from './RentalsPage';
 import { AboutPage, ContactPage } from './InfoPages';
 import { useSwsPage } from './hooks';
+import { swsGalleryCategoryFromPath } from './nav';
 import { divisionSeo } from './seo';
 import { SWSBottomNavigation } from './SWSBottomNavigation';
 import './sws.css';
@@ -40,7 +41,8 @@ interface BookingTarget {
 
 export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
   // /sws/<slug> is a service-and-city landing page: same page, its own title, canonical and intro.
-  const landing = getSwsLandingPage(window.location.pathname.replace(/\/+$/, '').split('/').pop() || '');
+  const galleryCategory = swsGalleryCategoryFromPath(window.location.pathname);
+  const landing = galleryCategory ? null : getSwsLandingPage(window.location.pathname.replace(/\/+$/, '').split('/').pop() || '');
   const { divisionLoadErrors, loadDivisionData } = useFirestoreDataContext();
   const onlineBookingEnabled = useOnlineBookingEnabled();
 
@@ -130,7 +132,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
         {/* One shared search/category/price filter drives services, gallery and rentals. */}
         <DivisionFilterProvider
           initialQuery={new URLSearchParams(window.location.search).get('search') || ''}
-          initialCategory={new URLSearchParams(window.location.search).get('category') || ''}
+          initialCategory={galleryCategory || new URLSearchParams(window.location.search).get('category') || ''}
         >
           {page === 'home' && (
             <Home
