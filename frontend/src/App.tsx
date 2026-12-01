@@ -26,7 +26,7 @@ import { catalogService } from './services/catalogService';
 import { canonicalizeDivisionRoute } from './services/firestore/divisions';
 import { getPageTitle } from './config/pageTitles';
 import { SITE_NAME } from './config/site';
-import { DIVISION_SITE_IDS, getDivisionSiteForHost, type DivisionSiteId } from './config/divisionSites';
+import { DIVISION_SITE_IDS, getDivisionSiteForHost, getDivisionSiteHref, type DivisionSiteId } from './config/divisionSites';
 import { getDivisionFavicon, setFavicon } from './utils/divisionFavicon';
 import type { OnlineBookingKind } from './utils/onlineBooking';
 import {
@@ -744,9 +744,58 @@ function AppContent() {
   };
 
   const legalPolicyType = legalRoutes[normalizedPath];
+  const hostDivisionSite = typeof window !== 'undefined'
+    ? getDivisionSiteForHost(window.location.hostname)
+    : undefined;
+
+  React.useEffect(() => {
+    document.documentElement.dataset.siteMode = hostDivisionSite || 'mahdev';
+    document.documentElement.dataset.divisionSite = hostDivisionSite || '';
+    const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (manifest) {
+      manifest.href = hostDivisionSite
+        ? `/site-${hostDivisionSite}.webmanifest`
+        : '/site.webmanifest';
+    }
+  }, [hostDivisionSite]);
 
   // Render view based on route
   const renderCurrentView = () => {
+    // Each domain is a separate public website. A division host's root opens
+    // only that division, while the MAHDEV host hands division routes off to
+    // the matching division domain.
+    if (normalizedPath === '/' && hostDivisionSite) {
+      if (hostDivisionSite === 'sws') return <SWSView onNavigate={navigate} />;
+      if (hostDivisionSite === 'u1') return <U1View onNavigate={navigate} />;
+      if (hostDivisionSite === 'it') return <ITView onNavigate={navigate} />;
+      if (hostDivisionSite === 'travels') return <TravelsView onNavigate={navigate} />;
+      if (hostDivisionSite === 'mart') return <MartView onNavigate={navigate} />;
+    }
+
+    if (!hostDivisionSite) {
+      const mainHostDivisionRedirect: Record<string, DivisionSiteId> = {
+        '/sws': 'sws',
+        '/sws-events': 'sws',
+        '/sws-event-management': 'sws',
+        '/u1': 'u1',
+        '/u1-studio': 'u1',
+        '/u1-cinema': 'u1',
+        '/it': 'it',
+        '/it-solutions': 'it',
+        '/mahdev-it': 'it',
+        '/travels': 'travels',
+        '/mahdev-travels': 'travels',
+        '/mart': 'mart',
+        '/online-mart': 'mart',
+        '/mahdev-mart': 'mart',
+      };
+      const targetDivision = mainHostDivisionRedirect[normalizedPath];
+      if (targetDivision) {
+        window.location.assign(getDivisionSiteHref(targetDivision));
+        return null;
+      }
+    }
+
     if (normalizedPath === '/auth/bridge') {
       return <AuthBridgeView onNavigate={navigate} />;
     }
