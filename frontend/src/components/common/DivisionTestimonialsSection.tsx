@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { Star } from 'lucide-react';
+import React, { useMemo, useRef } from 'react';
+import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { isSameDivision } from '../../services/firestore/divisions';
 import type { StatisticDivisionId } from '../../services/firestore/statistics';
@@ -14,6 +14,7 @@ export const DivisionTestimonialsSection: React.FC<DivisionTestimonialsSectionPr
   title = 'Client feedback',
 }) => {
   const { testimonials } = useFirestoreDataContext();
+  const trackRef = useRef<HTMLDivElement>(null);
   const items = useMemo(() => (testimonials || [])
     .filter((item) => {
       const assigned = item.divisionId || item.division;
@@ -38,15 +39,38 @@ export const DivisionTestimonialsSection: React.FC<DivisionTestimonialsSectionPr
 
   if (items.length === 0) return null;
 
+  const step = (direction: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.firstElementChild as HTMLElement | null;
+    const amount = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
+    track.scrollBy({ left: direction * amount, behavior: 'smooth' });
+  };
+
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby={`${divisionId}-testimonials-title`}>
-      <div className="mb-6">
+    <section
+      className={`division-testimonials division-testimonials--${divisionId} mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8`}
+      aria-labelledby={`${divisionId}-testimonials-title`}
+    >
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <div>
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">Reviews</p>
         <h2 id={`${divisionId}-testimonials-title`} className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h2>
+        </div>
+        {items.length > 1 && (
+          <div className="division-testimonials__arrows flex shrink-0 gap-2">
+            <button type="button" aria-label="Previous testimonial" onClick={() => step(-1)}>
+              <ChevronLeft aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="Next testimonial" onClick={() => step(1)}>
+              <ChevronRight aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div ref={trackRef} className="division-testimonials__track">
         {items.map((item) => (
-          <figure key={item.id} className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <figure key={item.id} className="division-testimonials__card">
             {item.rating > 0 && (
               <div className="flex gap-1" role="img" aria-label={`${item.rating} out of 5 stars`}>
                 {Array.from({ length: item.rating }, (_, index) => <Star key={index} aria-hidden="true" className="h-4 w-4 fill-amber-400 text-amber-500" />)}

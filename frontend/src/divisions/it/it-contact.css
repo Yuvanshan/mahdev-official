@@ -5,6 +5,26 @@
 #root .itx-contact .itx-h2 { font-size: clamp(24px, 7vw, 30px); line-height: 1.15; }
 @media (min-width: 768px) { #root .itx-contact .itx-h2 { font-size: 40px; line-height: 1.1; } }
 @media (min-width: 992px) { #root .itx-contact .itx-h2 { font-size: 48px; } }
+@media (max-width: 767px) {
+  .itx-contact { padding: 40px 0 64px; }
+  .itx-contact-grid {
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+    gap: 12px;
+  }
+  .itx-contact-info { min-width: 0; }
+  #root .itx-contact .itx-h2 { font-size: clamp(20px, 6vw, 26px); }
+  .itx-contact .itx-lede { font-size: 12px; line-height: 1.55; margin-bottom: 10px; }
+  .itx-contact-item { margin-top: 10px; }
+  .itx-contact-label { font-size: 12px; line-height: 18px; margin-bottom: 2px; }
+  .itx-contact-value { font-size: 12px; line-height: 1.45; }
+  .itx-panel { padding: 12px; }
+  .itx-form { gap: 12px; }
+  .itx-field { gap: 4px; }
+  .itx-field label { font-size: 12px; line-height: 18px; }
+  .itx-field input, .itx-field textarea { min-height: 38px; padding: 4px 6px; font-size: 12px; line-height: 18px; }
+  .itx-field textarea { min-height: 82px; }
+  .itx-form .itx-btn-green { min-height: 40px; width: 100%; justify-content: center; }
+}
 .itx-contact .itx-lede { line-height: 1.8; margin-bottom: 16px; }
 .itx-contact-item { margin-top: 16px; }
 .itx-contact-label { font-size: 17px; font-weight: 700; line-height: 30.6px; color: var(--itx-label); margin-bottom: -9px; }

@@ -8,6 +8,7 @@ import { SITE_LINKS } from '../siteLinks';
 import { legalPages } from '../site';
 import { useMartNav } from '../MartNavContext';
 import { EMPTY_QUERY } from '../route';
+import { siteIdentity } from '../site';
 
 interface MartFooterProps {
   categories: MartCategory[];
@@ -31,6 +32,11 @@ export const MartFooter: React.FC<MartFooterProps> = ({ categories }) => {
   return (
     <>
       <footer className="mx-footer">
+        <div className="mx-footer-brand" aria-label={`${siteIdentity.name} footer`}>
+          <img src={siteIdentity.logoPath} alt="" />
+          <span>{siteIdentity.name}</span>
+          <p className="mx-footer-copyright">{legalPages.copyright}</p>
+        </div>
         <div className="mx-footer-links">
           <nav className="mx-fcol" aria-label="Shop">
             <h2>Shop</h2>

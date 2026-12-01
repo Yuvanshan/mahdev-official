@@ -16,6 +16,7 @@ import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminConfirmDialog } from '../../components/admin/AdminConfirmDialog';
 import { AdminToast, ToastMessage } from '../../components/admin/AdminToast';
 import { firestoreCategoriesService } from '../../services/firestore/categories';
+import { MediaPickerModal } from '../../components/admin/MediaPickerModal';
 import { DivisionId } from '../../types';
 
 export const AdminCategoriesView: React.FC = () => {
@@ -30,6 +31,7 @@ export const AdminCategoriesView: React.FC = () => {
   const [editingCategory, setEditingCategory] = useState<CmsCategory | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
 
   // Delete State
   const [deletingCategory, setDeletingCategory] = useState<CmsCategory | null>(null);
@@ -40,6 +42,7 @@ export const AdminCategoriesView: React.FC = () => {
     slug: '',
     divisionId: 'mart' as DivisionId,
     description: '',
+    bannerUrl: '',
     iconName: 'FolderTree',
     itemCount: 0,
     isActive: true,
@@ -78,6 +81,7 @@ export const AdminCategoriesView: React.FC = () => {
       slug: '',
       divisionId: 'mart',
       description: '',
+      bannerUrl: '',
       iconName: 'FolderTree',
       itemCount: 0,
       isActive: true,
@@ -94,6 +98,7 @@ export const AdminCategoriesView: React.FC = () => {
       slug: cat.slug,
       divisionId: cat.divisionId,
       description: cat.description || '',
+      bannerUrl: cat.bannerUrl || '',
       iconName: cat.iconName || 'FolderTree',
       itemCount: cat.itemCount || 0,
       isActive: cat.isActive,
@@ -117,7 +122,11 @@ export const AdminCategoriesView: React.FC = () => {
     setIsSaving(true);
     try {
       const slug = (formData.slug || '').trim() || String(formData.name || 'category').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      const payload = { ...formData, slug };
+      const payload = {
+        ...formData,
+        slug,
+        imageUrl: formData.bannerUrl,
+      };
 
       if (editingCategory) {
         await cmsService.update<CmsCategory>('categories', editingCategory.id, payload);
@@ -418,6 +427,36 @@ export const AdminCategoriesView: React.FC = () => {
             />
           </div>
 
+          <div>
+            <div className="mb-1 flex items-center justify-between gap-3">
+              <label className="block font-semibold text-slate-700">Category Image</label>
+              <button
+                type="button"
+                onClick={() => setIsMediaPickerOpen(true)}
+                className="text-[11px] font-bold text-blue-700 hover:underline"
+              >
+                Choose from Media
+              </button>
+            </div>
+            <input
+              type="url"
+              value={formData.bannerUrl}
+              onChange={(e) => {
+                setFormData({ ...formData, bannerUrl: e.target.value });
+                setIsDirty(true);
+              }}
+              placeholder="https://.../category-image.webp"
+              className="w-full px-3 py-2 border rounded-xl border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+            {formData.bannerUrl && (
+              <img
+                src={formData.bannerUrl}
+                alt=""
+                className="mt-2 h-28 w-full rounded-xl border border-slate-200 bg-slate-50 object-cover"
+              />
+            )}
+          </div>
+
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -443,6 +482,17 @@ export const AdminCategoriesView: React.FC = () => {
           </div>
         </form>
       </AdminModal>
+
+      <MediaPickerModal
+        isOpen={isMediaPickerOpen}
+        onClose={() => setIsMediaPickerOpen(false)}
+        onSelect={(url) => {
+          setFormData((current) => ({ ...current, bannerUrl: url }));
+          setIsDirty(true);
+          setIsMediaPickerOpen(false);
+        }}
+        initialCategory="mart"
+      />
 
       {/* Delete Confirmation */}
       <AdminConfirmDialog

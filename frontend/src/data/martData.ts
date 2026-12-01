@@ -160,7 +160,7 @@ export function mapFirestoreCategoryToMart(c: any): MartCategory {
     description: c.description || '',
     iconName: c.iconName || 'Package',
     itemCount: c.itemCount || c.productCount || 0,
-    imageUrl: c.imageUrl || '',
+    imageUrl: c.imageUrl || c.bannerUrl || '',
   };
 }
 

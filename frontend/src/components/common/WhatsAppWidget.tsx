@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUp, ArrowUpRight, Check, MessageCircle, X } from 'lucide-react';
+import { ArrowUpRight, Check, MessageCircle, X } from 'lucide-react';
 import { notifyWhatsAppClick } from '../../utils/whatsapp';
 import { COMPANY_INFO, getWhatsAppUrl } from '../../config/company';
 import { DIVISIONS } from '../../config/divisions';
@@ -60,7 +60,6 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
   const [message, setMessage] = useState('');
   const [hasUnreadNotice, setHasUnreadNotice] = useState(false);
   const [showWelcomeNotice, setShowWelcomeNotice] = useState(false);
-  const [isBackToTopVisible, setIsBackToTopVisible] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
   );
@@ -109,23 +108,6 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
     }
   };
 
-  useEffect(() => {
-    let frame = 0;
-    const updateVisibility = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const isVisible = window.scrollY > 400;
-        setIsBackToTopVisible((current) => current === isVisible ? current : isVisible);
-      });
-    };
-    updateVisibility();
-    window.addEventListener('scroll', updateVisibility, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', updateVisibility);
-    };
-  }, []);
-
   const openChat = () => {
     const name = user?.fullName?.trim().split(/\s+/)[0];
     setMessage(name
@@ -148,17 +130,6 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
 
   return (
     <div className={`whatsapp-widget${divisionId ? ' whatsapp-widget--division' : ''}${hideOnMobile ? ' whatsapp-widget--mobile-hidden' : ''} fixed ${mobilePosition} right-4 z-[120] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6`}>
-      {isBackToTopVisible && (
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Back to top"
-          className="back-to-top-button relative z-[125] mb-1 flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-lg transition duration-200 hover:scale-105 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300"
-        >
-          <ArrowUp className="h-5 w-5" aria-hidden="true" />
-        </button>
-      )}
-
       {isOpen && (
         <section
           role="dialog"

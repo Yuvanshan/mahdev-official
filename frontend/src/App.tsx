@@ -796,6 +796,13 @@ function AppContent() {
       }
     }
 
+    if (hostDivisionSite === 'sws') {
+      const swsUtilityRoutes = ['/services', '/gallery', '/rentals', '/about', '/contact'];
+      if (swsUtilityRoutes.includes(normalizedPath)) {
+        return <SWSView onNavigate={navigate} />;
+      }
+    }
+
     if (normalizedPath === '/auth/bridge') {
       return <AuthBridgeView onNavigate={navigate} />;
     }

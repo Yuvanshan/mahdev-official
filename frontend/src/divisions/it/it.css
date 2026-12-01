@@ -67,7 +67,7 @@
 .itx-link svg { width: 1em; height: 1em; }
 
 /* Back to top sits above the shared 56px WhatsApp launcher with a clear tap gap. */
-.itx .itx-top { position: fixed; right: 16px; bottom: 96px; z-index: 121; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 30px; border: 1px solid #8a8a8a; background: #ffffffd4; opacity: 0; pointer-events: none; transition: opacity .3s, background-color .3s; }
+.itx .itx-top { position: fixed; right: 16px; bottom: 96px; z-index: 121; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 30px; border: 1px solid #111827; background: #111827; color: #fff; opacity: 0; pointer-events: none; transition: opacity .3s, background-color .3s, color .3s; }
 .itx .itx-top.is-visible { opacity: 1; pointer-events: auto; }
 .itx .itx-top:hover { background: var(--itx-green-btn); }
 .itx .itx-top svg { width: 22px; height: 22px; }

@@ -1,7 +1,7 @@
 import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteHref } from '../../config/divisionSites';
 import { CANONICAL_SITE_ORIGIN } from '../../config/site';
 
-/** In-site pages of the SWS site. Switched by an `#sws/<page>` hash: division hosts have no /sws/<page> URLs. */
+/** In-site pages of the SWS site. Division hosts use clean public routes. */
 export type SwsPage = 'home' | 'services' | 'gallery' | 'rentals' | 'about' | 'contact';
 
 export const PAGE_LABELS: Record<SwsPage, string> = {
@@ -16,16 +16,23 @@ export const PAGE_LABELS: Record<SwsPage, string> = {
 /** Top-level nav order. */
 export const NAV_PAGES: SwsPage[] = ['home', 'services', 'gallery', 'rentals', 'about', 'contact'];
 
-/** Namespaced hash: bare hashes (#services, #gallery ...) belong to App.tsx. */
+/** Clean URLs on the SWS host; retain only legacy hash compatibility. */
 export const pageHref = (page: SwsPage) => {
-  const base = typeof window !== 'undefined' && /^\/sws\/gallery(?:\/|$)/i.test(window.location.pathname)
-    ? '/sws'
-    : '';
-  return `${base}#sws/${page}`;
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname.toLowerCase();
+    if (/^sws[-a-z0-9]*\.vercel\.app$/.test(host) || host.includes('sws')) {
+      return page === 'home' ? '/' : `/${page}`;
+    }
+  }
+  return page === 'home' ? '/sws' : `/sws/${page}`;
 };
 
 /** Reads the page from the current hash; anything else is the home page. */
 export function pageFromHash(hash: string): SwsPage {
+  const cleanPathMatch = typeof window !== 'undefined'
+    ? /^\/(services|gallery|rentals|about|contact)\/?$/.exec(window.location.pathname)
+    : null;
+  if (cleanPathMatch) return cleanPathMatch[1] as SwsPage;
   const match = /^#sws\/([a-z]+)$/.exec(hash);
   const page = match?.[1] as SwsPage | undefined;
   return page && NAV_PAGES.includes(page) ? page : 'home';
@@ -33,6 +40,8 @@ export function pageFromHash(hash: string): SwsPage {
 
 /** Also supports shareable SWS gallery category paths while keeping legacy hash routes. */
 export function pageFromLocation(pathname: string, hash: string): SwsPage {
+  const cleanPage = /^\/(services|gallery|rentals|about|contact)\/?$/.exec(pathname);
+  if (cleanPage) return cleanPage[1] as SwsPage;
   const hashMatch = /^#sws\/([a-z]+)$/.exec(hash);
   const hashPage = hashMatch?.[1] as SwsPage | undefined;
   if (hashPage && NAV_PAGES.includes(hashPage)) return hashPage;

@@ -58,6 +58,42 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
   font-size: 16px;
   line-height: 1.7;
 }
+
+/* Light, readable SWS surface palette: warm cards and dark copy instead of broad maroon fills. */
+.sws2.sws-site {
+  --sws-blush: #F8F4EE;
+  --sws-cream: #FFFDF9;
+  --sws-paper: #FFFFFF;
+  --sws-ink: #2D2927;
+  --sws-muted: #665D58;
+  --sws-line: rgba(91, 62, 48, 0.16);
+}
+
+.sws2.sws-site :is(.sws-why, .sws-services, .sws-footer) {
+  color: var(--sws-ink);
+}
+
+.sws2.sws-site .sws-section-title p,
+.sws2.sws-site .sws-why p,
+.sws2.sws-site .sws-stack__card p,
+.sws2.sws-site .sws-stack__card li,
+.sws2.sws-site .sws-footer p,
+.sws2.sws-site .sws-footer li {
+  color: #4A4240;
+}
+
+.sws2.sws-site .sws-stack__card,
+.sws2.sws-site .sws-footer,
+.sws2.sws-site .division-testimonials__card,
+.sws2.sws-site .sws-drawer {
+  background: #FFFFFF;
+  color: #2D2927;
+}
+
+.sws2.sws-site .sws-drawer__group,
+.sws2.sws-site .sws-group {
+  background: #F8F4EE;
+}
 .sws2 :where(h1, h2, h3, p, ul, figure) { margin: 0; }
 .sws2 ul { padding: 0; list-style: none; }
 .sws2 a { color: inherit; text-decoration: none; }
@@ -243,6 +279,10 @@ body.sws-own-chrome .sws-themed [class*="text-emerald-400"] { color: var(--sws-g
 body.sws-own-chrome [role="dialog"][aria-label^="Enlarged image:"] { z-index: 1300 !important; }
 
 @media (max-width: 767px) {
+  body.sws-own-chrome .whatsapp-widget,
+  body.sws-own-chrome .whatsapp-widget--division {
+    bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  }
   .sws-header { padding-top: max(10px, env(safe-area-inset-top)); }
   .sws-load-notice { top: calc(82px + env(safe-area-inset-top)) !important; right: 12px !important; left: 12px !important; width: auto !important; }
   .sws-load-notice .sws-note { gap: 6px 10px; margin-bottom: 0; padding: 8px 10px; font-size: 13px; line-height: 1.4; }
