@@ -74,6 +74,8 @@ const ANALYTICS_SITE_HOSTS = new Set([
 function hidePublicDrafts(collection: string, document: TursoDocument): TursoDocument | null {
   if (collection === 'pages' && (document.data.isPublished === false || document.data.status === 'draft')) return null;
   if (collection === 'seasonalWishCampaigns' && document.data.isActive !== true) return null;
+  if (collection === 'statistics' && (document.data.isPublished !== true || document.data.isActive !== true)) return null;
+  if (collection === 'socialLinks' && (document.data.isPublished !== true || document.data.isActive !== true)) return null;
   if (collection === 'legalPages') {
     const data = { ...document.data };
     PUBLIC_LEGAL_DRAFT_FIELDS.forEach((field) => delete data[field]);
@@ -192,6 +194,8 @@ const PUBLIC_READ_COLLECTIONS = new Set([
   'products',
   'services',
   'settings',
+  'socialLinks',
+  'statistics',
   'team',
   'testimonials',
   'trustedCompanies',

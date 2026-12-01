@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, PackageOpen, Sparkles } from 'lucide-react';
 import { MartCategory, Product, productInMartCategory } from '../../../data/martData';
 import { sortProducts } from '../catalog';
@@ -25,6 +25,16 @@ interface Row {
 
 export const HomePage: React.FC<HomePageProps> = ({ products, categories, loading }) => {
   const { go } = useMartNav();
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
+  useEffect(() => {
+    const viewport = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobileViewport(viewport.matches);
+    update();
+    viewport.addEventListener('change', update);
+    return () => viewport.removeEventListener('change', update);
+  }, []);
   const shopAll = () => go({ view: 'list', query: EMPTY_QUERY });
   const featuredProducts = useMemo(() => sortProducts(products, 'featured'), [products]);
 
@@ -81,11 +91,11 @@ export const HomePage: React.FC<HomePageProps> = ({ products, categories, loadin
           hint="Products will appear here as soon as the store inventory is available."
         />
       ) : (
-        rows.map((row) => (
+        (isMobileViewport ? rows.slice(0, 2) : rows).map((row) => (
           <ProductRow
             key={`${row.title}-${row.items[0].id}`}
             title={row.title}
-            products={row.items.slice(0, ROW_SIZE)}
+            products={row.items.slice(0, isMobileViewport ? 6 : ROW_SIZE)}
             onViewAll={row.viewAll}
           />
         ))

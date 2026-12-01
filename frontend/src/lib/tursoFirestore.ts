@@ -116,6 +116,8 @@ const PUBLIC_READ_BATCHABLE_COLLECTIONS = new Set([
   'portfolio',
   'products',
   'services',
+  'statistics',
+  'socialLinks',
   'settings',
   'team',
   'testimonials',

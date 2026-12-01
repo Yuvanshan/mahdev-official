@@ -87,6 +87,10 @@ export const DivisionCard: React.FC<DivisionCardProps> = ({
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !mediaUrl || division.mediaType !== 'video') return;
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      video.pause();
+      return;
+    }
 
     let isVisible = false;
     const syncPlayback = () => {

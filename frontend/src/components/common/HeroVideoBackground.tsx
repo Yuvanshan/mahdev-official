@@ -54,6 +54,9 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
   // The caller decides when the corporate movie is an appropriate fallback.  In
   // particular, a division's Firestore video must always win when one exists.
   const [currentVideoCandidate, setCurrentVideoCandidate] = useState<string>(videoUrl?.trim() || '');
@@ -65,6 +68,13 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
     const updatePreference = () => setPrefersReducedMotion(preference.matches);
     preference.addEventListener('change', updatePreference);
     return () => preference.removeEventListener('change', updatePreference);
+  }, []);
+  useEffect(() => {
+    const viewport = window.matchMedia('(max-width: 767px)');
+    const updateViewport = () => setIsMobileViewport(viewport.matches);
+    updateViewport();
+    viewport.addEventListener('change', updateViewport);
+    return () => viewport.removeEventListener('change', updateViewport);
   }, []);
 
   // Synchronize incoming videoUrl changes
@@ -145,6 +155,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
   const saveData = typeof navigator !== 'undefined' && Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
   const hasVideo = Boolean(
     !prefersReducedMotion &&
+      !isMobileViewport &&
       !saveData &&
       !videoFailed &&
       (trimmedVideo || resolvedSrc) &&

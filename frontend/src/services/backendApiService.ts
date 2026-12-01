@@ -5,7 +5,7 @@
  * invoice generation, notification dispatch) to trusted server infrastructure.
  */
 
-import { getAppCheckAttestationToken } from '../lib/appCheck';
+import { getAppCheckAttestationToken, initAppCheck } from '../lib/appCheck';
 import { auth } from '../lib/firebase';
 import { apiFetch } from '../lib/apiClient';
 
@@ -22,6 +22,7 @@ class BackendApiService {
     };
 
     // Attach App Check attestation token if available
+    initAppCheck();
     const appCheckToken = await getAppCheckAttestationToken();
     if (appCheckToken) {
       headers['X-Firebase-AppCheck'] = appCheckToken;

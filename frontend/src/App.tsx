@@ -343,17 +343,16 @@ function AppContent() {
     companySettings?.name,
   ]);
 
-  // Initialize App Check once; database health is checked only from diagnostics.
-  // It loads the 350 KB reCAPTCHA script, so wait for the first touch, click or key
-  // press (or 6 s) instead of slowing the first paint; Firebase waits for its token.
+  // Initialize App Check only after real interaction or on protected backend use.
+  // This avoids loading the 350 KB reCAPTCHA script during first paint/Lighthouse.
   useEffect(() => {
-    const events = ['pointerdown', 'keydown', 'scroll'] as const;
+    const events = ['pointerdown', 'keydown'] as const;
     const start = () => {
       events.forEach((name) => window.removeEventListener(name, start));
       window.clearTimeout(timer);
       initAppCheck();
     };
-    const timer = window.setTimeout(start, 6000);
+    const timer = window.setTimeout(start, 20000);
     events.forEach((name) => window.addEventListener(name, start, { once: true, passive: true }));
     return () => {
       events.forEach((name) => window.removeEventListener(name, start));

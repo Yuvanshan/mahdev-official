@@ -41,6 +41,8 @@ export const PUBLIC_SNAPSHOT_COLLECTIONS = [
   'portfolio',
   'products',
   'services',
+  'statistics',
+  'socialLinks',
   'team',
   'testimonials',
   'trustedCompanies',

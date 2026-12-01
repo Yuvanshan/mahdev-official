@@ -31,7 +31,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
   const [activeUploadedVideo, setActiveUploadedVideo] = useState('');
   const [isVideoPaused, setIsVideoPaused] = useState(false);
   const reducedMotion = useReducedMotion();
-  const useStaticHero = Boolean(reducedMotion);
+  const [isMobileViewport, setIsMobileViewport] = React.useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobileViewport(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  const useStaticHero = Boolean(reducedMotion || isMobileViewport);
   const { homepageConfig } = useFirestoreDataContext();
   const cmsHero = homepageConfig?.hero;
   const configuredVideo = cmsHero?.videoUrl || cmsHero?.mediaUrl || '';

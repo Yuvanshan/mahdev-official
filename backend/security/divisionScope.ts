@@ -15,6 +15,7 @@ export const DIVISION_SCOPED_ADMIN_COLLECTIONS = new Set([
   'products',
   'projects',
   'services',
+  'socialLinks',
   'statistics',
   'team',
   'testimonials',
