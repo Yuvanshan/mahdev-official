@@ -278,6 +278,17 @@ body.sws-own-chrome .sws-themed :is([class*="text-emerald-"], [class*="text-gree
 body.sws-own-chrome .sws-themed [class*="text-emerald-400"] { color: var(--sws-gold); }
 body.sws-own-chrome [role="dialog"][aria-label^="Enlarged image:"] { z-index: 1300 !important; }
 
+html[data-theme="light"] body.sws-own-chrome .sws-themed [class*="bg-slate-950"],
+html[data-theme="light"] body.sws-own-chrome .sws-themed [class*="bg-neutral-950"],
+html[data-theme="light"] body.sws-own-chrome .sws-themed [class*="bg-black"] {
+  background-color: #fffdf9 !important;
+  color: #1f2937 !important;
+}
+
+html[data-theme="light"] body.sws-own-chrome .sws-themed [class*="text-white"] {
+  color: #1f2937 !important;
+}
+
 @media (max-width: 767px) {
   body.sws-own-chrome .whatsapp-widget,
   body.sws-own-chrome .whatsapp-widget--division {

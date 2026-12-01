@@ -732,6 +732,66 @@
   border-color: var(--division-outline, #e2e8f0) !important;
 }
 
+/* Light-mode division surfaces: keep brand accents, remove black-heavy backgrounds. */
+html[data-theme="light"] [data-division-site="sws"] .public-site-footer,
+html[data-theme="light"] [data-division-site="u1"] .public-site-footer,
+html[data-theme="light"] [data-division-site="it"] .public-site-footer,
+html[data-theme="light"] [data-division-site="travels"] .public-site-footer,
+html[data-theme="light"] [data-division-site="mart"] .public-site-footer {
+  background: #fffdf9 !important;
+  color: #1f2937 !important;
+  border-color: #e7e0d6 !important;
+}
+
+html[data-theme="light"] [data-division-site="sws"] .public-site-footer :is(*),
+html[data-theme="light"] [data-division-site="u1"] .public-site-footer :is(*),
+html[data-theme="light"] [data-division-site="it"] .public-site-footer :is(*),
+html[data-theme="light"] [data-division-site="travels"] .public-site-footer :is(*),
+html[data-theme="light"] [data-division-site="mart"] .public-site-footer :is(*) {
+  color: #374151 !important;
+}
+
+html[data-theme="light"] [data-division-site="sws"] .public-site-footer :is(h3,h4, h2, strong, a),
+html[data-theme="light"] [data-division-site="u1"] .public-site-footer :is(h3,h4,h2,strong,a),
+html[data-theme="light"] [data-division-site="it"] .public-site-footer :is(h3,h4,h2,strong,a),
+html[data-theme="light"] [data-division-site="travels"] .public-site-footer :is(h3,h4,h2,strong,a),
+html[data-theme="light"] [data-division-site="mart"] .public-site-footer :is(h3,h4,h2,strong,a) {
+  color: #111827 !important;
+}
+
+html[data-theme="light"] [data-division-site] :is(.sws-drawer, .u1-drawer, .mx-drawer, .itx-menu-panel) {
+  background: #fffdf9 !important;
+  color: #1f2937 !important;
+  border-color: #e7e0d6 !important;
+}
+
+html[data-theme="light"] [data-division-site] :is(.sws-drawer, .u1-drawer, .mx-drawer, .itx-menu-panel)
+  :is(p, span, a, button, li) {
+  color: #374151 !important;
+}
+
+html[data-theme="light"] [data-division-site] :is(.sws-drawer, .u1-drawer, .mx-drawer, .itx-menu-panel)
+  :is(h1,h2,h3,h4,strong) {
+  color: #111827 !important;
+}
+
+/* Soft off-white cards and panels for every division in light mode. */
+html[data-theme="light"] [data-division-site] :is(.sws-lcard__img, .u1-card, .itx-card, .mx-card, .division-testimonials__card) {
+  background: #fffdf9 !important;
+  border-color: #e8e1d7 !important;
+  color: #1f2937 !important;
+}
+
+html[data-theme="light"] [data-division-site] :is(.sws-lcard__title, .u1-card, .itx-card, .mx-card)
+  :is(h1,h2,h3,h4,p,span,li) {
+  color: #374151 !important;
+}
+
+html[data-theme="light"] [data-division-site] :is(.sws-lcard__title, .u1-card, .itx-card, .mx-card)
+  :is(h1,h2,h3,h4,strong) {
+  color: #111827 !important;
+}
+
 /* Legal pages remain editorial and light on every host, even in dark system mode. */
 #root .legal-page,
 #root .legal-page > * ,
