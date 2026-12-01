@@ -25,7 +25,7 @@ import { ProgressRing } from '../../components/account/ProgressRing';
 import { Avatar } from '../../components/account/Avatar';
 import { getProfileCompletion, hasRealName } from '../../utils/profileCompletion';
 import { CANONICAL_SITE_ORIGIN } from '../../config/site';
-import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
+import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteForHost } from '../../config/divisionSites';
 import { orderService } from '../../services/orderService';
 import { bookingService } from '../../services/bookingService';
 import { Order } from '../../types/order';
@@ -88,7 +88,12 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
   onNavigate,
 }) => {
   const { user, logout, isAuthenticated, isLoading } = useAuth();
-  const divisionId = typeof window !== 'undefined' ? getDivisionSiteForHost(window.location.hostname) : undefined;
+  const divisionId = typeof window !== 'undefined'
+    ? getDivisionSiteForHost(window.location.hostname) ||
+      DIVISION_SITE_IDS.find((id) =>
+        window.location.pathname === `/${id}` || window.location.pathname.startsWith(`/${id}/`)
+      )
+    : undefined;
   const divisionBrand = divisionId ? DIVISION_SITE_BRANDING[divisionId] : undefined;
 
   const [activeTab, setActiveTab] = useState<string>(currentTab);
@@ -173,7 +178,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
   if (isLoading) {
     // Skeleton of the account page while the session and history load.
     return (
-      <div className="min-h-[70vh] bg-slate-50 px-[var(--page-gutter)] py-6" aria-busy="true" aria-label="Loading your account">
+      <div className={`account-page account-page--${divisionId || 'mahdev'} min-h-[70vh] px-[var(--page-gutter)] py-6`} aria-busy="true" aria-label="Loading your account">
         <div className="mx-auto max-w-7xl animate-pulse space-y-6">
           <div className="h-32 rounded-3xl bg-slate-200/80" />
           <div className="grid gap-6 lg:grid-cols-12">
@@ -192,8 +197,14 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
   // Unauthorized State: Not logged in
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-[80vh] bg-slate-50 flex items-center justify-center py-16 px-4">
-        <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl border border-slate-200 shadow-xl text-center space-y-5">
+      <div className={`account-page account-page--${divisionId || 'mahdev'} min-h-[80vh] flex items-center justify-center py-10 sm:py-16 px-4`}>
+        <div className="account-page__guest-card max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl border border-slate-200 shadow-xl text-center space-y-5">
+          {divisionBrand && (
+            <div className="account-page__guest-brand">
+              <img src={divisionBrand.logoPath} alt="" />
+              <span>{divisionBrand.shortName}</span>
+            </div>
+          )}
           <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-100">
             <AlertCircle className="w-7 h-7" />
           </div>
@@ -204,10 +215,10 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
             </p>
           </div>
           <div className="pt-2 flex flex-col gap-2.5">
-            <Button variant="electric" fullWidth size="sm" onClick={() => onNavigate('/login')} className="py-2.5 font-bold">
+            <Button variant="electric" fullWidth size="sm" onClick={() => onNavigate('/login')} className="account-page__guest-primary py-2.5 font-bold">
               Sign in
             </Button>
-            <Button variant="outline" fullWidth size="sm" onClick={() => onNavigate('/register')} className="py-2.5 font-bold">
+            <Button variant="outline" fullWidth size="sm" onClick={() => onNavigate('/register')} className="account-page__guest-secondary py-2.5 font-bold">
               Create an account
             </Button>
           </div>

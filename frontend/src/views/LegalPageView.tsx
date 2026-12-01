@@ -25,7 +25,7 @@ import { LegalDocument, LegalSection } from '../types/websiteContent';
 import { websiteContentService } from '../services/firestore/websiteContent';
 import { CANONICAL_SITE_ORIGIN } from '../config/site';
 import { LegalDocumentId } from '../data/legalDocuments';
-import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../config/divisionSites';
+import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteForHost } from '../config/divisionSites';
 
 interface LegalPageViewProps {
   policyType: LegalPolicyType;
@@ -89,7 +89,12 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
   const [copied, setCopied] = useState(false);
 
   const meta = POLICY_METADATA[policyType] || POLICY_METADATA.terms;
-  const divisionId = typeof window !== 'undefined' ? getDivisionSiteForHost(window.location.hostname) : undefined;
+  const divisionId = typeof window !== 'undefined'
+    ? getDivisionSiteForHost(window.location.hostname) ||
+      DIVISION_SITE_IDS.find((id) =>
+        window.location.pathname === `/${id}` || window.location.pathname.startsWith(`/${id}/`)
+      )
+    : undefined;
   const divisionBrand = divisionId ? DIVISION_SITE_BRANDING[divisionId] : undefined;
   const docId = meta.docId;
 
@@ -169,7 +174,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
   const currentSections = legalDoc?.sections || [];
 
   return (
-    <div className={`legal-page legal-page--${divisionId || 'mahdev'} pt-20 sm:pt-24 pb-20 bg-slate-50 min-h-screen text-slate-900 font-sans`}>
+    <div className={`legal-page legal-page--${divisionId || 'mahdev'} pt-4 sm:pt-6 pb-20 bg-slate-50 min-h-screen text-slate-900 font-sans`}>
       <SEOHead
         title={divisionBrand ? `${meta.name} | ${divisionBrand.legalName}` : meta.seoTitle}
         description={divisionBrand ? `${meta.name} for ${divisionBrand.legalName}. ${meta.seoDescription}` : meta.seoDescription}
@@ -201,26 +206,28 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
             </div>
 
             {/* Quick Policy Switcher Rail */}
-            <div className="flex flex-wrap gap-2 mb-6 p-1.5 bg-slate-50 rounded-2xl border border-slate-200/80">
-              {(Object.keys(POLICY_METADATA) as LegalPolicyType[]).map((type) => {
-                const item = POLICY_METADATA[type];
-                const isActive = type === policyType;
-                return (
-                  <button
-                    key={type}
-                    onClick={() => onNavigate(item.route)}
-                    aria-pressed={isActive}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                    }`}
-                  >
-                    {item.name}
-                  </button>
-                );
-              })}
-            </div>
+            <nav aria-label="Legal policies" className="legal-page__policy-rail mb-6 rounded-2xl border border-slate-200/80 bg-slate-50 p-1.5">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                {(Object.keys(POLICY_METADATA) as LegalPolicyType[]).map((type) => {
+                  const item = POLICY_METADATA[type];
+                  const isActive = type === policyType;
+                  return (
+                    <button
+                      key={type}
+                      onClick={() => onNavigate(item.route)}
+                      aria-pressed={isActive}
+                      className={`flex min-h-11 w-full items-center justify-center rounded-xl px-2 py-2 text-center text-sm font-bold transition-all cursor-pointer sm:w-auto sm:whitespace-nowrap sm:px-3.5 ${
+                        isActive
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      }`}
+                    >
+                      {item.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
 
             {/* Header Main Text & Actions */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -240,9 +247,9 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
 
                 <p className="text-sm sm:text-base text-slate-600 mt-2 font-medium max-w-3xl">
                   {legalDoc?.subtitle ||
-                    divisionBrand
+                    (divisionBrand
                       ? `Policies for ${divisionBrand.legalName}.`
-                      : legalDoc?.subtitle || 'Website policies and customer terms of MAHDEV Pvt Ltd.'}
+                      : 'Website policies and customer terms of MAHDEV Pvt Ltd.')}
                 </p>
 
                 <div className="flex items-center gap-4 text-xs font-mono text-slate-500 mt-4">
@@ -423,7 +430,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
                 </nav>
 
                 {/* Direct Support Inquiries Footer */}
-                <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+                <div className="pt-3 border-t border-slate-100 text-xs text-slate-500 space-y-1">
                   <p className="font-semibold text-slate-700">Need legal clarification?</p>
                   <a
                     href="mailto:info.mahdev.lk@gmail.com"
@@ -495,7 +502,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
                         {sec.subsections.map((sub, sIdx) => (
                           <div key={sIdx} className="space-y-1">
                             <h4 className="text-sm font-bold text-slate-900">{sub.title}</h4>
-                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            <p className="text-sm text-slate-600 leading-relaxed">
                               {sub.text}
                             </p>
                           </div>

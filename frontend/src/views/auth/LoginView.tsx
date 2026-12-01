@@ -9,6 +9,15 @@ import { CANONICAL_SITE_ORIGIN } from '../../config/site';
 import { GoogleSignInButton } from '../../components/auth/GoogleSignInButton';
 import { postSignInPath } from '../../utils/profileCompletion';
 import type { CustomerUser } from '../../types/customer';
+import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteForHost } from '../../config/divisionSites';
+
+const DIVISION_LOGIN_FOCUS = {
+  sws: 'event bookings and account details',
+  u1: 'studio bookings and session details',
+  it: 'project requests and account details',
+  travels: 'travel plans and booking details',
+  mart: 'orders and delivery updates',
+} as const;
 
 interface LoginViewProps {
   onNavigate: (path: string) => void;
@@ -17,6 +26,13 @@ interface LoginViewProps {
 
 export const LoginView: React.FC<LoginViewProps> = ({ onNavigate, redirectPath = '/account' }) => {
   const { login, user, isAuthenticated, consumeRedirectError } = useAuth();
+  const divisionId = typeof window !== 'undefined'
+    ? getDivisionSiteForHost(window.location.hostname) ||
+      DIVISION_SITE_IDS.find((id) =>
+        window.location.pathname === `/${id}` || window.location.pathname.startsWith(`/${id}/`)
+      )
+    : undefined;
+  const divisionBrand = divisionId ? DIVISION_SITE_BRANDING[divisionId] : undefined;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,8 +40,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate, redirectPath =
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
-  // Signed-in customers (including those returning from Google's sign-in page) go on to
-  // their account, or to the completion step when details are missing.
+  // Signed-in customers return to their requested page or account overview; incomplete
+  // profile details remain visible as an account prompt instead of blocking sign-in.
   const hasNavigated = useRef(false);
   const goOn = (signedIn: CustomerUser) => {
     if (hasNavigated.current) return;
@@ -62,17 +78,21 @@ export const LoginView: React.FC<LoginViewProps> = ({ onNavigate, redirectPath =
   return (
     <>
       <SEOHead
-        title="Sign In"
-        description="Sign in to your Mahdev account to manage bookings, orders, invoices and your profile."
-        canonicalUrl={`${CANONICAL_SITE_ORIGIN}/login`}
+        title={divisionBrand ? `Sign In | ${divisionBrand.name}` : 'Sign In'}
+        description={divisionBrand
+          ? `Sign in to your ${divisionBrand.name} account to manage ${DIVISION_LOGIN_FOCUS[divisionBrand.id]}.`
+          : 'Sign in to your Mahdev account to manage bookings, orders, invoices and your profile.'}
+        canonicalUrl={`${divisionBrand?.domain || CANONICAL_SITE_ORIGIN}/login`}
       />
       <AuthShell
         icon={<LogIn className="h-6 w-6" />}
         title="Welcome back"
-        subtitle="Sign in to manage your bookings, orders and profile."
+        subtitle={divisionBrand
+          ? `Sign in to manage your ${DIVISION_LOGIN_FOCUS[divisionBrand.id]}.`
+          : 'Sign in to manage your bookings, orders and profile.'}
         footer={
           <>
-            New to Mahdev?{' '}
+            New to {divisionBrand?.shortName || 'Mahdev'}?{' '}
             <button
               type="button"
               onClick={() => onNavigate(redirectPath !== '/account' ? `/register?redirect=${encodeURIComponent(redirectPath)}` : '/register')}

@@ -340,8 +340,11 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
   return (
     <>
       <header
+        data-division-site={activeDivisionId}
         className={`sticky top-0 z-[60] w-full !overflow-visible transition-all duration-300 ${
           isPublicRoute ? 'public-nav-shell' : ''
+        } ${
+          activeDivisionId ? `public-nav-shell--division-${activeDivisionId}` : ''
         } ${
           isMobileMenuOpen ? 'public-nav-shell--menu-open' : ''
         } ${

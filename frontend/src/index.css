@@ -1168,6 +1168,10 @@ html[data-seasonal-theme="diwali"] a.bg-blue-600:hover {
     z-index: 120 !important;
   }
 
+  .whatsapp-widget--division {
+    bottom: max(1rem, calc(env(safe-area-inset-bottom) + .75rem)) !important;
+  }
+
   .whatsapp-panel {
     max-height: min(68dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 9rem));
   }
@@ -1232,6 +1236,10 @@ html[data-seasonal-theme="diwali"] a.bg-blue-600:hover {
   .whatsapp-widget {
     bottom: max(6rem, calc(env(safe-area-inset-bottom) + 5.5rem)) !important;
     z-index: 120 !important;
+  }
+
+  .whatsapp-widget--division {
+    bottom: max(1rem, calc(env(safe-area-inset-bottom) + .75rem)) !important;
   }
 }
 

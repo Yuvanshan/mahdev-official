@@ -48,9 +48,8 @@ export function getProfileCompletion(user: CustomerUser): ProfileCompletion {
   };
 }
 
-/** Where to send a customer after signing in: the completion step first if details are missing. */
-export function postSignInPath(user: CustomerUser, redirectPath = '/account'): string {
+/** Where to send a customer after signing in; incomplete details are prompted from the account page. */
+export function postSignInPath(_user: CustomerUser, redirectPath = '/account'): string {
   const safeRedirect = redirectPath.startsWith('/') && !redirectPath.startsWith('//') ? redirectPath : '/account';
-  if (getProfileCompletion(user).isComplete) return safeRedirect;
-  return `/account/complete?redirect=${encodeURIComponent(safeRedirect)}`;
+  return safeRedirect;
 }

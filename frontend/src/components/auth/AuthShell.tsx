@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, ArrowRight, CalendarCheck, MapPin, ShieldCheck, Sparkles, Truck } from 'lucide-react';
-import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
+import { CalendarCheck, MapPin, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { DIVISION_SITE_BRANDING, getDivisionSiteForHost, type DivisionSiteId } from '../../config/divisionSites';
 
 interface AuthShellProps {
   title: string;
@@ -19,6 +19,34 @@ const PERKS = [
   { icon: Truck, title: 'Order tracking', short: 'Order tracking', text: 'Follow Mahdev Mart orders from checkout to delivery.' },
   { icon: Sparkles, title: 'Faster enquiries', short: 'Faster enquiries', text: 'Your details are filled in for quotes and bookings.' },
 ];
+
+const DIVISION_PERKS: Record<DivisionSiteId, typeof PERKS> = {
+  sws: [
+    { icon: CalendarCheck, title: 'Event bookings', short: 'Event bookings', text: 'Keep event bookings and requests together.' },
+    { icon: Sparkles, title: 'Faster enquiries', short: 'Enquiries', text: 'Have your contact details ready for the SWS team.' },
+    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your profile and account securely.' },
+  ],
+  u1: [
+    { icon: CalendarCheck, title: 'Studio bookings', short: 'Studio bookings', text: 'Keep your U1 Studio sessions in one place.' },
+    { icon: Sparkles, title: 'Session details', short: 'Sessions', text: 'Find the details you need before your shoot.' },
+    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your profile and account securely.' },
+  ],
+  it: [
+    { icon: Sparkles, title: 'Project enquiries', short: 'Enquiries', text: 'Keep your Mahdev IT conversations together.' },
+    { icon: CalendarCheck, title: 'Request updates', short: 'Updates', text: 'Find updates related to your requests.' },
+    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your profile and account securely.' },
+  ],
+  travels: [
+    { icon: MapPin, title: 'Travel plans', short: 'Travel plans', text: 'Keep your Mahdev Travels requests together.' },
+    { icon: CalendarCheck, title: 'Booking details', short: 'Bookings', text: 'Find the details for your travel bookings.' },
+    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your traveler details securely.' },
+  ],
+  mart: [
+    { icon: Truck, title: 'Order tracking', short: 'Orders', text: 'Follow Mahdev Mart orders and delivery updates.' },
+    { icon: Sparkles, title: 'Faster checkout', short: 'Checkout', text: 'Keep your account and delivery details ready.' },
+    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your profile and account securely.' },
+  ],
+};
 
 const STATS = [
   { value: '5', label: 'Divisions' },
@@ -38,15 +66,15 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
       || (window.location.pathname.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] as keyof typeof DIVISION_SITE_BRANDING | undefined)
     : undefined;
   const divisionBrand = divisionId ? DIVISION_SITE_BRANDING[divisionId] : undefined;
+  const perks = divisionId ? DIVISION_PERKS[divisionId] : PERKS;
   const brandLink = divisionBrand ? (
-    <div className="mb-6 flex items-center justify-center gap-3 sm:gap-5" aria-label={`${divisionBrand.name} and Mahdev are connected` }>
-      <img src={divisionBrand.logoPath} alt={`${divisionBrand.name} logo`} className="h-12 w-24 rounded-lg object-contain sm:h-14 sm:w-28" />
-      <span className="auth-shell__connector flex items-center gap-0.5" aria-hidden="true">
-        <ArrowLeft className="h-5 w-5" />
-        <ArrowRight className="h-5 w-5" />
+    <div className="mb-6 flex flex-nowrap items-center justify-center gap-2 sm:gap-5" role="group" aria-label={`${divisionBrand.name} account secured by Mahdev`}>
+      <img src={divisionBrand.logoPath} alt={`${divisionBrand.name} logo`} className="h-10 w-20 shrink-0 rounded-lg object-contain sm:h-14 sm:w-28" />
+      <span className="auth-shell__connector inline-flex shrink-0" role="img" aria-label="Secure account by Mahdev">
+        <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
       </span>
-      <span className="auth-shell__mahdev-logo-frame">
-        <img src="/logo.png" alt="Mahdev logo" className="h-12 w-24 object-contain sm:h-14 sm:w-28" />
+      <span className="auth-shell__mahdev-logo-frame shrink-0">
+        <img src="/logo.png" alt="Mahdev logo" className="h-10 w-20 object-contain sm:h-14 sm:w-28" />
       </span>
     </div>
   ) : null;
@@ -79,17 +107,22 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
             <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
             <div aria-hidden="true" className="absolute -right-4 top-10 h-32 w-32 rounded-full border border-white/10" />
             <div aria-hidden="true" className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full border border-white/10" />
+            {divisionBrand && (
+              <div className="auth-shell__division-logo mb-6">
+                <img src={divisionBrand.logoPath} alt={`${divisionBrand.name} logo`} />
+              </div>
+            )}
             <p className="auth-shell__accent-soft text-xs font-semibold uppercase tracking-[0.2em]">{divisionBrand ? `${divisionBrand.shortName} account` : 'Mahdev account'}</p>
             <h2 className="mt-3 font-display text-3xl font-bold leading-tight xl:text-4xl">
-              {divisionBrand ? `Your ${divisionBrand.shortName} account, connected to Mahdev.` : 'One account for every Mahdev service.'}
+              {divisionBrand ? `Your ${divisionBrand.shortName}, all in one place.` : 'One account for every Mahdev service.'}
             </h2>
             <p className="mt-3 max-w-sm text-sm leading-6 text-rose-100/90">
               {divisionBrand
-                ? `Manage ${divisionBrand.shortName} bookings and account details here, with the rest of Mahdev just a tap away.`
+                ? `Sign in to manage your ${divisionBrand.shortName} details and continue right here on this website.`
                 : 'Events, studio, IT, travel and online mart across Trincomalee and Colombo.'}
             </p>
             <ul className="mt-8 space-y-4">
-              {PERKS.map(({ icon: Icon, title: perkTitle, text }, index) => (
+              {perks.map(({ icon: Icon, title: perkTitle, text }, index) => (
                 <motion.li key={perkTitle} {...rise(0.15 + index * 0.08)} className="flex gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
                     <Icon className="auth-shell__accent-soft h-5 w-5" aria-hidden="true" />
@@ -101,18 +134,22 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
                 </motion.li>
               ))}
             </ul>
-            <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-center">
-              {STATS.map(({ value, label }) => (
-                <div key={label}>
-                  <dt className="sr-only">{label}</dt>
-                  <dd className="auth-shell__accent-soft font-display text-2xl font-bold">{value}</dd>
-                  <dd className="text-[11px] uppercase tracking-wider text-rose-100/70" aria-hidden="true">{label}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-6 flex items-center gap-2 text-xs text-rose-100/70">
-              <MapPin className="h-4 w-4" aria-hidden="true" /> Trincomalee &amp; Colombo, Sri Lanka
-            </p>
+            {!divisionBrand && (
+              <>
+                <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-center">
+                  {STATS.map(({ value, label }) => (
+                    <div key={label}>
+                      <dt className="sr-only">{label}</dt>
+                      <dd className="auth-shell__accent-soft font-display text-2xl font-bold">{value}</dd>
+                      <dd className="text-[11px] uppercase tracking-wider text-rose-100/70" aria-hidden="true">{label}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-6 flex items-center gap-2 text-xs text-rose-100/70">
+                  <MapPin className="h-4 w-4" aria-hidden="true" /> Trincomalee &amp; Colombo, Sri Lanka
+                </p>
+              </>
+            )}
           </div>
         </motion.aside>
 
@@ -120,7 +157,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
         <div className="w-full">
           {/* Phones and tablets: the highlights as compact chips above the card. */}
           <motion.ul {...rise(0)} aria-label="Account highlights" className="mb-4 flex gap-2 overflow-x-auto pb-1 no-visible-scrollbar lg:hidden">
-            {PERKS.map(({ icon: Icon, short }) => (
+            {perks.map(({ icon: Icon, short }) => (
               <li key={short} className="auth-shell__perk inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-xs font-semibold shadow-xs">
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 {short}

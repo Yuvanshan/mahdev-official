@@ -129,7 +129,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
 
   return (
     <>
-      <footer className={`public-site-footer public-site-footer--${currentDivId || 'mahdev'} mt-auto w-full border-t`}>
+      <footer
+        data-division-site={currentDivId}
+        className={`public-site-footer public-site-footer--${currentDivId || 'mahdev'} mt-auto w-full border-t`}
+      >
         {/* Slogan Banner */}
         <div className="border-b py-6 px-3 text-center sm:px-6 sm:py-8 lg:px-8">
           <div className="max-w-4xl mx-auto">

@@ -112,11 +112,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 8px;
+  padding: 3px 4px;
   border: 1px solid rgba(15, 23, 42, 0.08);
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+@media (min-width: 640px) {
+  #root .auth-shell__mahdev-logo-frame {
+    padding: 5px 8px;
+  }
 }
 
 #root .auth-shell__perk {
@@ -230,4 +236,178 @@
 
 #root .public-footer-link:hover {
   color: var(--division-accent);
+}
+
+#root .auth-shell__division-logo {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  min-height: 72px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+#root .auth-shell__division-logo img {
+  width: 112px;
+  height: 56px;
+  object-fit: contain;
+}
+
+#root .public-nav-shell[data-division-site] > .public-nav-inner {
+  background-color: var(--division-paper) !important;
+}
+
+#root .public-nav-shell[data-division-site="sws"] {
+  --division-accent: #6b0f1a;
+  --division-paper: #fffaf5;
+  border-bottom: 1px solid #d7b76b !important;
+}
+
+#root .public-nav-shell[data-division-site="u1"] {
+  --division-accent: #111;
+  --division-paper: #fff;
+  border-bottom: 1px solid #d4a017 !important;
+}
+
+#root .public-nav-shell[data-division-site="it"] {
+  --division-accent: #397d21;
+  --division-paper: #fff;
+  border-bottom: 1px solid #dce8d7 !important;
+}
+
+#root .public-nav-shell[data-division-site="travels"] {
+  --division-accent: #0e6b4f;
+  --division-paper: #f7fbf8;
+  border-bottom: 1px solid #d6e8dd !important;
+}
+
+#root .public-nav-shell[data-division-site="mart"] {
+  --division-accent: #3267f6;
+  --division-paper: #171717;
+  border-bottom: 1px solid #343434 !important;
+}
+
+#root .public-nav-shell[data-division-site="mart"] > .public-nav-inner {
+  border-bottom-color: #343434;
+}
+
+#root .public-nav-shell[data-division-site="mart"] .public-nav-inner :is(nav a, span, button, svg) {
+  color: #f5f5f5 !important;
+}
+
+#root .public-nav-shell[data-division-site="mart"] .public-nav-inner nav > a[aria-current="location"] {
+  border-radius: 999px;
+  background-color: #2b2b2b !important;
+  color: #fff !important;
+}
+
+#root .public-nav-shell[data-division-site="it"] .public-nav-inner nav > a[aria-current="location"],
+#root .public-nav-shell[data-division-site="travels"] .public-nav-inner nav > a[aria-current="location"] {
+  border-radius: 999px;
+  background-color: var(--division-accent) !important;
+  color: #fff !important;
+}
+
+#root .account-page__guest-card {
+  border-color: var(--division-outline);
+  box-shadow: 0 24px 60px -34px var(--division-shadow);
+}
+
+#root .account-page__guest-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 2px;
+  padding: 7px 12px 7px 8px;
+  border: 1px solid var(--division-outline);
+  border-radius: 999px;
+  background: var(--division-paper);
+  color: var(--division-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#root .account-page__guest-brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+#root .account-page__guest-primary {
+  border-color: var(--division-accent) !important;
+  background: var(--division-accent) !important;
+  color: #fff !important;
+}
+
+#root .account-page__guest-primary:hover {
+  border-color: var(--division-dark) !important;
+  background: var(--division-dark) !important;
+}
+
+#root .account-page__guest-secondary {
+  border-color: var(--division-outline) !important;
+  color: var(--division-accent) !important;
+}
+
+#root .legal-page :is(.text-blue-600, .text-blue-700) {
+  color: var(--division-accent) !important;
+}
+
+#root .legal-page [class~="bg-blue-600"] {
+  background-color: var(--division-accent) !important;
+}
+
+#root .legal-page :is([class~="bg-blue-50"], [class~="bg-blue-100"]) {
+  background-color: var(--division-paper) !important;
+}
+
+#root .legal-page :is([class~="border-blue-100"], [class~="border-blue-200"]) {
+  border-color: var(--division-outline) !important;
+}
+
+#root .public-site-footer[data-division-site="sws"] {
+  background: #2a0810;
+  border-color: #8b6935;
+  color: #f8f1e6;
+}
+
+#root .public-site-footer[data-division-site="u1"] {
+  background: #111;
+  border-color: #d4a017;
+  color: #fff;
+}
+
+#root .public-site-footer[data-division-site="it"] {
+  background: #1d1d1d;
+  border-color: #60b634;
+  color: #fff;
+}
+
+#root .public-site-footer[data-division-site="travels"] {
+  background: #073b2c;
+  border-color: #b7d9bb;
+  color: #f1f7f3;
+}
+
+#root .public-site-footer[data-division-site="mart"] {
+  background: #172337;
+  border-color: #3267f6;
+  color: #fff;
+}
+
+#root .public-site-footer[data-division-site] :is(h3, h4, p, a, span, li) {
+  color: inherit !important;
+}
+
+#root .public-site-footer[data-division-site] a:hover,
+#root .public-site-footer[data-division-site] .public-footer-accent {
+  color: var(--division-secondary) !important;
 }

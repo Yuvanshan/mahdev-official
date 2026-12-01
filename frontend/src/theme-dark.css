@@ -712,6 +712,51 @@ html[data-theme="dark"] [role="banner"] img { background: var(--dk-900,#F2EDE4);
 html[data-theme="dark"] .public-site-footer [role="banner"] img { background: none; padding: 0; }
 html[data-theme="dark"] :is(.bg-slate-950, .bg-slate-900, .bg-slate-800) [role="banner"] img { background: var(--dk-deep,#2A0810); }
 
+/* Shared auth, account and legal views use their own division surfaces; keep those surfaces in dark mode too. */
+html[data-theme="dark"] #root :is(.auth-shell, .account-page, .legal-page) {
+  --division-paper: var(--dk-bg, #1C1A1B);
+  --division-page: var(--dk-bg, #1C1A1B);
+  --division-panel: var(--dk-card, #242022);
+  --division-outline: rgb(255 255 255 / 12%);
+  --division-focus: rgb(255 255 255 / 10%);
+  --division-shadow: rgb(0 0 0 / 45%);
+  color: var(--dk-900, #F2EDE4);
+}
+html[data-theme="dark"] #root .auth-shell,
+html[data-theme="dark"] #root .account-page,
+html[data-theme="dark"] #root .legal-page { background-color: var(--dk-bg, #1C1A1B); }
+html[data-theme="dark"] #root .auth-shell__card,
+html[data-theme="dark"] #root .account-page .bg-white,
+html[data-theme="dark"] #root .legal-page .bg-white {
+  background-color: var(--dk-card, #242022) !important;
+}
+html[data-theme="dark"] #root .legal-page__banner {
+  border-color: var(--dk-200, #393336);
+}
+html[data-theme="dark"] #root .legal-page__division-label,
+html[data-theme="dark"] #root .account-page__guest-brand {
+  background-color: var(--dk-card, #242022);
+}
+html[data-theme="dark"] #root .public-nav-shell[data-division-site] {
+  --division-paper: var(--dk-bg, #1C1A1B);
+  color: var(--dk-900, #F2EDE4);
+}
+html[data-theme="dark"] #root .public-nav-shell[data-division-site] > .public-nav-inner {
+  border-bottom-color: var(--dk-200, #393336);
+  background-color: var(--dk-bg, #1C1A1B) !important;
+}
+html[data-theme="dark"] #root .public-nav-shell[data-division-site] .public-nav-inner :is(nav a, span, button, svg) {
+  color: var(--dk-900, #F2EDE4) !important;
+}
+html[data-theme="dark"] #root .public-nav-shell[data-division-site] .public-nav-inner nav > a[aria-current="location"] {
+  background-color: var(--division-accent) !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] #root .public-nav-shell[data-division-site] #mahdev-mobile-navigation {
+  border-color: var(--dk-200, #393336);
+  background-color: var(--dk-card, #242022);
+}
+
 /* Google sign-in button keeps its light brand look (dark text on white) */
 html[data-theme="dark"] button[class*="border-[#747775]"] { background-color: #fff; }
 html[data-theme="dark"] button[class*="border-[#747775]"]:hover { background-color: var(--dk-900,#F2EDE4); }
