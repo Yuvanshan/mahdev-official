@@ -16,6 +16,8 @@ import { MinCategory } from './components/MinCategory';
 import { ProductPage } from './components/ProductPage';
 import { Toast, ToastData } from './components/Toast';
 import { WishlistPage } from './components/WishlistPage';
+import { DivisionStatisticsSection } from '../../components/common/DivisionStatisticsSection';
+import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
 import './mart.css';
 
 interface MartViewProps {
@@ -61,13 +63,19 @@ export const MartView: React.FC<MartViewProps> = ({ onNavigate }) => {
         <MartHeader categories={categories} />
         {route.view === 'home' ? <CategoryStrip categories={categories} loading={loading} /> : <MinCategory categories={categories} />}
 
-        <main className="mx-main" id="mx-main">
-          {route.view === 'home' && <HomePage products={products} categories={categories} loading={loading} />}
+        <section className="mx-main" id="mx-main">
+          {route.view === 'home' && (
+            <>
+              <HomePage products={products} categories={categories} loading={loading} />
+              <DivisionStatisticsSection divisionId="mart" />
+              <DivisionTestimonialsSection divisionId="mart" title="What our customers say" />
+            </>
+          )}
           {route.view === 'list' && <ListingPage query={route.query} products={products} categories={categories} loading={loading} />}
           {route.view === 'product' && <ProductPage productKey={route.id} products={products} loading={loading} />}
           {route.view === 'cart' && <CartPage products={products} />}
           {route.view === 'wishlist' && <WishlistPage products={products} />}
-        </main>
+        </section>
 
         <MartFooter categories={categories} />
         <Toast toast={toast} onDismiss={() => setToast(null)} />

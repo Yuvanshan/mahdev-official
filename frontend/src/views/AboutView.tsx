@@ -31,7 +31,7 @@ import {
 } from '../services/firestore/websiteContent';
 import { getOfficeMapUrl, YOUTUBE_URL } from '../config/company';
 import { useFirestoreDataContext } from '../context/FirestoreDataContext';
-import { SocialLinks } from '../components/common/SocialLinks';
+import { DivisionSocialLinks } from '../components/common/DivisionSocialLinks';
 
 interface AboutViewProps {
   onNavigate: (route: string) => void;
@@ -413,7 +413,11 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => {
                       Company Journey
                     </H2>
                   </div>
-                  <SocialLinks socials={{ ...companySettings?.socials, youtube: YOUTUBE_URL }} />
+                  <DivisionSocialLinks
+                    divisionId="mahdev"
+                    fallbackSocials={{ ...companySettings?.socials, youtube: companySettings?.socials?.youtube || YOUTUBE_URL }}
+                    brandName="MAHDEV"
+                  />
                 </div>
               </ScrollReveal>
 

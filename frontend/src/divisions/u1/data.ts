@@ -220,7 +220,7 @@ export function useU1Reviews(): U1Review[] {
         if (ignore) return;
         setReviews(
           list
-            .filter((t) => isSameDivision(t.division || t.divisionId, 'u1') && t.isPublished !== false && !t.isHidden && t.status !== 'archived')
+            .filter((t) => isSameDivision(t.divisionId || t.division, 'u1') && t.isPublished === true && !t.isHidden && t.status !== 'archived')
             .map((t) => ({
               id: t.id,
               name: t.customerName || t.authorName || t.author || 'Verified client',

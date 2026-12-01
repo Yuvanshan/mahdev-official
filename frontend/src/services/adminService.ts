@@ -373,10 +373,10 @@ class AdminService {
     await setDoc(doc(db, 'admins', newUser.id), newUser);
 
     this.logAudit({
-      action: 'ADMIN_USER_PROVISIONED',
-      entityType: 'UserAccount',
+      action: 'ADMIN_DIRECTORY_PROFILE_CREATED',
+      entityType: 'AdminDirectoryProfile',
       entityId: newUser.id,
-      details: `Provisioned console access for ${newUser.name} (${newUser.role}).`,
+      details: `Added administrator directory profile for ${newUser.name}; no sign-in credentials were provisioned.`,
       status: 'success',
     });
 
@@ -397,9 +397,9 @@ class AdminService {
 
     this.logAudit({
       action: 'ADMIN_USER_MODIFIED',
-      entityType: 'UserAccount',
+      entityType: 'AdminDirectoryProfile',
       entityId: id,
-      details: `Updated console permissions for ${updated.name}.`,
+      details: `Updated administrator directory profile for ${updated.name}; server-side permissions were not changed.`,
       status: 'success',
     });
 
@@ -410,10 +410,10 @@ class AdminService {
     await deleteDoc(doc(db, 'admins', id));
 
     this.logAudit({
-      action: 'ADMIN_USER_REVOKED',
-      entityType: 'UserAccount',
+      action: 'ADMIN_DIRECTORY_PROFILE_REMOVED',
+      entityType: 'AdminDirectoryProfile',
       entityId: id,
-      details: `Revoked administrative credentials for user ${id}.`,
+      details: `Removed administrator directory profile ${id}; server credentials were not changed.`,
       status: 'warning',
     });
 

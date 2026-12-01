@@ -9,6 +9,7 @@ import { MainFooter } from '../components/portfolio/MainFooter';
 import { MainHeader } from '../components/portfolio/MainHeader';
 import { PortfolioHero } from '../components/portfolio/PortfolioHero';
 import { Testimonials } from '../components/portfolio/Testimonials';
+import { DivisionStatisticsSection } from '../components/common/DivisionStatisticsSection';
 import '../components/portfolio/mainSite.css';
 import { HOME_DESCRIPTION, HOME_TITLE } from '../config/site';
 
@@ -22,7 +23,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({ onNavigate }) => (
   <div className="mw">
     <SEOHead title={HOME_TITLE} description={HOME_DESCRIPTION} canonicalUrl="/" />
     <MainHeader onNavigate={onNavigate} />
-    <main>
+    <section>
       <PortfolioHero
         eyebrow="Mahdev Pvt Ltd · Sri Lanka"
         headingLines={['A portfolio of work', 'made to matter.']}
@@ -30,13 +31,14 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({ onNavigate }) => (
         ctaLabel="View the portfolio"
         secondaryLabel="Our divisions"
       />
+      <DivisionStatisticsSection divisionId="mahdev" />
       <AboutSection onNavigate={onNavigate} />
       <DivisionsShowcase />
       <FeaturedProjects onNavigate={onNavigate} />
       <JourneyTimeline />
       <Testimonials />
       <ContactBand onNavigate={onNavigate} />
-    </main>
+    </section>
     <MainFooter onNavigate={onNavigate} />
   </div>
 );

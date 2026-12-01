@@ -74,7 +74,7 @@ export const AuthBridgeView: React.FC<AuthBridgeViewProps> = ({ onNavigate }) =>
   const divisionLogo = hostDivision ? DIVISION_SITE_BRANDING[hostDivision].logoPath : '/logo.png';
 
   return (
-    <main className="grid min-h-[75svh] place-items-center bg-[#FAF8F4] px-5 py-16">
+    <section className="grid min-h-[75svh] place-items-center bg-[#FAF8F4] px-5 py-16">
       <section className="w-full max-w-lg border border-stone-200 bg-white px-7 py-10 text-center shadow-sm sm:px-12 sm:py-14" aria-live="polite">
         <div className="mb-7 flex items-center justify-center gap-4 text-stone-700">
           <span className="grid h-14 w-14 place-items-center border border-stone-200 bg-white p-1.5"><img src={divisionLogo} alt={`${divisionName} logo`} className="max-h-full max-w-full object-contain" /></span>
@@ -109,7 +109,7 @@ export const AuthBridgeView: React.FC<AuthBridgeViewProps> = ({ onNavigate }) =>
           </>
         )}
       </section>
-    </main>
+    </section>
   );
 };
 

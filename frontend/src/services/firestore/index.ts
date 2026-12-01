@@ -23,6 +23,7 @@ export * from './auditLogs';
 export * from './navigation';
 export * from './heroSections';
 export * from './statistics';
+export * from './socialLinks';
 export * from './team';
 export * from './faqs';
 export * from './inquiries';

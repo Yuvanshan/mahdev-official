@@ -1,12 +1,11 @@
 import React from 'react';
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteHref } from '../../config/divisionSites';
-import { COMPANY_INFO, OFFICE_LIST, SOCIAL_PROFILES, getMailtoLink, getMapSearchUrl, getTelLink } from '../../config/company';
+import { COMPANY_INFO, OFFICE_LIST, getMailtoLink, getMapSearchUrl, getTelLink } from '../../config/company';
 import { useDivisionContent } from '../../hooks/useDivisionContent';
 import { pageHref } from './hooks';
 import { legalPages, siteIdentity } from './site';
-
-const SOCIAL_ICONS: Record<string, React.ElementType> = { Facebook, Instagram, LinkedIn: Linkedin, YouTube: Youtube };
+import { DivisionSocialLinks } from '../../components/common/DivisionSocialLinks';
 
 /** Plain left-click on a legal link goes through the app router; modified clicks keep native behaviour. */
 const routeClick = (onNavigate: (route: string) => void, path: string) => (event: React.MouseEvent) => {
@@ -27,16 +26,7 @@ export const Footer: React.FC<{ serviceNames: string[]; onNavigate: (route: stri
             <img src={siteIdentity.logoPath} alt="" height={44} />
           </a>
           <Tagline />
-          <div className="u1-social">
-            {SOCIAL_PROFILES.filter((profile) => SOCIAL_ICONS[profile.label]).map((profile) => {
-              const Icon = SOCIAL_ICONS[profile.label];
-              return (
-                <a key={profile.label} href={profile.url} target="_blank" rel="noopener noreferrer" aria-label={`${profile.label} (opens in a new tab)`}>
-                  <Icon aria-hidden="true" />
-                </a>
-              );
-            })}
-          </div>
+          <DivisionSocialLinks divisionId="u1" brandName="Studio U1" navClassName="u1-social" linkClassName="" />
         </div>
 
         <nav aria-label="Services">

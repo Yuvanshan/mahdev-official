@@ -1,21 +1,15 @@
 import React from 'react';
-import { ArrowUpRight, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import { COMPANY_INFO, getMailtoLink, getTelLink } from '../../config/company';
 import { DIVISION_LIST } from '../../config/divisions';
 import { getDivisionSiteHref } from '../../config/divisionSites';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { scrollToSection } from './useMainSite';
+import { DivisionSocialLinks } from '../common/DivisionSocialLinks';
 
 interface MainFooterProps {
   onNavigate: (route: string) => void;
 }
-
-const SOCIALS = [
-  { key: 'facebook', label: 'Facebook', Icon: Facebook },
-  { key: 'instagram', label: 'Instagram', Icon: Instagram },
-  { key: 'linkedin', label: 'LinkedIn', Icon: Linkedin },
-  { key: 'youtube', label: 'YouTube', Icon: Youtube },
-] as const;
 
 // Four-column dark footer in the reference's layout, filled from the company settings.
 export const MainFooter: React.FC<MainFooterProps> = ({ onNavigate }) => {
@@ -23,7 +17,6 @@ export const MainFooter: React.FC<MainFooterProps> = ({ onNavigate }) => {
   const email = companySettings?.email || COMPANY_INFO.email;
   const phone = companySettings?.primaryPhone || COMPANY_INFO.primaryPhone;
   const address = COMPANY_INFO.offices.colombo.fullAddress;
-  const socials = SOCIALS.filter((s) => COMPANY_INFO.socials[s.key]);
 
   return (
     <footer className="mw-footer">
@@ -33,15 +26,13 @@ export const MainFooter: React.FC<MainFooterProps> = ({ onNavigate }) => {
             <img className="mw-logo__img" src="/logo.png" alt="" width="98" height="66" />
           </a>
           <p className="mw-footer__about">{COMPANY_INFO.tagline.split('|').map((part) => part.trim()).join(', ')}</p>
-          {socials.length > 0 && (
-            <div className="mw-socials">
-              {socials.map(({ key, label, Icon }) => (
-                <a key={key} href={COMPANY_INFO.socials[key]} target="_blank" rel="noopener noreferrer" aria-label={label}>
-                  <Icon aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          )}
+          <DivisionSocialLinks
+            divisionId="mahdev"
+            fallbackSocials={{ ...COMPANY_INFO.socials, ...companySettings?.socials }}
+            brandName="MAHDEV"
+            navClassName="mw-socials"
+            linkClassName=""
+          />
         </div>
 
         <nav aria-label="Quick links">

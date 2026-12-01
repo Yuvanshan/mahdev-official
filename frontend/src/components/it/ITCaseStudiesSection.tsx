@@ -46,10 +46,7 @@ export const ITCaseStudiesSection: React.FC<ITCaseStudiesSectionProps> = ({
           summary: p.summary || p.description || '',
           challenge: (p as any).challenge || p.description || '',
           architecture: (p as any).technologies || p.tags || ['React', 'Node.js', 'PostgreSQL', 'Docker'],
-          results: (p as any).results || (p.impactMetrics ? p.impactMetrics.map((m: any) => ({ metric: m.value, label: m.label })) : [
-            { metric: '99.99%', label: 'Platform Uptime' },
-            { metric: '<50ms', label: 'API Latency' },
-          ]),
+          results: (p as any).results || (p.impactMetrics || []).map((metric) => ({ metric: metric.value, label: metric.label })),
           testimonial: (p as any).testimonial ? {
             quote: (p as any).testimonial.quote || '',
             author: (p as any).testimonial.author || '',

@@ -174,7 +174,7 @@ export const firestoreGoogleReviewsService = {
       if (options?.branch && options.branch !== 'all' && r.branch && r.branch !== options.branch) {
         return false;
       }
-      if (options?.divisionId && options.divisionId !== 'all' && r.divisionId !== 'all' && r.divisionId !== options.divisionId) {
+      if (options?.divisionId && options.divisionId !== 'all' && r.divisionId !== options.divisionId) {
         return false;
       }
       return true;
@@ -201,6 +201,14 @@ export const firestoreGoogleReviewsService = {
       } else {
         cachedReviews.data.unshift(payload as GoogleReview);
       }
+      cachedReviews.timestamp = Date.now();
+    }
+  },
+
+  async deleteReview(id: string): Promise<void> {
+    await deleteDoc(doc(db, 'testimonials', id));
+    if (cachedReviews) {
+      cachedReviews.data = cachedReviews.data.filter((review) => review.id !== id);
       cachedReviews.timestamp = Date.now();
     }
   },

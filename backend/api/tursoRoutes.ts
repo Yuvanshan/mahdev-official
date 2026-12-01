@@ -17,13 +17,20 @@ import {
 } from '../db/tursoDatabase.js';
 import {
   AdminSessionAuthError,
-  requireAdminSession,
+  requireAuthenticatedAdminSession,
 } from '../auth/adminCredentialAuth.js';
+import type { AdminUser } from '../../shared/types/admin.js';
 import {
   FirebaseTokenError,
   type FirebaseIdentity,
   verifyFirebaseIdToken,
 } from '../auth/firebaseIdToken.js';
+import {
+  adminDivisionScopes,
+  DIVISION_SCOPED_ADMIN_COLLECTIONS,
+  documentMatchesAdminScope,
+  normalizeDivisionScope,
+} from '../security/divisionScope.js';
 import { normaliseInternationalPhone, parseNic } from '../../shared/domain/sriLankaIdentity.js';
 import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS } from '../../shared/config/divisionSites.js';
 import { CANONICAL_SITE_HOST } from '../../shared/config/site.js';
@@ -33,6 +40,7 @@ import { getAdminTranslationService } from '../services/translation/index.js';
 export interface DatabaseAccess {
   role: 'admin' | 'customer' | 'public';
   identity?: FirebaseIdentity;
+  adminUser?: AdminUser;
 }
 
 function sanitizePublicSettingsValue(value: unknown): unknown {
@@ -307,6 +315,57 @@ const ADMIN_MANAGED_COLLECTIONS = new Set([
   'websiteContent',
 ]);
 
+function isScopedAdmin(access: DatabaseAccess): access is DatabaseAccess & { adminUser: AdminUser } {
+  return access.role === 'admin' && !!access.adminUser && access.adminUser.role !== 'super_admin';
+}
+
+function assertScopedCollection(collection: string, parentPath: string): void {
+  if (!DIVISION_SCOPED_ADMIN_COLLECTIONS.has(collection) || parentPath) {
+    throw new AdminSessionAuthError('This collection is outside your division access.', 403);
+  }
+}
+
+async function assertScopedWrite(write: TursoWrite, user: AdminUser): Promise<void> {
+  assertScopedCollection(write.collection, write.parentPath);
+  const scopes = adminDivisionScopes(user);
+  if (scopes.size === 0) {
+    throw new AdminSessionAuthError('This administrator has no valid division access.', 403);
+  }
+
+  const existing = await getTursoDocument(write.collection, write.parentPath, write.id);
+  if (existing && !documentMatchesAdminScope(write.collection, existing, scopes)) {
+    throw new AdminSessionAuthError('This record is outside your division access.', 403);
+  }
+  if (write.type === 'delete') {
+    if (!existing) throw new AdminSessionAuthError('This record is outside your division access.', 403);
+    return;
+  }
+
+  const incoming = write.data || {};
+  const incomingDocument = { id: write.id, data: incoming };
+  if (write.collection === 'divisions') {
+    if (!scopes.has(normalizeDivisionScope(write.id) || '')) {
+      throw new AdminSessionAuthError('This division is outside your access.', 403);
+    }
+    const declaredDivisions = [incoming.divisionId, incoming.division]
+      .filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
+    if (declaredDivisions.some((value) => !scopes.has(normalizeDivisionScope(value) || ''))) {
+      throw new AdminSessionAuthError('A division record cannot be assigned outside your access.', 403);
+    }
+    return;
+  }
+
+  const incomingHasDivision = typeof incoming.divisionId === 'string' || typeof incoming.division === 'string';
+  if (incomingHasDivision && !documentMatchesAdminScope(write.collection, incomingDocument, scopes)) {
+    throw new AdminSessionAuthError('A record cannot be assigned outside your division access.', 403);
+  }
+  if (!existing || (write.type === 'set' && write.merge !== true)) {
+    if (!documentMatchesAdminScope(write.collection, incomingDocument, scopes)) {
+      throw new AdminSessionAuthError('A new record must be assigned to your division.', 403);
+    }
+  }
+}
+
 function requiresAdminForWrite(write: unknown): boolean {
   if (!write || typeof write !== 'object') return false;
   const item = write as Record<string, unknown>;
@@ -431,11 +490,11 @@ export async function authorizeDatabaseAction(
 
   if (cookieHeader && !wantsOwnData) {
     try {
-      const { user } = await requireAdminSession(cookieHeader);
+      const { user } = await requireAuthenticatedAdminSession(cookieHeader);
       if (requiresSuperAdminForDatabaseAction(input) && user.role !== 'super_admin') {
         throw new AdminSessionAuthError('Super administrator access is required for this action.', 403);
       }
-      return { role: 'admin' };
+      return { role: 'admin', adminUser: user };
     } catch (error) {
       if (error instanceof AdminSessionAuthError && error.statusCode === 403) throw error;
       if (isPrivilegedAction) {
@@ -1082,7 +1141,7 @@ function translateAdminWrites(writes: TursoWrite[]): Promise<TursoWrite[]> {
 
 export async function handleTursoAction(
   input: unknown,
-  access: DatabaseAccess = { role: 'admin' }
+  access: DatabaseAccess = { role: 'public' }
 ): Promise<{
   status: number;
   body: Record<string, unknown>;
@@ -1093,6 +1152,11 @@ export async function handleTursoAction(
     }
     const body = input as Record<string, unknown>;
     const action = requiredString(body.action, 'Action');
+    const scopedAdmin = isScopedAdmin(access);
+    const scopes = scopedAdmin ? adminDivisionScopes(access.adminUser) : new Set<string>();
+    if (scopedAdmin && scopes.size === 0) {
+      throw new AdminSessionAuthError('This administrator has no valid division access.', 403);
+    }
 
     if (action === 'health') {
       await checkTursoConnection();
@@ -1101,6 +1165,7 @@ export async function handleTursoAction(
 
     if (action === 'write') {
       let write = parseWrite(body.write);
+      if (scopedAdmin) await assertScopedWrite(write, access.adminUser);
       if (access.role === 'customer' && access.identity) {
         write = await prepareCustomerWrite(write, access.identity);
       } else if (
@@ -1136,6 +1201,9 @@ export async function handleTursoAction(
     if (action === 'batch') {
       if (!Array.isArray(body.writes)) throw new Error('Batch writes must be an array.');
       const batch = body.writes.map(parseWrite);
+      if (scopedAdmin) {
+        for (const write of batch) await assertScopedWrite(write, access.adminUser);
+      }
       await writeTursoBatch(access.role === 'admin' ? await translateAdminWrites(batch) : batch);
       return { status: 200, body: { success: true } };
     }
@@ -1172,9 +1240,18 @@ export async function handleTursoAction(
 
     const collection = requiredString(body.collection, 'Collection');
     const parentPath = typeof body.parentPath === 'string' ? body.parentPath : '';
+    if (scopedAdmin && action === 'clear') {
+      throw new AdminSessionAuthError('Clearing collections requires super administrator access.', 403);
+    }
+    if (scopedAdmin && (action === 'get' || action === 'list')) {
+      assertScopedCollection(collection, parentPath);
+    }
     if (action === 'get') {
       const id = requiredString(body.id, 'Document ID');
       let document = await getTursoDocument(collection, parentPath, id);
+      if (scopedAdmin && document && !documentMatchesAdminScope(collection, document, scopes)) {
+        throw new AdminSessionAuthError('This record is outside your division access.', 403);
+      }
       if (
         access.role === 'public' &&
         collection === 'careerOpenings' &&
@@ -1236,6 +1313,8 @@ export async function handleTursoAction(
       // Public lists are capped so one request cannot pull an unbounded table.
       const effectiveMaxRows = access.role === 'public'
         ? Math.min(maxRows ?? MAX_PUBLIC_LIST_ROWS, MAX_PUBLIC_LIST_ROWS)
+        : scopedAdmin
+          ? Math.min(maxRows ?? MAX_PUBLIC_LIST_ROWS, MAX_PUBLIC_LIST_ROWS)
         : maxRows;
       if (access.role === 'public' && collection === 'careerOpenings') {
         filters.push({ field: 'status', operator: '==', value: 'published' });
@@ -1254,6 +1333,9 @@ export async function handleTursoAction(
         afterValue,
         filterGroups
       );
+      const scopedDocuments = scopedAdmin
+        ? documents.filter((document) => documentMatchesAdminScope(collection, document, scopes))
+        : documents;
       return {
         status: 200,
         body: {
@@ -1261,7 +1343,7 @@ export async function handleTursoAction(
             ? sanitizePublicListDocuments(collection, documents)
             : access.role === 'customer'
               ? documents.map((document) => hideInternalRecordFields(collection, document))
-            : documents,
+            : scopedDocuments,
         },
       };
     }

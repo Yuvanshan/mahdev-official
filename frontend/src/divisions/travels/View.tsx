@@ -13,6 +13,8 @@ import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { divisionSeo } from './seo';
 import { legalPages, siteIdentity } from './site';
 import { DivisionAccountLink } from '../../components/common/DivisionAccountLink';
+import { DivisionStatisticsSection } from '../../components/common/DivisionStatisticsSection';
+import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
 
 interface TravelsViewProps {
   onNavigate: (route: string) => void;
@@ -81,6 +83,8 @@ export const TravelsView: React.FC<TravelsViewProps> = () => {
           </div>
         </Reveal>
       </section>
+      <DivisionStatisticsSection divisionId="travels" />
+      <DivisionTestimonialsSection divisionId="travels" title="What our travelers say" />
 
       <footer className="border-t border-white/10 bg-[#0b1713] px-[var(--page-gutter)] py-8">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 text-center">

@@ -1,5 +1,6 @@
 import React from 'react';
 import { COMPANY_INFO, getMailtoLink, getTelLink } from '../../config/company';
+import { DivisionSocialLinks } from '../../components/common/DivisionSocialLinks';
 import { siteIdentity, legalPages } from './site';
 import { otherSites, sectionLinks } from './navLinks';
 import { scrollToSection } from './hooks';
@@ -11,6 +12,7 @@ export const ITFooter: React.FC<{ onNavigate: (route: string) => void }> = ({ on
       <div>
         <span className="itx-brand"><img src={siteIdentity.logoPath} alt="" width={40} height={40} /><span>{siteIdentity.name}</span></span>
         <p className="itx-footer-note">{siteIdentity.description}</p>
+        <DivisionSocialLinks divisionId="it" brandName="Mahdev IT" navClassName="mt-4 flex flex-wrap gap-3" linkClassName="text-slate-300 hover:text-white" />
       </div>
       <nav aria-label="Sections">
         <h2>Explore</h2>

@@ -1,5 +1,66 @@
 # Mahdev Website QA & UX Report
 
+## Current production audit update — 1 December 2026
+
+### Executive status
+
+This is a read-only live-site spot check plus local fixes, not a completed 72-point production certification. **Production readiness: NOT PRODUCTION READY for a full launch sign-off (readiness remains unverified).** Authentication, booking persistence, orders/payments, admin CRUD, backend authorization, and broad browser/device coverage were not exercised. No staging/test setup is currently available. Mahdev Travels is still explicitly marked “Coming Soon”; whether that is a launch blocker depends on whether travel bookings are in scope.
+
+### Verified live evidence
+
+- The main site and five Vercel division roots returned HTTP 200. At 320px and 390px, the sampled homepages had no horizontal overflow; loaded images in those checks reported no failures.
+- Main-host `/`, `/sws`, `/u1`, `/mart`, `/it`, `/travels`, `/account`, and `/terms-and-conditions` were checked at 320px with no horizontal overflow. An unauthenticated `/account` request settled at `/login?redirect=%2Faccount`.
+- One published gallery detail, one service category, and one Mart product detail were sampled at 320px. After content settled, the gallery and product showed their item headings; none of the sampled routes overflowed horizontally.
+- The prior live check covered `/login` and `/privacy-policy` on all five division hosts at 320px and 375px; the branded logo row fit and those pages had no horizontal overflow.
+- The main sitemap exposed 330 page-level `<url><loc>` entries: 230 gallery, 44 service, 16 product, and other corporate/division pages. No duplicate page-level locations were found. This is route discovery only; all 330 pages were not individually journey-tested.
+- All six public roots returned these headers: CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, and X-Frame-Options. Each host's robots file disallowed admin/account/checkout paths in the inspected directives. API and authenticated security behavior remain unverified.
+- Exploratory performance observations used an unthrottled shared browser with cache effects and inconsistent layout-shift samples; they are not valid Lighthouse/Core Web Vitals scores and are intentionally not used for scoring.
+
+### Findings and local remediation
+
+| ID | Severity | Division / URL | Verified behavior | Remediation / status |
+|---|---|---|---|---|
+| QA-PROD-001 | P2 | Main `/`, SWS `/`, Mart `/` | Live DOM inspection found two `<main>` landmarks on these three roots; U1, IT, and Travels each exposed one. | Nested page landmarks were changed to sections in the local source, including the portfolio, SWS, Mart, FAQ, and auth-bridge views. Recheck after deployment. |
+| QA-PROD-002 | P1 | Main `/sws` → `/login?redirect=%2Fsws` | The path-based SWS login flow opened generic Mahdev login and returned to `/sws`, unlike the dedicated SWS host's branded login. | Local account-link changes now send path-based division login to that division host with `/account` as the destination, use the existing one-time auth bridge for signed-in cross-host users, and make shared navigation sign-in default to `/account`. Real Google sign-in and the bridge were not tested; deploy and verify on all five hosts. |
+| QA-PROD-003 | P2 | SWS desktop header | The live SWS header still displayed “Request a Quote,” contrary to the earlier request. | The CTA was removed locally from shared navigation; production still needs deployment and desktop recheck. Quote actions within service content were not removed. |
+| QA-PROD-004 | P1 if travel bookings are in launch scope | Travels root | The live site says “Coming Soon”; no travel booking journey is available to verify. | Confirm launch scope. If travel sales are expected, complete the service, inquiry/booking, pricing, and confirmation flow before launch. |
+| QA-PROD-005 | P3 | Main `/` hero heading | The DOM text joined the line break as “workmade,” reducing text-extraction clarity. | A separating whitespace node was added locally; verify the rendered and accessible name after deployment. |
+| QA-AUTH-001 | P1, unverified | Google sign-in on division hosts | A prior user report described `Auth/unauthorized-domain`. This audit did not authenticate, so current OAuth status is unknown. | Verify Firebase authorized domains for every production host, then run a disposable-account sign-in and confirm the account destination on each division. |
+| QA-PERF-001 | P2 | Frontend production build | The build emits a 524.64 kB JavaScript chunk (155.94 kB gzip) and warns about chunks over 500 kB. A CSS chunk is 528.83 kB (59.84 kB gzip). | Profile actual route loading on throttled mobile, then split shared/heavy dependencies where measured; do not infer a Core Web Vitals failure from bundle size alone. |
+
+### Security-review summary
+
+The delegated security review reported no vulnerability in the change set it reviewed. That review was not a repository-wide assessment and preceded the local changes listed above. The public-header spot check is not evidence that Firebase/Turso authorization, API access controls, upload validation, rate limiting, or payment flows are secure.
+
+| # | Severity | File | Lines | Vulnerability | Confidence |
+|---|----------|------|-------|---------------|------------|
+| — | — | — | — | No findings were reported in the limited reviewed change set; repository-wide and production authorization testing remain outstanding. | — |
+
+### Current scorecard
+
+Scores are **not rated** rather than guessed. The following required evidence is missing: successful and failed authentication journeys, customer-data isolation, booking/order/payment persistence, admin permission tests, complete accessibility checks, controlled performance runs, and the requested breakpoint/browser matrix.
+
+| Category | Score / 100 | Why not scored |
+|---|---:|---|
+| QA / Functionality | N/R | Only public smoke checks; no complete user journeys or persistence verification. |
+| Security | N/R | Limited change review and passive headers only; no full source/rules/API review. |
+| SEO | N/R | Sitemap and metadata spot checks only; no page-by-page canonical/content/indexability validation. |
+| GEO | N/R | Entity/site content not comprehensively reviewed across all pages and external profiles. |
+| AEO | N/R | Question-answer coverage and answer extraction not tested systematically. |
+| UI/UX | N/R | Only selected public pages and paths were inspected. |
+| Responsiveness | N/R | Sampled at 320px and 390px; the full matrix from 320px to 3840px is outstanding. |
+| Performance | N/R | No controlled Lighthouse, throttling, or field Core Web Vitals run. |
+| Accessibility | N/R | Landmark issue identified and fixed locally; keyboard, screen-reader, contrast, zoom, and reduced-motion tests remain. |
+| User experience | N/R | Booking, cart, checkout, recovery, and support journeys were not completed. |
+
+### Release gates / next audit steps
+
+1. Deploy the local account routing, landmark, heading, and SWS navigation changes; recheck all five production division hosts.
+2. Verify Google OAuth authorized domains and perform controlled test-account signup, sign-in, recovery, logout, session, and cross-host account-bridge journeys. Do not use real customer accounts.
+3. Use a staging/test environment to exercise SWS/U1 bookings, Mart cart/checkout/order states, IT enquiries, and Travels inquiries, confirming persistence and admin/customer visibility without creating production transactions.
+4. Review Firebase Storage/Turso rules, API authentication/authorization, upload controls, rate limits, payment callbacks, and data exposure with authorized test identities.
+5. Run the full responsive/browser/orientation matrix and WCAG 2.2 AA checks, followed by controlled mobile/desktop Lighthouse and Core Web Vitals measurements on representative route types.
+
 **Initial assessment date:** 6 November 2026
 **Remediation update:** 9 November 2026
 **Environment:** Live Vercel deployment aliases; initial viewport 433 × 454 px; follow-up mobile viewport 390 × 844 px

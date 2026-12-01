@@ -38,7 +38,12 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
     // Live Google reviews replace the admin's list whenever Google answered in time.
     const source: any[] = live?.reviews ?? firestoreTestimonials ?? [];
     return source
-      .filter((t) => !t.isHidden && t.isPublished !== false && (t as any).status !== 'archived')
+      .filter((t) =>
+        !t.isHidden &&
+        (t.source === 'google' || t.isPublished === true) &&
+        (t as any).status !== 'archived' &&
+        Boolean(t.division || t.divisionId)
+      )
       .map((t) => ({
         id: t.id,
         authorName: t.customerName || t.authorName || t.author || 'Verified Client',

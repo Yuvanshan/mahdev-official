@@ -1,9 +1,9 @@
 import React from 'react';
-import { Facebook, Instagram, Mail, MapPin, Phone, Clock } from 'lucide-react';
-import { COMPANY_INFO, OFFICE_LIST, SOCIAL_PROFILES, getMailtoLink, getMapSearchUrl, getTelLink } from '../../config/company';
+import { Mail, MapPin, Phone, Clock } from 'lucide-react';
+import { COMPANY_INFO, OFFICE_LIST, getMailtoLink, getMapSearchUrl, getTelLink } from '../../config/company';
 import { getU1ImageAlt } from '../../data/u1LocalSeo';
 import type { U1PortfolioItem, U1Service } from '../../data/u1Data';
-import { getDivisionWhatsAppUrl } from '../../utils/whatsapp';
+import { DivisionSocialLinks } from '../../components/common/DivisionSocialLinks';
 import { CtaBand } from './CtaBand';
 import { EnquiryForm } from './EnquiryForm';
 import { Hero, type HeroSlide } from './Hero';
@@ -13,10 +13,10 @@ import { Portfolio } from './Portfolio';
 import { Reviews } from './Reviews';
 import { ServiceCards } from './ServiceCards';
 import { ServicePacks, ServiceTiles } from './ServicesShowcase';
-import { Stats } from './Stats';
+import { DivisionStatisticsSection } from '../../components/common/DivisionStatisticsSection';
 import { WhyStepper } from './WhyStepper';
 import type { DataState, U1Review } from './data';
-import { Reveal, WhatsAppIcon } from './ui';
+import { Reveal } from './ui';
 import { siteIdentity } from './site';
 import { useDivisionContent } from '../../hooks/useDivisionContent';
 import { useDivisionHeroMedia } from '../../hooks/useDivisionHeroMedia';
@@ -64,7 +64,7 @@ export const HomePage: React.FC<PageProps> = ({ services, gallery, reviews, onDe
     <>
       <Hero slides={heroSlides} media={heroMedia} />
       <IntroStack items={items.length > 8 ? items.slice(5, 9) : items.slice(0, 4)} />
-      <Stats items={content.stats} />
+      <DivisionStatisticsSection divisionId="u1" />
       <Marquee words={serviceNames(services)} />
       <ServiceCards state={services} onDetails={onDetails} />
       <WhyStepper />
@@ -157,17 +157,7 @@ export const ContactPage: React.FC<PageProps> = ({ services }) => (
           </div>
           <div className="u1-follow">
             <h3>Connect &amp; Follow</h3>
-            <div>
-              {SOCIAL_PROFILES.filter((p) => p.label === 'Facebook' || p.label === 'Instagram').map((profile) => (
-                <a key={profile.label} href={profile.url} target="_blank" rel="noopener noreferrer">
-                  {profile.label === 'Facebook' ? <Facebook aria-hidden="true" /> : <Instagram aria-hidden="true" />}
-                  {profile.label}
-                </a>
-              ))}
-              <a href={getDivisionWhatsAppUrl('u1')} target="_blank" rel="noopener noreferrer">
-                <span style={{ display: 'flex', width: 16, height: 16 }}><WhatsAppIcon /></span>WhatsApp
-              </a>
-            </div>
+            <DivisionSocialLinks divisionId="u1" brandName="Studio U1" navClassName="flex flex-wrap gap-3" />
           </div>
         </Reveal>
         <Reveal delay={100} className="u1-formcard">

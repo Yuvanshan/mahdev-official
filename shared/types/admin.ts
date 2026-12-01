@@ -111,6 +111,8 @@ export type AdminSectionId =
   | 'about-us'
   | 'legal-pages'
   | 'divisions'
+  | 'statistics'
+  | 'social-media'
   | 'services'
   | 'products'
   | 'categories'

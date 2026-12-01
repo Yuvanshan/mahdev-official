@@ -133,7 +133,7 @@ export const AdminUsersView: React.FC = () => {
           role: formData.role,
           divisionScope: formData.divisionScope as any,
         });
-        addToast('success', 'Admin Created', `New administrator ${formData.name} has been provisioned.`);
+        addToast('success', 'Profile Created', `${formData.name} was added to the administrator directory. Configure sign-in separately on the server.`);
       }
 
       setIsEditorOpen(false);
@@ -150,11 +150,11 @@ export const AdminUsersView: React.FC = () => {
     if (!deletingUser) return;
     try {
       await adminService.deleteAdminUser(deletingUser.id);
-      addToast('success', 'User Removed', `Administrator ${deletingUser.name} access revoked.`);
+      addToast('success', 'Profile Removed', `Administrator directory profile for ${deletingUser.name} was removed.`);
       await loadUsers();
       setDeletingUser(null);
     } catch (err: any) {
-      addToast('error', 'Delete Failed', err.message || 'Could not revoke access.');
+      addToast('error', 'Delete Failed', err.message || 'Could not remove the directory profile.');
     }
   };
 
@@ -184,7 +184,7 @@ export const AdminUsersView: React.FC = () => {
             </h2>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            This database directory does not grant portal access. Admin sign-in is controlled by server-only Vercel credentials.
+            Directory profiles do not grant portal access or API permissions. Active credentials and division scopes are configured server-side.
           </p>
         </div>
 
@@ -195,7 +195,7 @@ export const AdminUsersView: React.FC = () => {
           leftIcon={<Plus className="w-4 h-4" />}
           className="text-xs font-bold shrink-0"
         >
-          Provision Administrator
+          Add Directory Profile
         </Button>
       </div>
 
@@ -267,7 +267,7 @@ export const AdminUsersView: React.FC = () => {
               <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
                 user.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
               }`}>
-                {user.isActive ? 'ACTIVE ACCESS' : 'SUSPENDED'}
+                {user.isActive ? 'ACTIVE PROFILE' : 'INACTIVE PROFILE'}
               </span>
 
               <div className="flex items-center gap-1.5">
@@ -288,7 +288,7 @@ export const AdminUsersView: React.FC = () => {
                     leftIcon={<Trash2 className="w-3.5 h-3.5 text-red-500" />}
                     className="text-xs h-8 hover:bg-red-50 hover:text-red-600"
                   >
-                    Revoke
+                    Remove
                   </Button>
                 )}
               </div>
@@ -301,8 +301,8 @@ export const AdminUsersView: React.FC = () => {
       <AdminModal
         isOpen={isEditorOpen}
         onClose={() => setIsEditorOpen(false)}
-        title={editingUser ? `Edit Administrator: ${editingUser.name}` : 'Provision Administrator User'}
-        subtitle="Manage console login credentials, role assignments, and division privileges."
+        title={editingUser ? `Edit Directory Profile: ${editingUser.name}` : 'Create Administrator Directory Profile'}
+        subtitle="This profile is informational; login credentials and enforced access scopes are configured server-side."
         isDirty={isDirty}
         onSave={handleSave}
         isSaving={isSaving}
@@ -432,9 +432,9 @@ export const AdminUsersView: React.FC = () => {
       <AdminConfirmDialog
         isOpen={!!deletingUser}
         onClose={() => setDeletingUser(null)}
-        title="Revoke Administrator Access?"
-        message={`Are you sure you want to revoke console access for ${deletingUser?.name}?`}
-        confirmText="Revoke Access"
+        title="Remove Directory Profile?"
+        message={`Remove the directory profile for ${deletingUser?.name}? This does not change server-side login credentials.`}
+        confirmText="Remove Profile"
         isDangerous={true}
         onConfirm={handleDelete}
       />

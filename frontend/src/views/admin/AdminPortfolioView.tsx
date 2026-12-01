@@ -65,6 +65,7 @@ export const AdminPortfolioView: React.FC = () => {
     year: '2025',
     summary: '',
     fullDescription: '',
+    impactMetricsText: '',
     highlightsText: 'Executive Keynote Setup\nMulti-Camera 4K Broadcast\nInteractive Stage Lighting',
     deliverablesText: 'Event Production, Live Stream, Post-production Recap',
     imageUrl: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
@@ -130,6 +131,7 @@ export const AdminPortfolioView: React.FC = () => {
       year: new Date().getFullYear().toString(),
       summary: '',
       fullDescription: '',
+      impactMetricsText: '',
       highlightsText: 'Keynote Audio Visuals\n4K Multi-cam Live Production\nInteractive Stage Design',
       deliverablesText: 'Event Production, Live Stream, Photo & Video Documentation',
       imageUrl: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
@@ -154,6 +156,7 @@ export const AdminPortfolioView: React.FC = () => {
       year: item.year || '2025',
       summary: item.summary || '',
       fullDescription: item.fullDescription || item.summary || '',
+      impactMetricsText: (item.impactMetrics || []).map((metric) => `${metric.label} | ${metric.value}`).join('\n'),
       highlightsText: (item.highlights || []).join('\n'),
       deliverablesText: (item.deliverables || []).join(', '),
       imageUrl: item.imageUrl,
@@ -173,6 +176,12 @@ export const AdminPortfolioView: React.FC = () => {
     if (!formData.client.trim()) errors.client = 'Client or partner name is required';
     if (!formData.summary.trim()) errors.summary = 'Summary is required';
     if (!formData.imageUrl.trim()) errors.imageUrl = 'Cover image URL is required';
+    const invalidMetric = formData.impactMetricsText.split('\n').some((line) => {
+      if (!line.trim()) return false;
+      const [label, value] = line.split('|');
+      return !label?.trim() || !value?.trim();
+    });
+    if (invalidMetric) errors.impactMetrics = 'Each metric must use the format: Label | Value';
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -202,7 +211,13 @@ export const AdminPortfolioView: React.FC = () => {
         liveUrl: formData.liveUrl || undefined,
         isFeatured: formData.isFeatured,
         isActive: formData.isActive,
-        impactMetrics: [{ label: 'Impact Score', value: '100%' }],
+        impactMetrics: formData.impactMetricsText
+          .split('\n')
+          .map((line) => {
+            const [label, ...valueParts] = line.split('|');
+            return { label: label.trim(), value: valueParts.join('|').trim() };
+          })
+          .filter((metric) => metric.label && metric.value),
       };
 
       if (editingItem) {
@@ -681,6 +696,21 @@ export const AdminPortfolioView: React.FC = () => {
               placeholder="Scope of work, execution complexity, attendance, and technical deliverables..."
               className="w-full px-3 py-2 border rounded-xl border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">Verified Project Metrics (one “Label | Value” per line)</label>
+            <textarea
+              rows={3}
+              value={formData.impactMetricsText}
+              onChange={(e) => {
+                setFormData({ ...formData, impactMetricsText: e.target.value });
+                setIsDirty(true);
+              }}
+              placeholder={'e.g. Guests served | 1,200\nEvent duration | 3 days'}
+              className="w-full px-3 py-2 border rounded-xl border-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono"
+            />
+            {formErrors.impactMetrics && <p className="text-red-600 text-[10px] mt-0.5">{formErrors.impactMetrics}</p>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

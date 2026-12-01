@@ -1,13 +1,11 @@
 import React from 'react';
-import { Facebook, Globe, Instagram, Linkedin, Youtube, type LucideIcon } from 'lucide-react';
-import { COMPANY_INFO, SOCIAL_PROFILES, getMailtoLink, getTelLink } from '../../config/company';
+import { COMPANY_INFO, getMailtoLink, getTelLink } from '../../config/company';
+import { DivisionSocialLinks } from '../../components/common/DivisionSocialLinks';
 import { useSwsServices } from './data';
 import { NAV_PAGES, PAGE_LABELS, pageHref } from './nav';
 import { legalPages, siteIdentity } from './site';
 
 const TOP_SERVICE_COUNT = 5;
-const SOCIAL_ICONS: Record<string, LucideIcon> = { Facebook, Instagram, LinkedIn: Linkedin, YouTube: Youtube };
-
 /** Cream footer: about (5 cols), links (2), top services (2), contact (3), then the copyright strip. */
 export const Footer: React.FC = () => {
   const services = useSwsServices().slice(0, TOP_SERVICE_COUNT);
@@ -22,16 +20,7 @@ export const Footer: React.FC = () => {
             <span>{siteIdentity.name}</span>
           </a>
           <p>{siteIdentity.description}</p>
-          <nav className="sws-footer__social" aria-label="Social media">
-            {SOCIAL_PROFILES.map(({ label, url }) => {
-              const Icon = SOCIAL_ICONS[label] ?? Globe;
-              return (
-                <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${label} (opens in a new tab)`}>
-                  <Icon aria-hidden="true" />
-                </a>
-              );
-            })}
-          </nav>
+          <DivisionSocialLinks divisionId="sws" brandName="SWS Events" navClassName="sws-footer__social" linkClassName="" />
         </div>
 
         <div className="sws-footer__links">

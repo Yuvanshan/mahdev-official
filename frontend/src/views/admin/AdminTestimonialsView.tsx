@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   MessageSquare,
   Search,
-  Plus,
   Edit2,
   Trash2,
   RefreshCw,
@@ -22,7 +21,9 @@ import {
 } from 'lucide-react';
 import { GoogleReview, GoogleReviewsConfig } from '../../types/googleReviews';
 import { firestoreGoogleReviewsService, DEFAULT_GOOGLE_REVIEWS_CONFIG } from '../../services/firestore/googleReviews';
-import { firestoreTestimonialsService } from '../../services/firestore/testimonials';
+import { AdminDivisionTestimonialsPanel } from './AdminDivisionTestimonialsPanel';
+import { adminService } from '../../services/adminService';
+import { isSameDivision } from '../../services/firestore/divisions';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { Button } from '../../components/ui/Button';
 import { AdminModal } from '../../components/admin/AdminModal';
@@ -111,7 +112,7 @@ export const AdminTestimonialsView: React.FC = () => {
     if (visibilityFilter === 'featured' && !r.isFeatured) return false;
 
     // Division
-    if (divisionFilter !== 'all' && r.divisionId !== 'all' && r.divisionId !== divisionFilter) {
+    if (divisionFilter !== 'all' && !isSameDivision(r.divisionId, divisionFilter)) {
       return false;
     }
 
@@ -158,6 +159,14 @@ export const AdminTestimonialsView: React.FC = () => {
         prev.map((r) => (r.id === review.id ? { ...r, isFeatured: updated } : r))
       );
       addToast('success', 'Updated Feature Status', `"${review.authorName}" is now ${updated ? 'featured on' : 'removed from'} the landing page.`);
+      const auditSaved = await adminService.logAudit({
+        action: updated ? 'GOOGLE_REVIEW_FEATURED' : 'GOOGLE_REVIEW_UNFEATURED',
+        entityType: 'GoogleReview',
+        entityId: review.id,
+        details: `Changed featured state for Google review by ${review.authorName}.`,
+        status: 'success',
+      });
+      if (!auditSaved) addToast('error', 'Audit log failed', 'Review status changed, but the audit event could not be recorded.');
     } catch (err: any) {
       addToast('error', 'Update Failed', err.message || 'Could not update featured status.');
     }
@@ -176,6 +185,14 @@ export const AdminTestimonialsView: React.FC = () => {
         updated ? 'Review Hidden from Public' : 'Review Visible on Public Site',
         `"${review.authorName}" is ${updated ? 'hidden from public view' : 'now publicly visible'}. Original Google content is preserved.`
       );
+      const auditSaved = await adminService.logAudit({
+        action: updated ? 'GOOGLE_REVIEW_HIDDEN' : 'GOOGLE_REVIEW_PUBLISHED',
+        entityType: 'GoogleReview',
+        entityId: review.id,
+        details: `Changed public visibility for Google review by ${review.authorName}.`,
+        status: 'success',
+      });
+      if (!auditSaved) addToast('error', 'Audit log failed', 'Review visibility changed, but the audit event could not be recorded.');
     } catch (err: any) {
       addToast('error', 'Update Failed', err.message || 'Could not update visibility.');
     }
@@ -190,6 +207,14 @@ export const AdminTestimonialsView: React.FC = () => {
         prev.map((r) => (r.id === review.id ? { ...r, divisionId: divId, divisionName: divName } : r))
       );
       addToast('success', 'Division Linked', `Review assigned to ${divName}.`);
+      const auditSaved = await adminService.logAudit({
+        action: 'GOOGLE_REVIEW_DIVISION_ASSIGNED',
+        entityType: 'GoogleReview',
+        entityId: review.id,
+        details: `Assigned Google review by ${review.authorName} to ${divName}.`,
+        status: 'success',
+      });
+      if (!auditSaved) addToast('error', 'Audit log failed', 'Review assignment changed, but the audit event could not be recorded.');
     } catch (err: any) {
       addToast('error', 'Assignment Failed', err.message || 'Could not assign division.');
     }
@@ -210,27 +235,6 @@ export const AdminTestimonialsView: React.FC = () => {
     }
   };
 
-  // Open Create Review Modal
-  const handleOpenCreate = () => {
-    setEditingReview(null);
-    setFormData({
-      authorName: '',
-      rating: 5,
-      text: '',
-      relativePublishTimeDescription: 'Verified Google Review',
-      date: new Date().getFullYear().toString(),
-      authorPhotoUrl: '',
-      authorUrl: '',
-      branch: 'trincomalee',
-      divisionId: 'sws',
-      isFeatured: true,
-      isHidden: false,
-      source: 'google',
-    });
-    setFormErrors({});
-    setIsEditorOpen(true);
-  };
-
   // Open Edit Review Modal
   const handleOpenEdit = (review: GoogleReview) => {
     setEditingReview(review);
@@ -239,7 +243,7 @@ export const AdminTestimonialsView: React.FC = () => {
       rating: review.rating || 5,
       text: review.text || '',
       relativePublishTimeDescription: review.relativePublishTimeDescription || 'Verified Review',
-      date: review.date || '2026',
+      date: review.date || new Date().getFullYear().toString(),
       authorPhotoUrl: review.authorPhotoUrl || '',
       authorUrl: review.authorUrl || '',
       branch: (review.branch as any) || 'trincomalee',
@@ -289,8 +293,16 @@ export const AdminTestimonialsView: React.FC = () => {
       };
 
       await firestoreGoogleReviewsService.saveReview(reviewId, payload);
+      const auditSaved = await adminService.logAudit({
+        action: 'GOOGLE_REVIEW_UPDATED',
+        entityType: 'GoogleReview',
+        entityId: reviewId,
+        details: `Updated Google review curation for ${formData.authorName}.`,
+        status: 'success',
+      });
       setIsEditorOpen(false);
-      addToast('success', editingReview ? 'Review Updated' : 'Review Added', `Google review from "${formData.authorName}" (${branchName}) saved.`);
+      addToast('success', 'Review Updated', `Google review from "${formData.authorName}" (${branchName}) saved.`);
+      if (!auditSaved) addToast('error', 'Audit log failed', 'Review was updated, but the audit event could not be recorded.');
       if (typeof refreshAll === 'function') {
         refreshAll(true).catch((rErr) => console.warn('[AdminTestimonialsView] refresh notice:', rErr));
       }
@@ -305,10 +317,18 @@ export const AdminTestimonialsView: React.FC = () => {
   const handleDeleteReview = async () => {
     if (!deletingReview) return;
     try {
-      await firestoreTestimonialsService.deleteTestimonial(deletingReview.id);
+      await firestoreGoogleReviewsService.deleteReview(deletingReview.id);
+      const auditSaved = await adminService.logAudit({
+        action: 'GOOGLE_REVIEW_CACHE_DELETED',
+        entityType: 'GoogleReview',
+        entityId: deletingReview.id,
+        details: `Deleted cached Google review by ${deletingReview.authorName}.`,
+        status: 'warning',
+      });
       setReviews((prev) => prev.filter((r) => r.id !== deletingReview.id));
       setDeletingReview(null);
       addToast('success', 'Review Deleted', `Review from "${deletingReview.authorName}" deleted from cache.`);
+      if (!auditSaved) addToast('error', 'Audit log failed', 'Review was deleted, but the audit event could not be recorded.');
     } catch (err: any) {
       addToast('error', 'Deletion Error', err.message || 'Could not delete review.');
     }
@@ -318,6 +338,7 @@ export const AdminTestimonialsView: React.FC = () => {
     <div className="space-y-6">
       {/* Toast Notification Container */}
       <AdminToast toasts={toasts} onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
+      <AdminDivisionTestimonialsPanel onNotify={addToast} />
 
       {/* Header & Integration Hero Banner */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs">
@@ -400,15 +421,6 @@ export const AdminTestimonialsView: React.FC = () => {
               Sync Reviews
             </Button>
 
-            <Button
-              variant="electric"
-              size="sm"
-              onClick={handleOpenCreate}
-              leftIcon={<Plus className="w-4 h-4" />}
-              className="text-xs font-bold"
-            >
-              Add Verified Review
-            </Button>
           </div>
         </div>
 
@@ -509,14 +521,11 @@ export const AdminTestimonialsView: React.FC = () => {
           <p className="text-xs text-slate-500 max-w-md mx-auto">
             {searchQuery || divisionFilter !== 'all' || visibilityFilter !== 'all'
               ? 'No reviews match your active filter criteria. Try resetting search filters.'
-              : 'Click "Sync Reviews" above to fetch genuine customer reviews from your Google Business Profile, or add a verified review record.'}
+              : 'Click "Sync Reviews" above to fetch genuine customer reviews from your Google Business Profile.'}
           </p>
           <div className="pt-2 flex justify-center gap-3">
             <Button variant="outline" size="sm" onClick={handleSync} className="text-xs font-bold">
               Sync from Google Maps
-            </Button>
-            <Button variant="electric" size="sm" onClick={handleOpenCreate} className="text-xs font-bold">
-              Add Verified Review
             </Button>
           </div>
         </div>
@@ -922,7 +931,7 @@ export const AdminTestimonialsView: React.FC = () => {
               isLoading={isSavingReview}
               className="font-bold"
             >
-              {editingReview ? 'Save Changes' : 'Add Verified Review'}
+              Save Changes
             </Button>
           </div>
         }

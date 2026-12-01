@@ -106,8 +106,7 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
   const profileIncomplete = Boolean(isAuthenticated && user && !getProfileCompletion(user).isComplete);
   // Saved on this device at the last visit; shown while Firebase restores the session.
   const savedProfile = isAuthLoading ? readDeviceProfile() : null;
-  const isAuthPage = ['/login', '/register', '/forgot-password'].includes(currentPath.split('?')[0]);
-  const signInHref = isAuthPage || currentPath === '/' ? '/login' : `/login?redirect=${encodeURIComponent(currentPath)}`;
+  const signInHref = '/login';
   const ACCOUNT_LINKS = [
     { label: 'My account', href: '/account', icon: LayoutDashboard },
     { label: 'Orders', href: '/account/orders', icon: ShoppingBag },
@@ -537,11 +536,6 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPath, onNavigate,
 
             {/* Right: Phone Hotline, WhatsApp & Mobile Hamburger Toggle */}
             <div className="flex items-center gap-1 sm:gap-3 shrink-0">
-              {activeDivisionId === 'sws' && (
-                <a href={dynamicWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="hidden min-[900px]:inline-flex min-h-10 items-center rounded-full bg-[#861F31] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#6E1727] xl:px-5 xl:text-sm">
-                  Request a Quote
-                </a>
-              )}
               {activeDivisionId === 'u1' && (
                 <button type="button" onClick={() => onNavigate('/#services')} className="hidden min-[900px]:inline-flex min-h-10 items-center rounded-full bg-black px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F1D54A] hover:text-black xl:px-5 xl:text-sm">
                   Book a Session

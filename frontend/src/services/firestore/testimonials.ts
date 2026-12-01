@@ -9,13 +9,12 @@ import {
   getDocs,
   setDoc,
   deleteDoc,
-  query,
-  where,
   onSnapshot,
   Unsubscribe,
 } from '../../lib/tursoFirestore';
 import { db, sanitizeForFirestore } from '../../lib/firebase';
 import { FirestoreTestimonial, DivisionId } from '../../types/firestore';
+import { isSameDivision } from './divisions';
 
 const CACHE_TTL_MS = 1000 * 60 * 20;
 let cachedTestimonials: { data: FirestoreTestimonial[]; timestamp: number } | null = null;
@@ -27,31 +26,19 @@ export function getDefaultTestimonials(): FirestoreTestimonial[] {
 }
 
 export const firestoreTestimonialsService = {
-  async getTestimonials(division?: DivisionId | 'all', forceRefresh = false): Promise<FirestoreTestimonial[]> {
+  async getTestimonials(division?: DivisionId | 'all' | 'mahdev', forceRefresh = false): Promise<FirestoreTestimonial[]> {
     const now = Date.now();
     let allTestimonials: FirestoreTestimonial[] = [];
 
     if (!forceRefresh && cachedTestimonials && now - cachedTestimonials.timestamp < CACHE_TTL_MS) {
       allTestimonials = cachedTestimonials.data;
     } else {
-      try {
-        const snap = await getDocs(collection(db, 'testimonials'));
-        if (!snap.empty) {
-          allTestimonials = snap.docs.map((d) => ({ ...d.data(), id: d.id })) as FirestoreTestimonial[];
-          cachedTestimonials = { data: allTestimonials, timestamp: now };
-        } else {
-          allTestimonials = [];
-          cachedTestimonials = { data: [], timestamp: now };
-        }
-      } catch (err) {
-        console.warn('[database Testimonials] getTestimonials error:', err);
-        allTestimonials = cachedTestimonials?.data || [];
-      }
+      const snap = await getDocs(collection(db, 'testimonials'));
+      allTestimonials = snap.docs.map((d) => ({ ...d.data(), id: d.id })) as FirestoreTestimonial[];
+      cachedTestimonials = { data: allTestimonials, timestamp: now };
     }
 
-    if (division && division !== 'all') {
-      return allTestimonials.filter((t) => t.division === division || t.division === 'all');
-    }
+    if (division && division !== 'all') return allTestimonials.filter((item) => matchesDivision(item, division));
     return allTestimonials;
   },
 
@@ -63,7 +50,10 @@ export const firestoreTestimonialsService = {
       const idx = cachedTestimonials.data.findIndex((t) => t.id === id);
       if (idx >= 0) {
         cachedTestimonials.data[idx] = { ...cachedTestimonials.data[idx], ...payload } as FirestoreTestimonial;
+      } else {
+        cachedTestimonials.data.unshift(payload as FirestoreTestimonial);
       }
+      cachedTestimonials.timestamp = Date.now();
     }
   },
 
@@ -88,8 +78,9 @@ export const firestoreTestimonialsService = {
   },
 
   subscribeTestimonials(
-    onDataOrDivision: ((data: FirestoreTestimonial[]) => void) | DivisionId | 'all' | undefined,
-    onDataCallback?: (data: FirestoreTestimonial[]) => void
+    onDataOrDivision: ((data: FirestoreTestimonial[]) => void) | DivisionId | 'all' | 'mahdev' | undefined,
+    onDataCallback?: (data: FirestoreTestimonial[]) => void,
+    onError?: (error: Error) => void
   ): Unsubscribe {
     const division = typeof onDataOrDivision === 'string' ? onDataOrDivision : undefined;
     const onData = typeof onDataOrDivision === 'function' ? onDataOrDivision : onDataCallback || (() => {});
@@ -98,17 +89,24 @@ export const firestoreTestimonialsService = {
     return onSnapshot(
       colRef,
       (snap) => {
-        let data = snap.docs.map((d) => ({ ...d.data(), id: d.id })) as FirestoreTestimonial[];
+        const allData = snap.docs.map((d) => ({ ...d.data(), id: d.id })) as FirestoreTestimonial[];
+        cachedTestimonials = { data: allData, timestamp: Date.now() };
+        let data = allData;
         if (division && division !== 'all') {
-          data = data.filter((t) => t.division === division || t.division === 'all');
+          data = data.filter((item) => matchesDivision(item, division));
         }
-        cachedTestimonials = { data, timestamp: Date.now() };
         onData(data);
       },
       (err) => {
         console.warn('[database Testimonials] Listener error:', err);
-        onData(cachedTestimonials?.data || []);
+        onError?.(err);
       }
     );
   },
 };
+
+function matchesDivision(testimonial: FirestoreTestimonial, division: DivisionId | 'mahdev'): boolean {
+  const assignedDivision = testimonial.divisionId || testimonial.division;
+  if (division === 'mahdev') return assignedDivision === 'mahdev' || assignedDivision === 'main';
+  return isSameDivision(assignedDivision, division);
+}

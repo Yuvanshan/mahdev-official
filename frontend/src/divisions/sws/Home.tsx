@@ -8,6 +8,8 @@ import { ServiceStack } from './ServiceStack';
 import { WhySection } from './WhySection';
 import { siteIdentity } from './site';
 import { pageHref } from './nav';
+import { DivisionStatisticsSection } from '../../components/common/DivisionStatisticsSection';
+import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
 
 export const HERO_IMAGE = '/assets/hero_landing_poster.webp';
 const DEFAULT_HERO_VIDEO = '/assets/hero_landing.mp4?v=4';
@@ -53,8 +55,10 @@ export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }
       </section>
 
       {afterHero}
+      <DivisionStatisticsSection divisionId="sws" className="sws-container" />
       <WhySection services={services} />
       <ServiceStack services={services} onOpen={onOpenService} />
+      <DivisionTestimonialsSection divisionId="sws" title="What SWS clients say" />
 
       {/* background-attachment: fixed gives the parallax; the text zooms in over 2.5s. */}
       <section className="sws-statement" style={{ '--sws-statement-img': `url("${statementImage}")` } as React.CSSProperties}>

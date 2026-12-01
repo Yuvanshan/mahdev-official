@@ -8,7 +8,7 @@ export const FaqPageView: React.FC = () => {
   const faqs = usePageFaqs('all');
 
   return (
-    <main className="min-h-screen bg-white pt-16 sm:pt-20">
+    <section className="min-h-screen bg-white pt-16 sm:pt-20">
       <SEOHead
         title="Frequently Asked Questions"
         description="Answers to common questions about Mahdev services, event planning, photography, online orders and contacting our teams."
@@ -26,6 +26,6 @@ export const FaqPageView: React.FC = () => {
         </div>
       </section>
       <FaqSection items={faqs} title="Answers from the Mahdev team" background="white" />
-    </main>
+    </section>
   );
 };

@@ -8,6 +8,8 @@ import { ITScrollSlider } from './ITScrollSlider';
 import { ITTopButton } from './ITTopButton';
 import { ITContact } from './ITContact';
 import { ITFooter } from './ITFooter';
+import { DivisionStatisticsSection } from '../../components/common/DivisionStatisticsSection';
+import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
 import { useITProjects } from './useITProjects';
 import { useDivisionHeroMedia } from '../../hooks/useDivisionHeroMedia';
 import './it.css';
@@ -27,8 +29,10 @@ export const ITView: React.FC<ITViewProps> = ({ onNavigate }) => {
       <ITHeader onNavigate={onNavigate} />
       <div>
         <ITHero image={lead?.cover} imageAlt={lead?.title} media={heroMedia} />
+        <DivisionStatisticsSection divisionId="it" />
         <ITScrollSlider projects={projects} />
         <ITProjects projects={projects} loading={loading} onNavigate={onNavigate} />
+        <DivisionTestimonialsSection divisionId="it" title="What our IT clients say" />
         <ITContact />
       </div>
       <ITFooter onNavigate={onNavigate} />

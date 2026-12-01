@@ -1,5 +1,6 @@
 import React from 'react';
 import { Heart, MessageCircle, ShoppingBag, ShoppingCart } from 'lucide-react';
+import { DivisionSocialLinks } from '../../../components/common/DivisionSocialLinks';
 import { MartCategory } from '../../../data/martData';
 import { useSiteSettings } from '../../../context/FirestoreDataContext';
 import { getDivisionWhatsAppUrl } from '../../../utils/whatsapp';
@@ -52,6 +53,7 @@ export const MartFooter: React.FC<MartFooterProps> = ({ categories }) => {
             <a href={`mailto:${email}`}>{email}</a>
             <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>
             <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <DivisionSocialLinks divisionId="mart" brandName="Mahdev Mart" navClassName="flex flex-wrap gap-2 pt-2" linkClassName="text-slate-700 hover:text-blue-700" />
           </div>
         </div>
         <div className="mx-footer-rule" aria-hidden="true" />

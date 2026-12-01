@@ -60,6 +60,8 @@ const AdminLoginView = React.lazy(() => import('./AdminLoginView').then((module)
 const AdminDashboardView = React.lazy(() => import('./AdminDashboardView').then((module) => ({ default: module.AdminDashboardView })));
 const AdminAnalyticsView = React.lazy(() => import('./AdminAnalyticsView').then((module) => ({ default: module.AdminAnalyticsView })));
 const AdminDivisionsView = React.lazy(() => import('./AdminDivisionsView').then((module) => ({ default: module.AdminDivisionsView })));
+const AdminStatisticsView = React.lazy(() => import('./AdminStatisticsView').then((module) => ({ default: module.AdminStatisticsView })));
+const AdminSocialMediaView = React.lazy(() => import('./AdminSocialMediaView').then((module) => ({ default: module.AdminSocialMediaView })));
 const AdminServicesView = React.lazy(() => import('./AdminServicesView').then((module) => ({ default: module.AdminServicesView })));
 const AdminProductsView = React.lazy(() => import('./AdminProductsView').then((module) => ({ default: module.AdminProductsView })));
 const AdminCategoriesView = React.lazy(() => import('./AdminCategoriesView').then((module) => ({ default: module.AdminCategoriesView })));
@@ -131,6 +133,8 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
   { id: 'seasonal-wishes', label: 'Seasonal Wishes & Campaigns', icon: Gift },
   { id: 'website-content', label: 'Website Content', icon: FileText, badge: 'CMS' },
   { id: 'divisions', label: 'Divisions', icon: Building2 },
+  { id: 'statistics', label: 'Statistics & Experience', icon: BarChart2, badge: 'CMS' },
+  { id: 'social-media', label: 'Social Media', icon: Link2, badge: 'CMS' },
   { id: 'services', label: 'Services', icon: Briefcase },
   { id: 'products', label: 'Products', icon: Package },
   { id: 'categories', label: 'Categories', icon: FolderTree },
@@ -282,6 +286,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
         );
       case 'divisions':
         return <AdminDivisionsView />;
+      case 'statistics':
+        return <AdminStatisticsView />;
+      case 'social-media':
+        return <AdminSocialMediaView />;
       case 'services':
         return <AdminServicesView />;
       case 'products':

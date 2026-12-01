@@ -119,7 +119,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
       />
       <Header page={page} services={services} onOpenService={setDetailService} />
 
-      <main id="sws-main" className="flex-1">
+      <section id="sws-main" className="flex-1">
         {divisionLoadErrors.sws && (
           <div className="sws-container sws-load-notice" style={{ position: 'fixed', top: '7.5rem', left: 0, right: 0, zIndex: 65 }}>
             <div role="status" aria-live="polite" className="sws-note">
@@ -154,7 +154,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
           {page === 'about' && <AboutPage onQuote={quote} />}
           {page === 'contact' && <ContactPage onQuote={quote} />}
         </DivisionFilterProvider>
-      </main>
+      </section>
 
       <Footer />
 

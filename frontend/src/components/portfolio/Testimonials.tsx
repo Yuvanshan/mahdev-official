@@ -17,7 +17,12 @@ export const Testimonials: React.FC = () => {
   const items = useMemo(
     () =>
       (testimonials ?? [])
-        .filter((t) => t.isPublished !== false)
+        .filter((t) =>
+          t.isPublished === true &&
+          !t.isHidden &&
+          t.status !== 'archived' &&
+          ((t.divisionId || t.division) === 'mahdev' || (t.divisionId || t.division) === 'main')
+        )
         .map((t) => ({
           id: t.id,
           name: t.customerName || t.authorName || t.author || '',
