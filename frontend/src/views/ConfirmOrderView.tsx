@@ -659,7 +659,7 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
                       amountError={fieldErrors.slipAmount}
                     />
                     <TermsCheckbox checked={form.agreeToTerms} onChange={(checked) => update('agreeToTerms', checked)} error={fieldErrors.agreeToTerms} />
-                    <AuthSubmit busy={isSubmitting} busyLabel="Confirming…">
+                    <AuthSubmit busy={isSubmitting} busyLabel="Confirming…" className="confirm-order-primary">
                       <ShieldCheck className="h-4 w-4" /> Confirm my order
                     </AuthSubmit>
                   </>
@@ -776,7 +776,7 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
                   amountError={fieldErrors.slipAmount}
                 />
                 <TermsCheckbox checked={form.agreeToTerms} onChange={(checked) => update('agreeToTerms', checked)} error={fieldErrors.agreeToTerms} />
-                <AuthSubmit busy={isSubmitting} busyLabel="Creating account & confirming…" disabled={emailCheck === 'taken' || nicCheck === 'taken'}>
+                <AuthSubmit busy={isSubmitting} busyLabel="Creating account & confirming…" disabled={emailCheck === 'taken' || nicCheck === 'taken'} className="confirm-order-primary">
                   <ShieldCheck className="h-4 w-4" /> Create account & confirm order
                 </AuthSubmit>
               </form>

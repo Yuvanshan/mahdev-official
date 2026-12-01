@@ -4578,3 +4578,29 @@ html[data-theme="dark"][data-main-site] {
 [data-main-site] .whatsapp-message-bubble { background: var(--ms-n-50); border-color: var(--ms-n-200); }
 [data-main-site] .whatsapp-message-form { border-color: var(--ms-n-200); }
 [data-main-site] .whatsapp-message-input { color: var(--ms-n-900); }
+
+/* Confirmation submit CTA: never rely on a text-only white/gradient state.
+   It stays visibly bordered and readable once the terms checkbox is selected. */
+#root .confirm-order-primary {
+  min-height: 52px;
+  border: 2px solid #111827 !important;
+  background: #fffdf9 !important;
+  color: #111827 !important;
+  box-shadow: 0 10px 24px -16px rgba(17, 24, 39, 0.5) !important;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#root .confirm-order-primary:not(:disabled):hover {
+  border-color: #6b0f1a !important;
+  background: #f8f4ee !important;
+  color: #111827 !important;
+}
+
+#root .confirm-order-primary:disabled {
+  border-color: #d1d5db !important;
+  background: #f3f4f6 !important;
+  color: #6b7280 !important;
+  box-shadow: none !important;
+  opacity: 1;
+}

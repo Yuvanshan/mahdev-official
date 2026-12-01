@@ -471,7 +471,7 @@ async function sendLink(body: Record<string, unknown>): Promise<Record<string, u
   const message = linkMessage(data);
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#0f172a;line-height:1.6">${
     escapeHtml(message).replace(/\n/g, '<br>')
-  }<p><a href="${escapeHtml(shareUrl(data))}" style="display:inline-block;background:#861F31;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Review &amp; confirm my order</a></p></div>`;
+  }<p style="margin-top:24px"><a href="${escapeHtml(shareUrl(data))}" style="display:block;width:240px;max-width:100%;margin:0 auto;background:#6B0F1A;color:#ffffff;padding:14px 24px;border-radius:12px;border:2px solid #6B0F1A;text-align:center;text-decoration:none;font-size:16px;font-weight:800">Review &amp; Confirm My Order</a></p></div>`;
   const sent = await sendCustomerEmail({
     to: String(data.customerEmail),
     subject: `Please confirm your order: ${data.title}`,

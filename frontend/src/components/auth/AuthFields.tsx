@@ -166,18 +166,19 @@ export const AuthAlert: React.FC<{ tone: 'error' | 'success'; message: string | 
 );
 
 /** Primary submit button with a spinner while busy. */
-export const AuthSubmit: React.FC<{ busy: boolean; children: React.ReactNode; busyLabel: string; disabled?: boolean }> = ({
+export const AuthSubmit: React.FC<{ busy: boolean; children: React.ReactNode; busyLabel: string; disabled?: boolean; className?: string }> = ({
   busy,
   children,
   busyLabel,
   disabled,
+  className,
 }) => (
   <motion.button
     type="submit"
     disabled={busy || disabled}
     whileHover={busy || disabled ? undefined : { y: -1 }}
     whileTap={busy || disabled ? undefined : { scale: 0.98 }}
-    className="auth-submit relative inline-flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl px-5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-4"
+    className={`auth-submit relative inline-flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl border px-5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-4 ${className || ''}`}
   >
     {busy ? (
       <>
