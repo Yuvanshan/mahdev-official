@@ -731,3 +731,42 @@
   color: #1f2937 !important;
   border-color: var(--division-outline, #e2e8f0) !important;
 }
+
+/* Legal pages remain editorial and light on every host, even in dark system mode. */
+#root .legal-page,
+#root .legal-page > * ,
+#root .legal-page section,
+#root .legal-page article,
+#root .legal-page aside,
+#root .legal-page .bg-slate-50,
+#root .legal-page .bg-slate-100,
+#root .legal-page .bg-slate-100\/80,
+#root .legal-page [class*="bg-slate-"] {
+  background-color: #fff !important;
+}
+
+#root .legal-page {
+  --tw-text-opacity: 1;
+  background-color: #f8fafc !important;
+  color: #1f2937 !important;
+}
+
+#root .legal-page :is(p, span, li, dd, dt, label, blockquote),
+#root .legal-page [class*="text-slate-"],
+#root .legal-page [class*="text-gray-"] {
+  color: #374151 !important;
+}
+
+#root .legal-page :is(h1, h2, h3, h4, h5, strong, b),
+#root .legal-page [class*="text-slate-900"],
+#root .legal-page [class*="text-slate-800"] {
+  color: #111827 !important;
+}
+
+html[data-theme="dark"] #root :is(.legal-page, .auth-shell, .account-page),
+html[data-theme="dark"] #root .legal-page__banner,
+html[data-theme="dark"] #root .legal-page article,
+html[data-theme="dark"] #root .auth-shell__card {
+  background: #fff !important;
+  color: #1f2937 !important;
+}

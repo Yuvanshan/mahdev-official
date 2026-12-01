@@ -198,7 +198,7 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
    Slides on transform and fades the backdrop on opacity only (no layout work). It eases out when opening and eases in
    when closing; `visibility` flips after the close transition so the exit is seen instead of the panel vanishing.
    Reduced motion is handled by the rule at the bottom of this file. */
-.sws-overlay { position: fixed; inset: 0; z-index: 1200; pointer-events: none; background: rgba(69, 9, 15, 0.45); opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+.sws-overlay { position: fixed; inset: 0; z-index: 1200; pointer-events: none; background: rgba(15, 23, 42, 0.18); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
 .sws-overlay.is-open { pointer-events: auto; opacity: 1; visibility: visible; transition: opacity 0.3s ease, visibility 0s; }
 .sws-drawer {
   position: fixed; top: 0; bottom: 0; left: 0; z-index: 1201; display: flex; flex-direction: column; width: min(95%, 420px); pointer-events: none; background: var(--sws-paper); color: var(--sws-ink);

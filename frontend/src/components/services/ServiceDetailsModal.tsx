@@ -166,7 +166,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
 
   return createPortal(
     <div
-      className="sws-themed fixed inset-0 z-[1100] flex justify-center overflow-hidden overscroll-contain bg-slate-950/80 backdrop-blur-sm lg:items-center lg:p-8 xl:p-10"
+      className="sws-themed fixed inset-0 z-[1100] flex justify-center overflow-hidden overscroll-contain bg-slate-950/20 backdrop-blur-[3px] lg:items-center lg:p-8 xl:p-10"
       onClick={onClose}
     >
       <div
