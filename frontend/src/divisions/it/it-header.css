@@ -3,6 +3,9 @@
 .itx-header::before { content: ''; position: absolute; z-index: -1; top: -25px; left: 0; right: 0; bottom: -10px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); background: rgb(255 255 255 / 42%); }
 .itx-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; line-height: 30px; white-space: nowrap; margin-right: auto; }
 .itx-brand img { border-radius: 8px; }
+.itx-account { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 40px; min-height: 40px; margin-left: 12px; padding: 0 10px; border: 1px solid rgb(0 0 0 / 14%); border-radius: 999px; color: var(--itx-ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.itx-account svg { width: 18px; height: 18px; }
+.itx-account span { display: none; }
 .itx .itx-header .itx-pill, .itx-nav { display: none; }
 .itx .itx-more { display: flex; align-items: center; justify-content: flex-end; position: relative; z-index: 130; height: 48px; margin-left: 24px; padding: 0; border-radius: 8px; color: var(--itx-ink); }
 .itx-more-text { display: flex; margin-top: -4px; margin-left: 10px; color: var(--itx-mute); transition: color .3s; }
@@ -43,6 +46,8 @@
 /* Desktop: inline links, pill and the full glass menu panel with 3D link entrance. */
 @media (min-width: 992px) {
   .itx-header { height: 48px; padding: 0 70px; }
+  .itx-account { min-width: auto; margin-left: 0; padding-inline: 12px; }
+  .itx-account span { display: inline; }
   .itx .itx-header .itx-pill { display: inline-flex; margin-right: 48px; }
   .itx-nav { display: flex; align-items: center; gap: 48px; }
   .itx-nav button { padding: 8px 0; color: var(--itx-mute); transition: color .15s ease-in-out; }

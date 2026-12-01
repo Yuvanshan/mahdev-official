@@ -26,6 +26,13 @@
 .itx-card:hover .itx-card-body::before, .itx-card:focus-within .itx-card-body::before { opacity: 0; }
 .itx-card-cat { font-size: 13px; font-weight: 500; line-height: 19.5px; letter-spacing: 2px; text-transform: uppercase; color: #868686; }
 .itx-card-title { margin-top: 5px; margin-bottom: 10px; font-size: 18px; font-weight: 500; line-height: 21.6px; color: #212529; }
+@media (max-width: 575px) {
+  .itx-group { padding: 40px 0; }
+  .itx-card { height: 260px; }
+  .itx-card-img { height: 164px; }
+  .itx-card-body { padding: 14px 18px 20px; }
+  .itx-card-title { font-size: 16px; line-height: 1.35; }
+}
 
 /* Featured-work scroller (desktop). Sticky stage, track moved by useScrollSlider. */
 .itx-slider { display: none; padding: 48px 0 0; }

@@ -23,6 +23,7 @@ import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { SEOHead } from '../components/layout/SEOHead';
+import { DivisionAccountLink } from '../components/common/DivisionAccountLink';
 import { DIVISIONS, DIVISION_LIST } from '../config/divisions';
 import { DivisionId } from '../types';
 import { useFirestoreDataContext } from '../context/FirestoreDataContext';
@@ -179,6 +180,8 @@ export const DivisionComingSoonView: React.FC<DivisionComingSoonViewProps> = ({
               <Clock className="w-3 h-3 animate-spin" />
               <span>Launch In Preparation</span>
             </span>
+
+            <DivisionAccountLink className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 text-white text-xs font-semibold transition-colors hover:bg-slate-800 [&>svg]:h-4 [&>svg]:w-4" />
 
             <a
               href={whatsappUrl}

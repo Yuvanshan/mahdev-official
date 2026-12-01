@@ -63,6 +63,15 @@ export const MartHeader: React.FC<MartHeaderProps> = ({ categories }) => {
         </div>
 
         <nav className="mx-nav" aria-label="Account and cart">
+          <a
+            className="mx-mobile-login"
+            href={account.href}
+            onClick={(event) => { event.preventDefault(); navigateApp(account.href); }}
+            aria-label={account.label}
+            title={account.label}
+          >
+            <User size={20} aria-hidden="true" />
+          </a>
           {isAuthenticated ? (
             <HeaderMenu label={firstName} className="mx-hide-sm">
               {(close) => (

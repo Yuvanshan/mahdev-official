@@ -12,6 +12,7 @@ import { CANONICAL_SITE_ORIGIN } from '../../config/site';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { divisionSeo } from './seo';
 import { legalPages, siteIdentity } from './site';
+import { DivisionAccountLink } from '../../components/common/DivisionAccountLink';
 
 interface TravelsViewProps {
   onNavigate: (route: string) => void;
@@ -27,14 +28,18 @@ export const TravelsView: React.FC<TravelsViewProps> = () => {
   const otherSites = DIVISION_SITE_IDS.filter((id) => id !== 'travels');
 
   return (
-    <div className="flex min-h-[100svh] flex-col bg-[#10201b] text-white">
+    <div className="relative flex min-h-[100svh] flex-col bg-[#10201b] text-white">
       <SEOHead
         title={divisionSeo.title}
         description={divisionSeo.description}
-        canonicalUrl={`${CANONICAL_SITE_ORIGIN}/travels`}
+        canonicalUrl={`${divisionSeo.canonicalOrigin}/`}
       />
 
-      <section className="relative isolate flex flex-1 items-center justify-center overflow-hidden px-[var(--page-gutter)] py-24 text-center">
+      <header className="absolute inset-x-0 top-0 z-20 flex justify-end px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
+        <DivisionAccountLink className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 bg-black/20 px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
+      </header>
+
+      <section className="relative isolate flex flex-1 items-center justify-center overflow-hidden px-4 py-24 text-center sm:px-8">
         <div ref={bgRef} className="absolute inset-0 -z-10 will-change-transform">
           {heroMedia ? (
             <HeroVideoBackground

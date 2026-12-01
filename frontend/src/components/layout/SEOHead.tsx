@@ -144,8 +144,10 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     // A single item shown on a fixed page's URL (canonical "/gallery?id=…") is its own page:
     // it keeps its own title and is not overridden by the fixed page's SEO settings.
     const hostDivision = getDivisionSiteForHost(window.location.hostname);
+    const currentPath = window.location.pathname || '/';
+    const pathDivision = (currentPath.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] || hostDivision) as keyof typeof DIVISION_SITE_BRANDING | undefined;
     const isItemUrl = Boolean(canonicalUrl && new URL(canonicalUrl, window.location.origin).search);
-    const routeTitle = isItemUrl || hostDivision ? null : getPageTitle(window.location.pathname);
+    const routeTitle = isItemUrl || pathDivision ? null : getPageTitle(currentPath);
     const dynamicFullTitle = routeTitle
       ?? (/mahdev/i.test(sanitizedTitle) ? sanitizedTitle : `${sanitizedTitle} - ${SITE_NAME}`);
     document.title = dynamicFullTitle;
@@ -156,13 +158,12 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     let effectiveOgTitle = ogTitle || dynamicFullTitle;
     let effectiveOgDesc = ogDescription || effectiveDesc;
     let effectiveCanonical = canonicalUrl;
-    const currentPath = window.location.pathname || '/';
     // 1200x630 share images (Facebook/WhatsApp/X): division pages use their own,
     // others the admin-configured image or the default. Must be absolute URLs.
-    const activeSiteOrigin = hostDivision ? window.location.origin : SEO_ORIGIN;
-    const divisionShareImage = /^\/sws(\/|$)/.test(currentPath)
+    const activeSiteOrigin = pathDivision ? DIVISION_SITE_BRANDING[pathDivision].domain : SEO_ORIGIN;
+    const divisionShareImage = pathDivision === 'sws'
       ? '/assets/og/og-sws.jpg'
-      : /^\/u1(\/|$)/.test(currentPath) ? '/assets/og/og-u1.jpg' : '';
+      : pathDivision === 'u1' ? '/assets/og/og-u1.jpg' : '';
     const shareImage = divisionShareImage || siteSettings?.ogImageUrl || '/assets/og/og-default.jpg';
     let effectiveOgImage = shareImage.startsWith('/') ? `${activeSiteOrigin}${shareImage}` : shareImage;
     let effectiveKeywords = keywords;
@@ -186,7 +187,7 @@ export const SEOHead: React.FC<SEOMetaData> = ({
       if (!ogDescription && matched.description) effectiveOgDesc = matched.description;
     }
 
-    if (currentPath === '/' && !hostDivision) {
+    if (currentPath === '/' && !pathDivision) {
       effectiveTitle =
         routeTitle || HOME_TITLE;
       const requiredDescriptionTerms = ['mahdev', 'trincomalee', 'colombo'];
@@ -209,8 +210,8 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     // Path plus any query the view declares (gallery items are /gallery?id=…).
     const canonicalTarget = effectiveCanonical ? new URL(effectiveCanonical, window.location.origin) : null;
     let canonicalPath = canonicalTarget ? `${canonicalTarget.pathname}${canonicalTarget.search}` : currentPath;
-    if (hostDivision) {
-      const divisionPrefix = `/${hostDivision}`;
+    if (pathDivision) {
+      const divisionPrefix = `/${pathDivision}`;
       if (canonicalPath === divisionPrefix || canonicalPath.startsWith(`${divisionPrefix}/`)) {
         canonicalPath = canonicalPath.slice(divisionPrefix.length) || '/';
       }
@@ -295,7 +296,6 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     setMetaTag('property', 'og:type', ogType);
     setMetaTag('property', 'og:url', effectiveCanonical);
     // Fixed (not admin-editable) so Google sees one consistent site name.
-    const pathDivision = (currentPath.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] || hostDivision) as keyof typeof DIVISION_SITE_BRANDING | undefined;
     const socialSiteName = pathDivision ? DIVISION_SITE_BRANDING[pathDivision].name : SITE_NAME;
     setMetaTag('property', 'og:site_name', socialSiteName);
     setMetaTag('property', 'og:locale', 'en_LK');
@@ -371,8 +371,8 @@ export const SEOHead: React.FC<SEOMetaData> = ({
       '@type': 'WebSite',
       '@id': `${activeSiteOrigin}/#website`,
       url: `${activeSiteOrigin}/`,
-      name: hostDivision ? DIVISION_SITE_BRANDING[hostDivision].name : SITE_NAME,
-      alternateName: hostDivision ? [DIVISION_SITE_BRANDING[hostDivision].legalName] : SITE_ALTERNATE_NAMES,
+      name: pathDivision ? DIVISION_SITE_BRANDING[pathDivision].name : SITE_NAME,
+      alternateName: pathDivision ? [DIVISION_SITE_BRANDING[pathDivision].legalName] : SITE_ALTERNATE_NAMES,
       publisher: { '@id': `${SEO_ORIGIN}/#organization` },
       inLanguage: 'en-LK',
     };
@@ -389,8 +389,9 @@ export const SEOHead: React.FC<SEOMetaData> = ({
       pageSchemaScript.id = pageSchemaId;
       pageSchemaScript.type = 'application/ld+json';
       pageSchemaScript.textContent = JSON.stringify(structuredData);
+      pageSchemaScript.setAttribute('data-canonical', effectiveCanonical);
       if (!pageSchema) document.head.appendChild(pageSchemaScript);
-    } else {
+    } else if (pageSchema?.getAttribute('data-canonical') !== effectiveCanonical) {
       pageSchema?.remove();
     }
   }, [title, description, canonicalUrl, ogTitle, ogDescription, ogType, ogImage, structuredData, keywords, noIndex, siteSettings, companySettings, seoConfigs]);

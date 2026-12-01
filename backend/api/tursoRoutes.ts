@@ -25,6 +25,8 @@ import {
   verifyFirebaseIdToken,
 } from '../auth/firebaseIdToken.js';
 import { normaliseInternationalPhone, parseNic } from '../../shared/domain/sriLankaIdentity.js';
+import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS } from '../../shared/config/divisionSites.js';
+import { CANONICAL_SITE_HOST } from '../../shared/config/site.js';
 import { addTranslationsToWrites } from '../services/translation/adminWriteTranslation.js';
 import { getAdminTranslationService } from '../services/translation/index.js';
 
@@ -54,6 +56,12 @@ export function sanitizePublicSettingsDocument(document: TursoDocument): TursoDo
 // Unpublished admin drafts must not reach visitors: draft legal text is stripped,
 // and CMS pages that are not published are hidden.
 const PUBLIC_LEGAL_DRAFT_FIELDS = ['draftSections', 'draftTitle', 'draftSubtitle', 'draftRevision', 'hasUnpublishedChanges', 'updatedBy'];
+const ANALYTICS_SITE_HOSTS = new Set([
+  CANONICAL_SITE_HOST.toLowerCase().replace(/^www\./, ''),
+  ...DIVISION_SITE_IDS.map((id) =>
+    new URL(DIVISION_SITE_BRANDING[id].domain).hostname.toLowerCase().replace(/^www\./, '')
+  ),
+]);
 
 function hidePublicDrafts(collection: string, document: TursoDocument): TursoDocument | null {
   if (collection === 'pages' && (document.data.isPublished === false || document.data.status === 'draft')) return null;
@@ -855,6 +863,10 @@ async function preparePublicWrite(write: TursoWrite): Promise<TursoWrite> {
     const divisionId = typeof data.divisionId === 'string' && /^[a-z0-9_-]{1,40}$/i.test(data.divisionId)
       ? data.divisionId
       : undefined;
+    const requestedSiteHost = typeof data.siteHost === 'string'
+      ? data.siteHost.trim().toLowerCase().replace(/^www\./, '')
+      : '';
+    const siteHost = ANALYTICS_SITE_HOSTS.has(requestedSiteHost) ? requestedSiteHost : undefined;
     const metadata = data.metadata && typeof data.metadata === 'object' && !Array.isArray(data.metadata)
       ? data.metadata as Record<string, unknown>
       : {};
@@ -884,6 +896,7 @@ async function preparePublicWrite(write: TursoWrite): Promise<TursoWrite> {
         title,
         sessionId,
         ...(divisionId ? { divisionId } : {}),
+        ...(siteHost ? { siteHost } : {}),
         metadata: { referrerHost, deviceType, ...campaignMetadata },
       },
     };

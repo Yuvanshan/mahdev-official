@@ -5,9 +5,10 @@
 .itx-contact .itx-lede { line-height: 1.8; margin-bottom: 16px; }
 .itx-contact-item { margin-top: 16px; }
 .itx-contact-label { font-size: 17px; font-weight: 700; line-height: 30.6px; color: var(--itx-label); margin-bottom: -9px; }
-.itx-contact-value { display: block; font-size: 24px; line-height: 36px; transition: opacity .2s var(--itx-ease); }
+.itx-contact-value { display: block; font-size: clamp(18px, 5vw, 22px); line-height: 1.5; overflow-wrap: anywhere; transition: opacity .2s var(--itx-ease); }
 a.itx-contact-value:hover { opacity: .5; }
-.itx-panel { padding: 30px; border: 1px solid var(--itx-green); border-radius: 12px; background: #fff; }
+.itx-panel { padding: 22px; border: 1px solid var(--itx-green); border-radius: 12px; background: #fff; }
+@media (min-width: 768px) { .itx-contact-value { font-size: 24px; line-height: 36px; } .itx-panel { padding: 30px; } }
 
 /* Form: label over input, 2px green underline inputs, green outline submit. */
 .itx-form { display: grid; gap: 22px; }

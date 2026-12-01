@@ -11,7 +11,7 @@ interface CategoryStripProps {
   loading: boolean;
 }
 
-/** Home-page icon strip: one tile per category, spread across the width (hidden on phones, the menu drawer covers them). */
+/** Home-page category navigation; the row scrolls horizontally on narrow screens. */
 export const CategoryStrip: React.FC<CategoryStripProps> = ({ categories, loading }) => {
   const { route, go, hrefFor } = useMartNav();
   const active = route.view === 'list' ? route.query.category : null;

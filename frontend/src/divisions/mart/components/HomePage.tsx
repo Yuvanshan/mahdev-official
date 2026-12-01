@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { PackageOpen } from 'lucide-react';
+import { ArrowRight, PackageOpen, Sparkles } from 'lucide-react';
 import { MartCategory, Product, productInMartCategory } from '../../../data/martData';
 import { sortProducts } from '../catalog';
 import { useMartNav } from '../MartNavContext';
@@ -25,6 +25,7 @@ interface Row {
 
 export const HomePage: React.FC<HomePageProps> = ({ products, categories, loading }) => {
   const { go } = useMartNav();
+  const shopAll = () => go({ view: 'list', query: EMPTY_QUERY });
 
   const { featured, rows } = useMemo(() => {
     const newest = sortProducts(products, 'featured');
@@ -53,24 +54,46 @@ export const HomePage: React.FC<HomePageProps> = ({ products, categories, loadin
     };
   }, [products, categories, go]);
 
-  if (loading) {
-    return <div className="mx-home"><RowSkeleton /><RowSkeleton /></div>;
-  }
-  if (products.length === 0) {
-    return <EmptyState icon={<PackageOpen size={40} />} title="No products yet" />;
-  }
-
   return (
     <div className="mx-home">
-      <BannerSlider products={featured.length ? featured : products} />
-      {rows.map((row) => (
-        <ProductRow
-          key={`${row.title}-${row.items[0].id}`}
-          title={row.title}
-          products={row.items.slice(0, ROW_SIZE)}
-          onViewAll={row.viewAll}
+      <section className="mx-home-intro">
+        <div className="mx-home-intro-copy">
+          <span className="mx-home-eyebrow"><Sparkles size={14} aria-hidden="true" /> Mahdev Online Mart</span>
+          <h1>Thoughtful finds for home, celebrations and everyday life.</h1>
+          <p>Explore event decor, ambient lighting, smart tech and more in one easy-to-browse store.</p>
+          <button type="button" className="mx-home-cta" onClick={shopAll}>
+            Explore all products <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+        {categories.length > 0 && (
+          <div className="mx-home-intro-note" aria-label={`${categories.length} collections available`}>
+            <span className="mx-home-intro-note-number">{categories.length.toString().padStart(2, '0')}</span>
+            <span className="mx-home-intro-note-label">collections<br />to explore</span>
+          </div>
+        )}
+      </section>
+
+      {loading ? (
+        <><RowSkeleton /><RowSkeleton /></>
+      ) : products.length === 0 ? (
+        <EmptyState
+          icon={<PackageOpen size={40} />}
+          title="Our collection is getting ready"
+          hint="Products will appear here as soon as the store inventory is available."
         />
-      ))}
+      ) : (
+        <>
+          <BannerSlider products={featured.length ? featured : products} />
+          {rows.map((row) => (
+            <ProductRow
+              key={`${row.title}-${row.items[0].id}`}
+              title={row.title}
+              products={row.items.slice(0, ROW_SIZE)}
+              onViewAll={row.viewAll}
+            />
+          ))}
+        </>
+      )}
     </div>
   );
 };

@@ -1503,8 +1503,8 @@ function AppContent() {
       <MainSiteScope active={!isAdminRoute && !activeDivisionSite && isMainSiteRoute(normalizedPath) && !/[?&](sku|mediaSku)=/.test(window.location.search)} />
       {/* Top Document Scroll Progress Bar */}
       {!isStandaloneComingSoon && <DocumentScrollProgress />}
-      {!isAdminRoute && !activeDivisionSite && <SeasonalOverlay />}
-      {!isAdminRoute && !activeDivisionSite && <SeasonalWishesPopup onNavigate={navigate} />}
+      {!isAdminRoute && <SeasonalOverlay />}
+      {!isAdminRoute && <SeasonalWishesPopup onNavigate={navigate} />}
 
       {/* Interactive Magnetic Custom Cursor for Desktop */}
       {!isStandaloneComingSoon && <CustomCursor />}
@@ -1564,16 +1564,8 @@ function AppContent() {
           divisionId={activeDivisionSite}
         />
       )}
-      {!isAdminRoute && activeDivisionSite !== 'u1' && (
-        <WhatsAppWidget
-          divisionId={activeDivisionSite}
-          hideOnMobile={
-            normalizedPath === '/catalog' ||
-            normalizedPath === '/services' ||
-            normalizedPath.startsWith('/services/category/') ||
-            ['/gallery', '/media', '/travels', '/mahdev-travels', '/divisions/travels', '/division/travels'].includes(normalizedPath)
-          }
-        />
+      {!isAdminRoute && (
+        <WhatsAppWidget divisionId={activeDivisionSite} />
       )}
     </div>
   );

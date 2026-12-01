@@ -112,7 +112,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^sws[-a-z0-9]*\\\\.vercel\\\\.app$"
+          "value": "^sws[-a-z0-9]*\\.vercel\\.app$"
         }
       ],
       "destination": "/sws"
@@ -122,7 +122,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^u1[-a-z0-9]*\\\\.vercel\\\\.app$"
+          "value": "^u1[-a-z0-9]*\\.vercel\\.app$"
         }
       ],
       "destination": "/u1"
@@ -132,7 +132,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(mahdev-)?it[-a-z0-9]*\\\\.vercel\\\\.app$"
+          "value": "^(mahdev-)?it[-a-z0-9]*\\.vercel\\.app$"
         }
       ],
       "destination": "/it"
@@ -142,7 +142,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(mahdev-)?travels?[-a-z0-9]*\\\\.vercel\\\\.app$"
+          "value": "^(mahdev-)?travels?[-a-z0-9]*\\.vercel\\.app$"
         }
       ],
       "destination": "/travels"
@@ -152,7 +152,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(mahdev-)?mart[-a-z0-9]*\\\\.vercel\\\\.app$"
+          "value": "^(mahdev-)?mart[-a-z0-9]*\\.vercel\\.app$"
         }
       ],
       "destination": "/mart"

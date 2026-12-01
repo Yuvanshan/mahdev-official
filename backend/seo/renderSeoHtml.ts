@@ -38,15 +38,16 @@ const absoluteUrl = (value: string, origin: string) => (/^https?:\/\//i.test(val
 
 export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string): string {
   const hostDivision = getDivisionSiteForHost(new URL(origin).hostname);
-  const divisionRoutePrefix = hostDivision ? `/${hostDivision}` : '';
+  const divisionId = hostDivision || DIVISION_SITE_IDS.find((id) => route.path === `/${id}` || route.path.startsWith(`/${id}/`));
+  const divisionRoutePrefix = divisionId ? `/${divisionId}` : '';
   const canonicalPath = divisionRoutePrefix && (route.path === divisionRoutePrefix || route.path.startsWith(`${divisionRoutePrefix}/`))
     ? route.path.slice(divisionRoutePrefix.length) || '/'
     : route.path;
-  const url = escapeHtml(getCanonicalPublicUrl(canonicalPath, origin));
+  const canonicalOrigin = divisionId ? DIVISION_SITE_BRANDING[divisionId].domain : origin;
+  const url = escapeHtml(getCanonicalPublicUrl(canonicalPath, canonicalOrigin));
   const title = escapeHtml(route.title);
   const description = escapeHtml(withServiceArea(route.description));
   let html = baseHtml;
-  const divisionId = hostDivision || DIVISION_SITE_IDS.find((id) => route.path === `/${id}` || route.path.startsWith(`/${id}/`));
   if (divisionId) {
     const divisionLogo = escapeHtml(DIVISION_SITE_BRANDING[divisionId].logoPath);
     html = html.replace(/(rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*href=")[^"]+("[^>]*\/>)/g, `$1${divisionLogo}$2`);
@@ -55,31 +56,45 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
   html = replaceTag(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`, 'meta description');
   html = upsertTag(html, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`);
   html = replaceTag(html, /<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${title}" />`, 'og:title');
-  if (route.siteName) {
+  if (route.siteName || divisionId) {
     html = replaceTag(
       html,
       /<meta property="og:site_name" content="[^"]*" \/>/,
-      `<meta property="og:site_name" content="${escapeHtml(route.siteName)}" />`,
+      `<meta property="og:site_name" content="${escapeHtml(route.siteName || (divisionId ? DIVISION_SITE_BRANDING[divisionId].name : ''))}" />`,
       'og:site_name'
     );
   }
   html = replaceTag(html, /<meta property="og:image:alt" content="[^"]*" \/>/, `<meta property="og:image:alt" content="${title}" />`, 'og:image:alt');
   html = replaceTag(html, /<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${description}" />`, 'og:description');
   html = upsertTag(html, /<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`);
+  if (divisionId) {
+    const websiteSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${canonicalOrigin}/#website`,
+      url: `${canonicalOrigin}/`,
+      name: DIVISION_SITE_BRANDING[divisionId].name,
+      alternateName: [DIVISION_SITE_BRANDING[divisionId].legalName],
+      publisher: { '@id': `${getCanonicalPublicUrl('/', origin)}/#organization` },
+      inLanguage: 'en-LK',
+    };
+    const websiteScript = `    <script id="mahdev-json-ld" type="application/ld+json">${JSON.stringify(websiteSchema).replace(/</g, '\\u003c')}</script>`;
+    html = replaceTag(html, /<\/head>/, `${websiteScript}\n  </head>`, '</head>');
+  }
   html = replaceTag(html, /<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${title}" />`, 'twitter:title');
   html = replaceTag(html, /<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${description}" />`, 'twitter:description');
   if (route.ogImage) {
-    const image = escapeHtml(absoluteUrl(route.ogImage, origin));
+    const image = escapeHtml(absoluteUrl(route.ogImage, canonicalOrigin));
     html = replaceTag(html, /<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${image}" />`, 'og:image');
     html = replaceTag(html, /<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${image}" />`, 'twitter:image');
   }
   // Route-specific crawlable copy inside the (visually hidden) fallback block.
   const subheadings = (route.subheadings ?? []).map((heading) => `\n        <h2>${escapeHtml(heading)}</h2>`).join('');
   const articleImage = route.articleContent?.length && route.ogImage
-    ? `\n        <img src="${escapeHtml(absoluteUrl(route.ogImage, origin))}" alt="${escapeHtml(route.heading)}" />`
+    ? `\n        <img src="${escapeHtml(absoluteUrl(route.ogImage, canonicalOrigin))}" alt="${escapeHtml(route.heading)}" />`
     : '';
   const articleContent = (route.articleContent ?? []).map(({ heading: sectionHeading, text, imageUrl }) =>
-    `${sectionHeading ? `\n        <h2>${escapeHtml(sectionHeading)}</h2>` : ''}${text ? `\n        <p>${escapeHtml(text)}</p>` : ''}${imageUrl ? `\n        <img src="${escapeHtml(absoluteUrl(imageUrl, origin))}" alt="${escapeHtml(sectionHeading || route.heading)}" />` : ''}`
+    `${sectionHeading ? `\n        <h2>${escapeHtml(sectionHeading)}</h2>` : ''}${text ? `\n        <p>${escapeHtml(text)}</p>` : ''}${imageUrl ? `\n        <img src="${escapeHtml(absoluteUrl(imageUrl, canonicalOrigin))}" alt="${escapeHtml(sectionHeading || route.heading)}" />` : ''}`
   ).join('');
   html = replaceTag(
     html,
@@ -89,13 +104,9 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
   );
   if (route.structuredData?.length) {
     // JSON-LD is data, not script code: escape "<" so content can never close the tag.
-    const blocks = route.structuredData
-      .map((block) => {
-        const id = block['@type'] === 'BlogPosting' ? ' id="mahdev-page-json-ld"' : '';
-        return `    <script${id} type="application/ld+json">${JSON.stringify(block).replace(/</g, '\\u003c')}</script>`;
-      })
-      .join('\n');
-    html = replaceTag(html, /<\/head>/, `${blocks}\n  </head>`, '</head>');
+    const pageData = JSON.stringify(route.structuredData).replace(/</g, '\\u003c');
+    const pageScript = `    <script id="mahdev-page-json-ld" data-canonical="${url}" type="application/ld+json">${pageData}</script>`;
+    html = replaceTag(html, /<\/head>/, `${pageScript}\n  </head>`, '</head>');
   }
   return html;
 }

@@ -12,7 +12,6 @@ import { Footer } from './Footer';
 import { Header } from './Header';
 import { useHashPage } from './hooks';
 import { AboutPage, ContactPage, GalleryPage, HomePage, ServicesPage, serviceNames, type PageProps } from './Pages';
-import { WhatsAppButton } from './WhatsAppButton';
 import { divisionSeo } from './seo';
 import './u1.css';
 
@@ -65,7 +64,6 @@ const U1Site: React.FC<U1ViewProps> = ({ onNavigate }) => {
       <Header page={page} onBook={() => handleBook()} />
       <Page {...pageProps} />
       <Footer serviceNames={serviceNames(services)} onNavigate={onNavigate} />
-      <WhatsAppButton />
       <U1ServiceDetailModal
         service={detailService}
         isOpen={!!detailService}

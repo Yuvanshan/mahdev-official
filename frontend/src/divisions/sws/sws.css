@@ -1,5 +1,5 @@
 /*
- * SWS Event Management site: fonts, tokens, base, header, drawer, footer, WhatsApp button.
+ * SWS Event Management site: fonts, tokens, base, header, drawer and footer.
  * Everything is scoped to .sws2 so nothing leaks into other divisions.
  * Sizes, spacing and motion are measured from the reference site; colours are the SWS maroon / gold / off-white theme.
  */
@@ -112,6 +112,8 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 .sws-iconbtn svg { width: 24px; height: 24px; }
 .sws-iconbtn__count { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--sws-maroon); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
 .sws-getstarted { display: none; }
+.sws-account { display: inline-flex; gap: 6px; width: auto; padding-inline: 9px; text-decoration: none; }
+.sws-account span { display: none; font-size: 13px; font-weight: 700; }
 
 @media (min-width: 576px) { .sws-logo span { display: inline; } }
 @media (min-width: 981px) { .sws-logo img { height: 60px; width: 60px; } }
@@ -156,6 +158,8 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
     position: relative; display: inline-flex; margin-left: 30px; padding: 8px 16px; border: 0; border-radius: 50px; background: var(--sws-paper); cursor: pointer;
     font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700; line-height: 1.7; transition: 0.3s;
   }
+  .sws-account { padding-inline: 11px; border: 1px solid var(--sws-line); border-radius: 999px; }
+  .sws-account span { display: inline; }
   .sws-getstarted span { background: linear-gradient(92.7deg, var(--sws-gold-deep) -2.37%, var(--sws-maroon) 77.71%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
   .sws-getstarted:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(201, 162, 75, 0.3); }
   .sws-getstarted__dot { position: absolute; top: 4px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--sws-gold); animation: sws-blink 2s ease infinite; }
@@ -190,6 +194,8 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
 .sws-group__items :is(a, button) { display: block; width: 100%; padding: 0.6rem 1.2rem; border: 0; border-radius: 10px; background: none; color: var(--sws-ink); font-size: 0.95rem; text-align: left; cursor: pointer; transition: background 0.25s; }
 .sws-group__items :is(a, button):hover { background: var(--sws-wash); }
 .sws-drawer__foot { padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--sws-line); }
+.sws-drawer__account { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 12px; padding: 10px 14px; border: 1px solid var(--sws-line); border-radius: 12px; background: var(--sws-blush); color: var(--sws-maroon); font-weight: 700; }
+.sws-drawer__account svg { width: 18px; height: 18px; }
 
 /* ---------- Footer ---------- */
 .sws-footer { padding-bottom: 50px; background: var(--sws-blush); font-size: 14px; line-height: 1.7; }
@@ -217,12 +223,21 @@ body.sws-own-chrome #root > div { overflow-x: clip !important; overflow-y: visib
   .sws-footer__about, .sws-footer__contact { grid-column: auto; }
 }
 
-/* ---------- WhatsApp button: fixed bottom-left, pulsing ring ---------- */
-.sws-whatsapp { position: fixed; bottom: 20px; left: 20px; z-index: 996; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--sws-maroon); color: var(--sws-gold-soft); animation: sws-pulse 1.5s ease-out infinite; }
-.sws-whatsapp svg { width: 28px; height: 28px; }
-.sws-whatsapp::before { content: ''; position: absolute; inset: 0; border: 5px solid var(--sws-gold); border-radius: 50%; opacity: 0.75; animation: sws-ring 1.5s ease-out infinite; }
-@keyframes sws-pulse { 0% { box-shadow: 0 0 0 0 rgba(201, 162, 75, 0.55); } 80% { box-shadow: 0 0 0 14px rgba(201, 162, 75, 0); } }
-@keyframes sws-ring { 0% { transform: scale(1); opacity: 0.75; } 75%, 100% { transform: scale(1.8); opacity: 0; } }
+/* ---------- Mobile quick navigation ---------- */
+.sws-bottom-nav { display: none; }
+@media (max-width: 767px) {
+  .sws2.sws-site { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .sws-bottom-nav {
+    position: fixed; inset: auto 0 0; z-index: 998; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    border-top: 1px solid var(--sws-line); background: rgba(255, 252, 247, 0.96); color: var(--sws-muted);
+    box-shadow: 0 -8px 24px rgba(69, 9, 15, 0.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .sws-bottom-nav__link { display: flex; min-width: 0; min-height: 48px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; color: inherit; }
+  .sws-bottom-nav__link svg { width: 19px; height: 19px; }
+  .sws-bottom-nav__link span { max-width: 100%; overflow: hidden; font-size: 10px; font-weight: 600; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+  .sws-bottom-nav__link[aria-current='page'] { background: var(--sws-wash); color: var(--sws-maroon); }
+}
 
 /* ---------- Shared pop-ups on SWS (service details, cart, product) ----------
    Those components use Tailwind colours shared by every division. The project theme already maps blue, slate, amber and
@@ -232,6 +247,22 @@ body.sws-own-chrome .sws-themed :is([class*="bg-emerald-"], [class*="bg-green-"]
 body.sws-own-chrome .sws-themed :is([class*="bg-emerald-"], [class*="bg-green-"]):hover { background-color: var(--sws-maroon-soft); }
 body.sws-own-chrome .sws-themed :is([class*="text-emerald-"], [class*="text-green-"]) { color: var(--sws-gold-text); }
 body.sws-own-chrome .sws-themed [class*="text-emerald-400"] { color: var(--sws-gold); }
+
+@media (max-width: 767px) {
+  .sws-header { padding-top: max(10px, env(safe-area-inset-top)); }
+  .sws-load-notice { top: calc(82px + env(safe-area-inset-top)) !important; right: 12px !important; left: 12px !important; width: auto !important; }
+  .sws-load-notice .sws-note { gap: 6px 10px; margin-bottom: 0; padding: 8px 10px; font-size: 13px; line-height: 1.4; }
+  .sws-load-notice .sws-btn { flex: none; padding: 6px 10px; font-size: 13px; }
+}
+
+@media (max-width: 575px) {
+  .sws-logo span { display: inline; font-size: clamp(12px, 4vw, 15px); }
+  .sws-getstarted { display: inline-flex; min-height: 40px; margin-left: 0; padding: 8px 10px; border-radius: 999px; background: var(--sws-blush); font-size: 12px; line-height: 1.2; white-space: nowrap; }
+}
+
+@media (max-width: 340px) {
+  .sws-logo span { display: none; }
+}
 
 /* ---------- Reduced motion: no animation, parallax or reveal ---------- */
 @media (prefers-reduced-motion: reduce) {

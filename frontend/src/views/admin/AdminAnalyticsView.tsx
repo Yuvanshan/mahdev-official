@@ -39,13 +39,28 @@ import { collection, getDocs, limit, orderBy, query, startAfter, type DocumentSn
 import { db } from '../../lib/firebase';
 import { AnalyticsEvent } from '../../types/analytics';
 import { isWhatsAppTraffic, trafficSourceLabel } from '../../utils/analyticsTraffic';
+import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS } from '../../config/divisionSites';
+import { CANONICAL_SITE_HOST, SITE_NAME } from '../../config/site';
 
 interface AdminAnalyticsViewProps {
   onNavigateSection: (sectionId: string) => void;
   onNavigateSite: (path: string) => void;
 }
 
-type TabType = 'overview' | 'traffic' | 'revenue' | 'divisions' | 'products' | 'services' | 'funnels' | 'customers';
+type TabType = 'overview' | 'traffic' | 'domains' | 'revenue' | 'divisions' | 'products' | 'services' | 'funnels' | 'customers';
+
+const DOMAIN_REPORT_TARGETS = [
+  { id: 'main', name: SITE_NAME, host: CANONICAL_SITE_HOST.toLowerCase().replace(/^www\./, '') },
+  ...DIVISION_SITE_IDS.map((id) => ({
+    id,
+    name: DIVISION_SITE_BRANDING[id].name,
+    host: new URL(DIVISION_SITE_BRANDING[id].domain).hostname.toLowerCase().replace(/^www\./, ''),
+  })),
+];
+
+function normalizeAnalyticsHost(host: unknown): string {
+  return typeof host === 'string' ? host.trim().toLowerCase().replace(/^www\./, '') : '';
+}
 
 const ANALYTICS_EVENT_PAGE_SIZE = 10000;
 const TRAFFIC_TABLE_PAGE_SIZE = 50;
@@ -156,6 +171,25 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
   );
   const whatsappClickEvents = useMemo(
     () => filteredTrafficEvents.filter((event) => event.type === 'whatsapp_click'),
+    [filteredTrafficEvents]
+  );
+  const domainTraffic = useMemo(
+    () => DOMAIN_REPORT_TARGETS.map((site) => {
+      const events = filteredTrafficEvents.filter(
+        (event) => normalizeAnalyticsHost(event.siteHost) === site.host
+      );
+      const pageViews = events.filter((event) => event.type === 'page_view');
+      return {
+        ...site,
+        pageViews: pageViews.length,
+        visitors: new Set(pageViews.map((event) => event.sessionId)).size,
+        whatsappClicks: events.filter((event) => event.type === 'whatsapp_click').length,
+      };
+    }),
+    [filteredTrafficEvents]
+  );
+  const legacyDomainEventCount = useMemo(
+    () => filteredTrafficEvents.filter((event) => !normalizeAnalyticsHost(event.siteHost)).length,
     [filteredTrafficEvents]
   );
   const topViewedProducts = useMemo(
@@ -822,6 +856,7 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
           [
             { id: 'overview', label: 'Executive Overview', icon: BarChart2 },
             { id: 'traffic', label: 'Website Traffic', icon: Globe },
+            { id: 'domains', label: 'Domain Analytics', icon: Globe },
             { id: 'revenue', label: 'Revenue & Finance', icon: Banknote },
             { id: 'divisions', label: 'Divisions Matrix', icon: Building },
             { id: 'products', label: 'Popular Products', icon: Package },
@@ -1075,6 +1110,43 @@ export const AdminAnalyticsView: React.FC<AdminAnalyticsViewProps> = ({
           </section>
           <p className="text-xs text-slate-500">
             Visitor identifiers are anonymous session IDs, not verified people. Search-engine visits are inferred from referrers; Google Search Console provides its own query and impression totals.
+          </p>
+        </div>
+      )}
+
+      {activeTab === 'domains' && (
+        <div className="space-y-6">
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Domain traffic">
+            {domainTraffic.map((site) => (
+              <article key={site.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="flex items-start gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-700">
+                    <Globe className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="truncate text-sm font-bold text-slate-900">{site.name}</h2>
+                    <p className="mt-1 truncate text-xs text-slate-500">{site.host}</p>
+                  </div>
+                </div>
+                <div className="mt-5 grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Views</p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">{site.pageViews.toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Visitors</p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">{site.visitors.toLocaleString()}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">WhatsApp</p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">{site.whatsappClicks.toLocaleString()}</p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+          <p className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+            Domain totals use the host recorded with each event and follow the selected date range. Visitors are anonymous browser sessions. {legacyDomainEventCount.toLocaleString()} older or host-unavailable events in this period remain in overall traffic totals but cannot be attributed to a specific domain.
           </p>
         </div>
       )}

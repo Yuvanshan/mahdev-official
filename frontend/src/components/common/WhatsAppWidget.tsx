@@ -55,9 +55,11 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
   // Division name and number come from the division config; the main site uses the company name.
   const brandName = divisionId ? DIVISION_SITE_BRANDING[divisionId].name : COMPANY_INFO.name;
   const brandPhone = divisionId ? DIVISIONS[divisionId].contactPhone : COMPANY_INFO.primaryPhone;
+  const welcomeShownKey = `${WELCOME_SHOWN_KEY}:${divisionId || 'mahdev'}`;
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [hasUnreadNotice, setHasUnreadNotice] = useState(false);
+  const [showWelcomeNotice, setShowWelcomeNotice] = useState(false);
   const [isBackToTopVisible, setIsBackToTopVisible] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
@@ -74,28 +76,34 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
   useEffect(() => {
     if (isOpen || (hideOnMobile && isMobileViewport)) return;
     try {
-      if (sessionStorage.getItem(WELCOME_SHOWN_KEY) === '1') return;
+      if (sessionStorage.getItem(welcomeShownKey) === '1') return;
     } catch (error) {
       console.warn('[WhatsAppWidget] Could not read welcome state:', error);
     }
 
     const timer = window.setTimeout(() => {
       setHasUnreadNotice(true);
+      setShowWelcomeNotice(true);
       playNotificationSound();
       try {
-        sessionStorage.setItem(WELCOME_SHOWN_KEY, '1');
+        sessionStorage.setItem(welcomeShownKey, '1');
       } catch (error) {
         console.warn('[WhatsAppWidget] Could not save welcome state:', error);
       }
     }, 500);
+    const dismissTimer = window.setTimeout(() => setShowWelcomeNotice(false), 6000);
 
-    return () => window.clearTimeout(timer);
-  }, [isOpen, hideOnMobile, isMobileViewport]);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(dismissTimer);
+    };
+  }, [isOpen, hideOnMobile, isMobileViewport, welcomeShownKey]);
 
   const dismissUnreadNotice = () => {
     setHasUnreadNotice(false);
+    setShowWelcomeNotice(false);
     try {
-      sessionStorage.setItem(WELCOME_SHOWN_KEY, '1');
+      sessionStorage.setItem(welcomeShownKey, '1');
     } catch (error) {
       console.warn('[WhatsAppWidget] Could not save welcome state:', error);
     }
@@ -136,8 +144,10 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
+  const mobilePosition = !divisionId || divisionId === 'sws' ? 'bottom-24' : 'bottom-6';
+
   return (
-    <div className={`whatsapp-widget${hideOnMobile ? ' whatsapp-widget--mobile-hidden' : ''} fixed bottom-24 right-4 z-[120] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6`}>
+    <div className={`whatsapp-widget${hideOnMobile ? ' whatsapp-widget--mobile-hidden' : ''} fixed ${mobilePosition} right-4 z-[120] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6`}>
       {isBackToTopVisible && (
         <button
           type="button"
@@ -181,8 +191,8 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
             <div className="whatsapp-message-bubble">
               <p className="text-sm leading-6 text-slate-800">
                 {user?.fullName?.trim()
-                  ? `Hi ${user.fullName.trim().split(/\s+/)[0]}! How can we help you today?`
-                  : 'Hi! How can we help you today?'}
+                  ? `Hi ${user.fullName.trim().split(/\s+/)[0]}! You're chatting with ${brandName} support.`
+                  : `Welcome to ${brandName} support. How can we help you today?`}
               </p>
               <span className="whatsapp-message-time">Now</span>
             </div>
@@ -213,11 +223,11 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
         </section>
       )}
 
-      {hasUnreadNotice && !isOpen && (
+      {showWelcomeNotice && !isOpen && (
         <div className="whatsapp-popup-notification">
           <button type="button" onClick={openChat} className="whatsapp-popup-body" aria-label="Open WhatsApp chat">
-            <span className="whatsapp-popup-title">{brandName} Support</span>
-            <span className="whatsapp-popup-text">Hi! How can we help you today?</span>
+            <span className="whatsapp-popup-title">{brandName} WhatsApp Support</span>
+            <span className="whatsapp-popup-text">Need help with {brandName}? Chat with us on WhatsApp.</span>
           </button>
           <button type="button" onClick={dismissUnreadNotice} aria-label="Close notification" className="whatsapp-popup-close">
             <X className="h-3.5 w-3.5" />
@@ -240,7 +250,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
               <span
                 className="whatsapp-notification-badge"
                 role="status"
-                aria-label="New WhatsApp support message"
+                aria-label={`New ${brandName} WhatsApp support message`}
               >
                 1
               </span>

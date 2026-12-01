@@ -48,7 +48,7 @@ export const DIVISION_SITE_BRANDING: Record<DivisionSiteId, DivisionSiteIdentity
     id: 'travels', name: 'Mahdev Travels', shortName: 'Mahdev Travels', legalName: 'Mahdev Travels by Mahdev Pvt Ltd',
     logoPath: '/assets/images/travels_logo.svg', faviconPath: '/assets/images/travels_logo.svg',
     domain: configuredOrigin('VITE_TRAVELS_SITE_URL', 'https://mahdev-travels.vercel.app'),
-    description: 'Tailored Sri Lanka tours, travel planning and private transfers.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
+    description: 'Mahdev Travels is preparing curated tours, travel planning and private transfers across Sri Lanka. Contact us for launch updates.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
   mart: {
     id: 'mart', name: 'Mahdev Online Mart', shortName: 'Mahdev Mart', legalName: 'Mahdev Online Mart by Mahdev Pvt Ltd',

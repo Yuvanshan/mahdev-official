@@ -51,8 +51,8 @@
 @media (min-width: 1400px) { .itx-wrap { max-width: 1320px; } }
 
 /* Section heading (display-3 in the reference): 48/700 desktop, fluid on tablet, 32 on phones. */
-.itx .itx-h2 { font-size: 32px; font-weight: 700; line-height: 1.3; margin-bottom: 24px; }
-@media (min-width: 768px) { .itx .itx-h2 { font-size: calc(1.525rem + 3.3vw); line-height: 1; } }
+.itx .itx-h2 { font-size: 32px; font-weight: 700; line-height: 1.2; margin-bottom: 20px; }
+@media (min-width: 768px) { .itx .itx-h2 { font-size: clamp(32px, 4vw, 44px); line-height: 1.1; } }
 @media (min-width: 992px) { .itx .itx-h2 { font-size: 48px; } }
 
 /* Buttons */

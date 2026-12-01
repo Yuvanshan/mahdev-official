@@ -118,11 +118,15 @@
 #root .u1-nav a { padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--u1-muted); transition: color 0.2s, background-color 0.2s; }
 #root .u1-nav a:hover { color: var(--u1-ink); background: rgba(0, 0, 0, 0.05); }
 #root .u1-nav a[aria-current='page'] { color: var(--u1-ink); background: var(--u1-egg); font-weight: 700; }
-#root .u1-header__cta { display: none; }
+#root .u1-header__cta { display: none; align-items: center; gap: 12px; }
 @media (min-width: 640px) { #root .u1-header__cta { display: flex; } }
 #root .u1-header__mobile { display: flex; align-items: center; gap: 12px; }
 @media (min-width: 640px) { #root .u1-header__mobile { display: none; } }
 #root .u1-mini { padding: 6px 12px; border-radius: 999px; background: var(--u1-ink); color: var(--u1-base); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+#root .u1-account { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid var(--u1-hair); border-radius: 999px; color: var(--u1-ink); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+#root .u1-account svg { width: 17px; height: 17px; }
+#root .u1-header__mobile .u1-account--compact { width: 36px; min-height: 36px; padding: 0; }
+#root .u1-header__mobile .u1-account--compact span { display: none; }
 #root .u1-burger { padding: 8px; border-radius: 8px; color: var(--u1-ink); transition: background-color 0.2s; }
 #root .u1-burger:hover { background: var(--u1-surface); }
 #root .u1-burger svg { display: block; width: 24px; height: 24px; }
@@ -137,6 +141,8 @@
 #root .u1-drawer__foot { display: flex; flex-direction: column; gap: 12px; padding-top: 24px; border-top: 1px solid var(--u1-hair); }
 #root .u1-drawer__book { width: 100%; padding: 14px; border-radius: 999px; background: var(--u1-ink); color: var(--u1-base); font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; text-align: center; transition: transform 0.15s; }
 #root .u1-drawer__book:active { transform: scale(0.95); }
+#root .u1-drawer__account { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; border: 1px solid var(--u1-hair); border-radius: 999px; color: var(--u1-ink); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+#root .u1-drawer__account svg { width: 16px; height: 16px; }
 #root .u1-drawer__sites { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 11px; color: var(--u1-muted); }
 
 /* ------------------------------------------------------------------- Hero */

@@ -107,9 +107,16 @@ function flushAnalyticsQueue(useBeacon: boolean): void {
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body,
     }).then((response) => {
-      if (!response.ok) console.warn(`[Analytics] Events were not stored (HTTP ${response.status}).`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
     }).catch((error: unknown) => {
+      analyticsQueue = [...events, ...analyticsQueue];
       console.warn('[Analytics] Could not store events:', error);
+      if (analyticsFlushTimer === null) {
+        analyticsFlushTimer = window.setTimeout(
+          () => flushAnalyticsQueue(false),
+          ANALYTICS_FLUSH_DELAY_MS
+        );
+      }
     });
   }
   if (analyticsQueue.length > 0) flushAnalyticsQueue(useBeacon);
@@ -222,6 +229,9 @@ class AnalyticsService {
       path: path || (typeof window !== 'undefined' ? window.location.pathname : '/'),
       title: typeof document !== 'undefined' ? document.title : undefined,
       divisionId,
+      siteHost: typeof window !== 'undefined'
+        ? window.location.hostname.toLowerCase().replace(/^www\./, '')
+        : undefined,
       sessionId: this.sessionId,
       metadata: Object.keys(eventMetadata).length > 0 ? eventMetadata : undefined,
     };
@@ -261,6 +271,7 @@ class AnalyticsService {
       title: event.title || '',
       sessionId: event.sessionId,
       divisionId: event.divisionId,
+      siteHost: event.siteHost,
       metadata,
     });
   }

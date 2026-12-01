@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { ChevronDown, Menu, ShoppingBag, X } from 'lucide-react';
 import type { SWSService } from '../../data/swsData';
 import { useCart } from '../../context/CartContext';
+import { DivisionAccountLink } from '../../components/common/DivisionAccountLink';
 import { useDrawerLock } from './hooks';
 import { NAV_PAGES, PAGE_LABELS, SISTER_SITES, pageHref, type PageNav, type SwsPage } from './nav';
 import { siteIdentity } from './site';
@@ -76,6 +77,7 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
               <span>Request a Quote</span>
               <i className="sws-getstarted__dot" aria-hidden="true" />
             </button>
+            <DivisionAccountLink className="sws-iconbtn sws-account" />
             <button type="button" className="sws-iconbtn" onClick={openCart} aria-label={`Open cart, ${totalQuantity} items`}>
               <ShoppingBag aria-hidden="true" />
               {totalQuantity > 0 && <span className="sws-iconbtn__count">{totalQuantity}</span>}
@@ -83,8 +85,8 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
             <button
               type="button"
               className="sws-iconbtn sws-burger"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open menu"
+              onClick={() => setDrawerOpen((open) => !open)}
+              aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={drawerOpen}
               aria-controls="sws-drawer"
             >
@@ -118,6 +120,7 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
           </DrawerGroup>
         </nav>
         <div className="sws-drawer__foot">
+          <DivisionAccountLink className="sws-drawer__account" />
           <button type="button" className="sws-cta sws-cta--block" onClick={() => { closeDrawer(); onQuote(); }}>Request a Quote</button>
         </div>
       </aside>

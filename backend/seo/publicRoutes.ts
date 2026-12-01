@@ -15,7 +15,7 @@ import { CAREERS_PAGE_SEO } from '../../shared/config/careerSeo.js';
 import { getFaqStructuredData, getSwsStructuredData, SWS_BUSINESS, SWS_PRIMARY_HEADING, SWS_SERVICE_AREA_SUMMARY, SWS_SERVICE_HIGHLIGHTS } from '../../shared/data/swsLocalSeo.js';
 import { getSiteFaqStructuredData, SITE_FAQS } from '../../shared/data/siteFaqs.js';
 import { U1_PRIMARY_HEADING, U1_SERVICE_AREA_SUMMARY, U1_SERVICE_HIGHLIGHTS } from '../../shared/data/u1LocalSeo.js';
-import { getCanonicalPublicUrl } from '../../shared/config/divisionSites.js';
+import { getCanonicalPublicUrl, getDivisionSiteUrl } from '../../shared/config/divisionSites.js';
 import { SWS_LANDING_PAGES } from '../../shared/data/swsLandingPages.js';
 import { COMPANY_INFO, OFFICE_LIST } from '../../shared/config/company.js';
 
@@ -53,7 +53,7 @@ function divisionBreadcrumb(key: keyof typeof DIVISION_SEO): Record<string, unkn
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_ORIGIN}/` },
-      { '@type': 'ListItem', position: 2, name: DIVISION_SEO[key].name, item: getCanonicalPublicUrl(`/${key}`, SITE_ORIGIN) },
+      { '@type': 'ListItem', position: 2, name: DIVISION_SEO[key].name, item: getDivisionSiteUrl(key) },
     ],
   };
 }
@@ -69,7 +69,7 @@ function divisionService(key: Exclude<keyof typeof DIVISION_SEO, 'sws'>, type: s
     '@type': type,
     name: DIVISION_SEO[key].name,
     description: DIVISION_SEO[key].description,
-    url: getCanonicalPublicUrl(`/${key}`, SITE_ORIGIN),
+    url: getDivisionSiteUrl(key),
     parentOrganization: { '@id': `${SITE_ORIGIN}/#organization` },
     areaServed: [
       { '@type': 'City', name: 'Trincomalee' },
@@ -112,13 +112,14 @@ const ROUTES: RouteSeo[] = [
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_ORIGIN}/` },
-        { '@type': 'ListItem', position: 2, name: DIVISION_SEO.sws.name, item: getCanonicalPublicUrl('/sws', SITE_ORIGIN) },
-        { '@type': 'ListItem', position: 3, name: page.heading, item: getCanonicalPublicUrl(`/sws/${page.slug}`, SITE_ORIGIN) },
+        { '@type': 'ListItem', position: 2, name: DIVISION_SEO.sws.name, item: getDivisionSiteUrl('sws') },
+        { '@type': 'ListItem', position: 3, name: page.heading, item: getDivisionSiteUrl('sws', `/${page.slug}`) },
       ],
     }],
   })),
   {
     path: '/u1',
+    siteName: 'U1 Studio',
     ogImage: '/assets/og/og-u1.jpg',
     title: DIVISION_SEO.u1.title,
     description: DIVISION_SEO.u1.description,
@@ -129,6 +130,7 @@ const ROUTES: RouteSeo[] = [
   },
   {
     path: '/it',
+    siteName: 'Mahdev IT Solutions',
     title: DIVISION_SEO.it.title,
     description: DIVISION_SEO.it.description,
     heading: 'Mahdev IT Solutions',
@@ -137,14 +139,16 @@ const ROUTES: RouteSeo[] = [
   },
   {
     path: '/travels',
+    siteName: 'Mahdev Travels',
     title: DIVISION_SEO.travels.title,
     description: DIVISION_SEO.travels.description,
     heading: 'Mahdev Travels',
-    intro: 'Bespoke journeys across Sri Lanka, from tea country to wildlife safaris and coastal escapes.',
-    structuredData: [divisionService('travels', 'TravelAgency'), divisionBreadcrumb('travels')],
+    intro: 'Mahdev Travels is preparing curated journeys across Sri Lanka. Contact the team for launch updates.',
+    structuredData: [divisionBreadcrumb('travels')],
   },
   {
     path: '/mart',
+    siteName: 'Mahdev Online Mart',
     title: DIVISION_SEO.mart.title,
     description: DIVISION_SEO.mart.description,
     heading: 'Mahdev Online Mart',

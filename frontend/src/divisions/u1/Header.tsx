@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteHref } from '../../config/divisionSites';
+import { DivisionAccountLink } from '../../components/common/DivisionAccountLink';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { pageHref, useEscape, useScrolled, type U1Page } from './hooks';
 import { siteIdentity } from './site';
@@ -44,10 +45,12 @@ export const Header: React.FC<{ page: U1Page; onBook: () => void }> = ({ page, o
           ))}
         </nav>
         <div className="u1-header__cta">
+          <DivisionAccountLink className="u1-account" />
           <Pill label="Book a Session" size="sm" onClick={onBook} />
         </div>
         <div className="u1-header__mobile">
           <button type="button" className="u1-mini" onClick={onBook}>Book</button>
+          <DivisionAccountLink className="u1-account u1-account--compact" />
           <button
             type="button"
             className="u1-burger"
@@ -70,6 +73,7 @@ export const Header: React.FC<{ page: U1Page; onBook: () => void }> = ({ page, o
           ))}
         </nav>
         <div className="u1-drawer__foot">
+          <DivisionAccountLink className="u1-drawer__account" />
           <button
             type="button"
             className="u1-drawer__book"

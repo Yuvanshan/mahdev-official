@@ -34,9 +34,9 @@ export const DIVISION_SEO = {
   },
   travels: {
     name: 'Mahdev Travels',
-    title: 'Mahdev Travels – Sri Lanka Tours from Trincomalee & Colombo',
+    title: 'Mahdev Travels – Coming Soon | Mahdev Group',
     description:
-      'Private tours, rail journeys, wildlife safaris, airport transfers and tailored holidays across Sri Lanka by Mahdev Travels, from Trincomalee and Colombo.',
+      'Mahdev Travels is preparing private tours, rail journeys, wildlife safaris, airport transfers and tailored holidays across Sri Lanka. Contact Mahdev in Trincomalee or Colombo for launch updates.',
   },
   mart: {
     name: 'Mahdev Online Mart',

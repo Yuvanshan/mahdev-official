@@ -27,6 +27,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const { siteSettings, companySettings } = useFirestoreDataContext();
   const { theme: seasonalTheme } = useSeasonalTheme();
   const [imgError, setImgError] = useState(false);
+  const [fallbackLogoError, setFallbackLogoError] = useState(false);
   const [liveLogoUrl, setLiveLogoUrl] = useState<string>('');
   const [resolvedSeasonalLogo, setResolvedSeasonalLogo] = useState('');
 
@@ -143,11 +144,11 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   // Reset imgError whenever uploaded logo source changes
   useEffect(() => {
     setImgError(false);
+    setFallbackLogoError(false);
   }, [uploadedLogo]);
 
-  const hasValidUploadedImage = Boolean(
-    uploadedLogo && uploadedLogo !== '' && !imgError
-  );
+  const displayLogo = imgError && uploadedLogo !== '/logo.png' ? '/logo.png' : uploadedLogo;
+  const hasValidUploadedImage = Boolean(displayLogo && !(imgError && fallbackLogoError));
 
   const sizeStyles = {
     sm: {
@@ -212,7 +213,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         // 1. Live Uploaded Logo from Admin Portal (Firestore) or default uploaded PNG
         <div className="flex items-center gap-2.5">
           <OptimizedImage
-            src={uploadedLogo}
+            src={displayLogo}
             alt={brandName}
             optimizedWidth={640}
             sizes="(max-width: 640px) 140px, 240px"
@@ -220,7 +221,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             decoding="async"
             className={`${currentSize.imgHeight} w-auto max-w-[340px] sm:max-w-[420px] object-contain transition-transform duration-200 group-hover:scale-[1.02] filter drop-shadow-xs`}
             
-            onError={() => setImgError(true)}
+            onError={() => {
+              if (imgError) setFallbackLogoError(true);
+              else setImgError(true);
+            }}
           />
           {divisionLabel && (
             <span

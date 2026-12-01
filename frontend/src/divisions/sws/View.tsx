@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { MessageCircle } from 'lucide-react';
 import { SEOHead } from '../../components/layout/SEOHead';
 import { SWSBookingModal } from '../../components/sws/SWSBookingModal';
 import { SWSServiceDetailModal } from '../../components/sws/SWSServiceDetailModal';
@@ -19,8 +18,8 @@ import { GalleryPage } from './GalleryPage';
 import { RentalsPage } from './RentalsPage';
 import { AboutPage, ContactPage } from './InfoPages';
 import { useSwsPage } from './hooks';
-import { getDivisionWhatsAppUrl } from '../../utils/whatsapp';
 import { divisionSeo } from './seo';
+import { SWSBottomNavigation } from './SWSBottomNavigation';
 import './sws.css';
 import './sws-home.css';
 import './sws-listing.css';
@@ -109,7 +108,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
   const quote = () => handleRequestQuote();
 
   return (
-    <div className="sws2 sws-site min-h-screen w-full flex flex-col" data-page={page}>
+    <div className={`sws2 sws-site min-h-screen w-full flex flex-col${divisionLoadErrors.sws ? ' sws2--load-error' : ''}`} data-page={page}>
       <SEOHead
         title={landing?.title ?? divisionSeo.title}
         description={landing?.description ?? divisionSeo.description}
@@ -120,7 +119,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
 
       <main id="sws-main" className="flex-1">
         {divisionLoadErrors.sws && (
-          <div className="sws-container" style={{ position: 'fixed', top: '7.5rem', left: 0, right: 0, zIndex: 65 }}>
+          <div className="sws-container sws-load-notice" style={{ position: 'fixed', top: '7.5rem', left: 0, right: 0, zIndex: 65 }}>
             <div role="status" aria-live="polite" className="sws-note">
               <span>Showing saved SWS examples while live content reconnects.</span>
               <button type="button" className="sws-btn" onClick={() => void loadDivisionData('sws', true)}>Retry update</button>
@@ -157,9 +156,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
 
       <Footer />
 
-      <a className="sws-whatsapp" href={getDivisionWhatsAppUrl('sws')} target="_blank" rel="noopener noreferrer" aria-label="Chat with SWS on WhatsApp (opens in a new tab)">
-        <MessageCircle aria-hidden="true" />
-      </a>
+      <SWSBottomNavigation />
 
       <SWSServiceDetailModal
         service={detailService}

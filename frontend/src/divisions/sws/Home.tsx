@@ -9,7 +9,8 @@ import { WhySection } from './WhySection';
 import { siteIdentity } from './site';
 import { pageHref } from './nav';
 
-export const HERO_IMAGE = '/assets/hero_main_poster.webp';
+export const HERO_IMAGE = '/assets/hero_landing_poster.webp';
+const DEFAULT_HERO_VIDEO = '/assets/hero_landing.mp4?v=4';
 
 interface HomeProps {
   services: SWSService[];
@@ -23,13 +24,14 @@ export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }
   const statementImage = services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
   const hero = useSwsHero();
   const heroImage = hero.imageUrl || HERO_IMAGE;
+  const heroVideo = hero.videoUrl || (hero.imageOnly ? '' : DEFAULT_HERO_VIDEO);
 
   return (
     <>
       <section className="sws-hero">
         <div className="sws-hero__bg" aria-hidden="true">
-          {hero.videoUrl
-            ? <HeroVideoBackground videoUrl={hero.videoUrl} posterImageUrl={heroImage} title="" />
+          {heroVideo
+            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="" />
             : <img src={heroImage} alt="" fetchPriority="high" decoding="async" />}
         </div>
         <div className="sws-container sws-hero__wrap">

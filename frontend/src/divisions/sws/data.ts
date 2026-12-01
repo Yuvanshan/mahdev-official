@@ -15,6 +15,17 @@ type Loose = Record<string, unknown>;
 const loose = (value: unknown): Loose => (value && typeof value === 'object' ? value : {}) as Loose;
 const text = (value: unknown, fallback = ''): string => (typeof value === 'string' && value ? value : fallback);
 
+const swsCopy = (value: string): string => value.trim()
+  .replace(/\benterence\b/gi, (word) => word[0] === word[0].toUpperCase() ? 'Entrance' : 'entrance')
+  .replace(/\bcolots\b/gi, (word) => word[0] === word[0].toUpperCase() ? 'Colours' : 'colours')
+  .replace(/\bamd(?=\s+welcome board)/gi, 'and')
+  .replace(/\bbalck\b/gi, (word) => word[0] === word[0].toUpperCase() ? 'Black' : 'black')
+  .replace(/^whit fench$/i, 'White Fence')
+  .replace(/^mini arch white\s*\/\s*color$/i, 'Mini Arch (white / colour)')
+  .replace(/^mini round arch$/i, 'Mini Round Arch')
+  .replace(/^wedding couch rent$/i, 'Wedding Couch Rental')
+  .trim();
+
 const FALLBACK_SERVICE_FEATURES = ['Professional Consultation', 'Dedicated Stage Crew'];
 
 /** Live SWS services from the admin portal (admin order, newest first), else the saved examples. */
@@ -31,23 +42,24 @@ export function useSwsServices(): SWSService[] {
       const extra = loose(s);
       const price = getServiceStartingPrice(extra);
       const images = getImageSourceCandidates(s.images, s.imageUrl, extra.image, extra.galleryImages, extra.media);
+      const specs = (extra.specs as SWSService['specs']) || [];
       return {
         id: s.id,
-        imageAlt: text(extra.imageAlt) || undefined,
+        imageAlt: swsCopy(text(extra.imageAlt)) || undefined,
         pagePath: servicePagePath(s),
-        name: s.name,
-        category: text(s.category || extra.categoryId, 'General') as SWSService['category'],
-        tagline: text(extra.tagline) || s.description?.slice(0, 60) || '',
-        description: s.description || '',
-        detailedDescription: text(extra.detailedDescription) || s.description || '',
+        name: swsCopy(s.name),
+        category: swsCopy(text(s.category || extra.categoryId, 'General')) as SWSService['category'],
+        tagline: swsCopy(text(extra.tagline) || s.description?.slice(0, 60) || ''),
+        description: swsCopy(s.description || ''),
+        detailedDescription: swsCopy(text(extra.detailedDescription) || s.description || ''),
         startingPrice: price !== null ? formatCurrency(price, 'LKR') : '',
         price,
-        priceNote: text(extra.priceNote, 'Customized to event scale'),
+        priceNote: swsCopy(text(extra.priceNote, 'Customized to event scale')),
         imageUrl: images[0] || '',
         gallery: images.slice(0, 5),
-        features: s.features || FALLBACK_SERVICE_FEATURES,
-        specs: (extra.specs as SWSService['specs']) || [],
-        badge: s.badge || 'Featured Service',
+        features: (s.features || FALLBACK_SERVICE_FEATURES).map(swsCopy),
+        specs: specs.map(({ label, value }) => ({ label: swsCopy(label), value: swsCopy(value) })),
+        badge: swsCopy(s.badge || 'Featured Service'),
       };
     });
   }, [raw]);
@@ -56,6 +68,7 @@ export function useSwsServices(): SWSService[] {
 export interface SwsHero {
   imageUrl: string;
   videoUrl: string;
+  imageOnly: boolean;
 }
 
 /**
@@ -67,19 +80,20 @@ export function useSwsHero(): SwsHero {
   return useMemo<SwsHero>(() => {
     const record = (divisions || []).find((d) =>
       isSameDivision(d.id, 'sws') || isSameDivision(d.slug, 'sws') || isSameDivision(text(loose(d).divisionKey), 'sws'));
-    if (!record) return { imageUrl: '', videoUrl: '' };
+    if (!record) return { imageUrl: '', videoUrl: '', imageOnly: false };
     const extra = loose(record);
     const media = loose(extra.heroMedia);
     if (text(media.url)) {
       return media.type === 'video'
-        ? { videoUrl: text(media.url), imageUrl: text(media.poster) }
-        : { videoUrl: '', imageUrl: text(media.url) };
+        ? { videoUrl: text(media.url), imageUrl: text(media.poster), imageOnly: false }
+        : { videoUrl: '', imageUrl: text(media.url), imageOnly: true };
     }
     const nested = loose(extra.hero);
     const isImageOnly = extra.heroMediaType === 'image';
     return {
       videoUrl: isImageOnly ? '' : text(extra.heroVideoUrl) || text(extra.videoUrl) || text(nested.videoUrl),
       imageUrl: text(extra.heroImageUrl) || text(extra.defaultImageUrl) || text(nested.imageUrl) || text(extra.imageUrl),
+      imageOnly: isImageOnly,
     };
   }, [divisions]);
 }
@@ -112,12 +126,12 @@ export function useSwsRentals(): SWSRentalItem[] {
         const images = getImageSourceCandidates(p.imageUrl, p.images, p.galleryImages, extra.image, extra.media);
         return {
           id: p.id,
-          imageAlt: text(extra.imageAlt) || undefined,
-          name: p.name,
-          category: text(extra.rentalCategory, 'seating') as RentalCategory,
-          categoryLabel: text(extra.categoryLabel, 'Equipment & Rentals'),
-          tagline: p.shortDescription || p.description?.slice(0, 60) || '',
-          description: p.description || '',
+          imageAlt: swsCopy(text(extra.imageAlt)) || undefined,
+          name: swsCopy(p.name),
+          category: swsCopy(text(extra.rentalCategory, 'seating')) as RentalCategory,
+          categoryLabel: swsCopy(text(extra.categoryLabel, 'Equipment & Rentals')),
+          tagline: swsCopy(p.shortDescription || p.description?.slice(0, 60) || ''),
+          description: swsCopy(p.description || ''),
           dailyRate: typeof p.price === 'number'
             ? `${formatCurrency(p.price, 'LKR')}/day`
             : String(p.price || 'Rs. 50/day').replace(/\bUSD\b|\$/gi, 'Rs.'),
@@ -127,9 +141,9 @@ export function useSwsRentals(): SWSRentalItem[] {
           minOrderQuantity: 1,
           imageUrl: images[0] || '',
           gallery: images,
-          features: specLines(extra.specifications),
+          features: specLines(extra.specifications).map(swsCopy),
           specs: [],
-          badge: text(extra.badge) || undefined,
+          badge: swsCopy(text(extra.badge)) || undefined,
           popular: !!extra.isFeatured,
         };
       });
@@ -152,15 +166,17 @@ export function useSwsGallery(): SWSGalleryItem[] {
         : single ? [single] : [];
       return {
         id: item.id,
-        imageAlt: text(extra.imageAlt) || undefined,
-        title: item.title,
-        category: category as SWSGalleryItem['category'],
+        imageAlt: swsCopy(text(extra.imageAlt)) || undefined,
+        title: swsCopy(item.title),
+        category: swsCopy(category) as SWSGalleryItem['category'],
         imageUrl: images[0] || single,
         images,
-        location: branchLocationTag(text(extra.location)),
+        location: branchLocationTag(swsCopy(text(extra.location))),
         year: !year || year === '2024' ? '2026' : year,
-        description: text(extra.description || extra.caption),
-        tags: Array.isArray(extra.tags) ? (extra.tags as string[]) : [category],
+        description: swsCopy(text(extra.description || extra.caption)),
+        tags: Array.isArray(extra.tags)
+          ? extra.tags.filter((tag): tag is string => typeof tag === 'string').map(swsCopy)
+          : [swsCopy(category)],
         price: item.price,
       };
     });

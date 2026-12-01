@@ -29,6 +29,7 @@ export interface AnalyticsEvent {
   path: string;
   title?: string;
   divisionId?: string;
+  siteHost?: string;
   sessionId: string;
   metadata?: Record<string, any>;
 }
