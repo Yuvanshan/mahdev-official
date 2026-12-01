@@ -27,14 +27,14 @@ export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }
   const statementImage = services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
   const hero = useSwsHero();
   const heroImage = hero.imageUrl || HERO_IMAGE;
-  const heroVideo = hero.videoUrl || (hero.imageOnly ? '' : DEFAULT_HERO_VIDEO);
+  const heroVideo = DEFAULT_HERO_VIDEO;
 
   return (
     <>
       <section className="sws-hero">
         <div className="sws-hero__bg" aria-hidden="true">
           {heroVideo
-            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="" />
+            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="" disableOnMobile={false} />
             : <OptimizedImage src={heroImage} alt="" fetchPriority="high" loading="eager" decoding="async" sizes="100vw" />}
         </div>
         <div className="sws-container sws-hero__wrap">

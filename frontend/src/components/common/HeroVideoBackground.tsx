@@ -13,6 +13,7 @@ interface HeroVideoBackgroundProps {
   className?: string;
   onVideoReady?: () => void;
   enableAutomaticAudio?: boolean;
+  disableOnMobile?: boolean;
 }
 
 // Global safety guard ensuring onVideoReady identifier is never undefined across browser contexts or iframe messages
@@ -47,6 +48,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
   className = '',
   onVideoReady,
   enableAutomaticAudio = false,
+  disableOnMobile = true,
 }) => {
   const [videoFailed, setVideoFailed] = useState(false);
   const [isVideoReady, setIsVideoReady] = useState(false);
@@ -155,7 +157,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
   const saveData = typeof navigator !== 'undefined' && Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
   const hasVideo = Boolean(
     !prefersReducedMotion &&
-      !isMobileViewport &&
+      (!disableOnMobile || !isMobileViewport) &&
       !saveData &&
       !videoFailed &&
       (trimmedVideo || resolvedSrc) &&
