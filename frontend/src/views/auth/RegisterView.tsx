@@ -26,6 +26,7 @@ import { CANONICAL_SITE_ORIGIN } from '../../config/site';
 import { GoogleSignInButton } from '../../components/auth/GoogleSignInButton';
 import { postSignInPath } from '../../utils/profileCompletion';
 import type { CustomerUser } from '../../types/customer';
+import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteForHost } from '../../config/divisionSites';
 
 interface RegisterViewProps {
   onNavigate: (path: string) => void;
@@ -40,6 +41,13 @@ const formatDate = (iso: string) =>
 
 export const RegisterView: React.FC<RegisterViewProps> = ({ onNavigate, redirectPath = '/account' }) => {
   const { register, user, isAuthenticated, consumeRedirectError } = useAuth();
+  const divisionId = typeof window !== 'undefined'
+    ? getDivisionSiteForHost(window.location.hostname) ||
+      DIVISION_SITE_IDS.find((id) =>
+        window.location.pathname === `/${id}` || window.location.pathname.startsWith(`/${id}/`)
+      )
+    : undefined;
+  const isSwsDivision = divisionId === 'sws';
   // Email registration shows its own success screen; only other sign-ins move on automatically.
   const emailRegistrationStarted = useRef(false);
   const hasNavigated = useRef(false);
@@ -176,9 +184,11 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onNavigate, redirect
   return (
     <>
       <SEOHead
-        title="Create Account"
-        description="Create your Mahdev account to book events, studio shoots, IT services and travel, and to track Mahdev Mart orders."
-        canonicalUrl={`${CANONICAL_SITE_ORIGIN}/register`}
+        title={isSwsDivision ? 'Create Account | SWS Event Management' : 'Create Account'}
+        description={isSwsDivision
+          ? 'Create an SWS Event Management account to manage event enquiries, bookings and your account details.'
+          : 'Create your Mahdev account to book events, studio shoots, IT services and travel, and to track Mahdev Mart orders.'}
+        canonicalUrl={`${isSwsDivision ? DIVISION_SITE_BRANDING.sws.domain : CANONICAL_SITE_ORIGIN}/register`}
       />
       <AuthShell
         icon={step === 'done' ? <BadgeCheck className="h-6 w-6" /> : <UserPlus className="h-6 w-6" />}
@@ -426,7 +436,7 @@ export const RegisterView: React.FC<RegisterViewProps> = ({ onNavigate, redirect
                       <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#861F31] underline">
                         Privacy Policy
                       </a>
-                      , including how Mahdev stores my NIC details.
+                      , including how {isSwsDivision ? 'MAHDEV Pvt Ltd, the operator of SWS Event Management, handles' : 'Mahdev stores'} my NIC details.
                     </span>
                   </label>
                   {fieldErrors.agreeToTerms && <p className="mt-1 text-xs font-medium text-rose-600">{fieldErrors.agreeToTerms}</p>}

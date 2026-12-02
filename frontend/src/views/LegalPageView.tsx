@@ -80,6 +80,171 @@ const POLICY_METADATA: Record<
   },
 };
 
+const NON_SWS_POLICY_SECTIONS = new Set([
+  'Photography and Studio Services',
+  'IT and Software Services',
+  'Travel Services',
+  'Online Mart Products',
+  'Delivery and Collection',
+  'U1 Studio Refunds and Cancellations',
+  'IT and Software Project Refunds',
+  'MAHDEV Travels Refunds and Cancellations',
+  'MAHDEV Online Mart Returns and Refunds',
+]);
+
+function scopeSwsLegalSection(section: LegalSection, policyType: LegalPolicyType): LegalSection {
+  if (policyType === 'terms' && section.heading === 'About MAHDEV Pvt Ltd') {
+    return {
+      ...section,
+      heading: 'About SWS Event Management',
+      content: [
+        'SWS Event Management is operated by MAHDEV Pvt Ltd and provides event planning, decoration, rentals and related event services.',
+        'The services, prices, availability and conditions applicable to an event are set out in the relevant quotation or booking confirmation.',
+      ],
+    };
+  }
+
+  let skipOnlineMart = false;
+  let skipNonSwsPaymentTerms = false;
+  let skipOtherServiceTerms = false;
+  const content = section.content.flatMap((originalLine) => {
+    let line = originalLine;
+    if (policyType === 'privacy' && section.heading === 'Introduction' && line.startsWith('These policies apply to the MAHDEV Pvt Ltd website')) {
+      return ['This policy applies to SWS Event Management, a division of MAHDEV Pvt Ltd, and personal information processed in connection with SWS event, decoration, rental and related services.'];
+    }
+
+    if (policyType === 'cookie' && section.heading === 'Introduction') {
+      line = line.replace(
+        /This Cookie Policy explains how .*? may use cookies and similar technologies on its website\./,
+        'This Cookie Policy explains how SWS Event Management, a division of MAHDEV Pvt Ltd, may use cookies and similar technologies on its website.',
+      );
+    }
+
+    if (policyType === 'privacy' && section.heading === 'Information We Collect') {
+      if (line === '### Online Mart information') {
+        skipOnlineMart = true;
+        return [];
+      }
+      if (line === '### Account information') skipOnlineMart = false;
+      if (skipOnlineMart) return [];
+      line = line
+        .replace('For event management, photography, travel and other services', 'For SWS event management, decoration, rentals and related services')
+        .replace('Information necessary to arrange accommodation, transport or other travel services.', 'Information necessary to arrange event equipment transport or rental collection, where applicable.');
+      if (/travel services|Online Mart|U1 Studio|MAHDEV IT|MAHDEV Travels/i.test(line)) return [];
+    }
+
+    if (policyType === 'privacy' && section.heading === 'How We Use Personal Information') {
+      if (/process orders and arrange deliveries|travel, software and other services/i.test(line)) return [];
+      line = line.replace('Provide photography, event, travel, software and other services.', 'Provide SWS event, decoration, rental and related services.');
+      line = line.replace('delivery updates', 'event and booking updates');
+    }
+
+    if (policyType === 'privacy' && ['Google Services and Other Third Parties', 'Sharing Personal Information'].includes(section.heading)) {
+      if (/Travel operators|accommodation providers|travel bookings|Courier companies/i.test(line)) return [];
+    }
+
+    if (policyType === 'terms' && section.heading === 'Payments') {
+      if (line.startsWith('### ')) {
+        skipNonSwsPaymentTerms = line !== '### Event management';
+        return skipNonSwsPaymentTerms ? [] : [line];
+      }
+      if (skipNonSwsPaymentTerms) return [];
+    }
+
+    if (policyType === 'terms' && section.heading === 'Service-Specific Booking Terms') {
+      if (line === '### SWS Event Management') {
+        skipOtherServiceTerms = false;
+        return [line];
+      }
+      if (line.startsWith('### ')) {
+        skipOtherServiceTerms = true;
+        return [];
+      }
+      if (skipOtherServiceTerms) return [];
+    }
+
+    if (policyType === 'terms' && section.heading === 'Bookings and Confirmation' && line.startsWith('For travel services,')) return [];
+    if (policyType === 'terms') {
+      line = line
+        .replace('These Terms and Conditions govern your access to and use of the MAHDEV Pvt Ltd website and the products and services offered through it.', 'These Terms and Conditions govern your use of the SWS Event Management website and event services operated by MAHDEV Pvt Ltd.')
+        .replace('placing an order or confirming a booking', 'confirming an event booking')
+        .replace('A booking becomes confirmed when MAHDEV accepts the booking', 'A booking becomes confirmed when SWS Event Management accepts the booking')
+        .replace('correct delivery addresses and service locations', 'accurate event venues and service locations')
+        .replace('additional products', 'additional event materials or equipment')
+        .replace('For travel services, customers must provide accurate passenger, travel-date and destination information.', '');
+    }
+
+    if (policyType === 'refund' && section.heading === 'Purpose') {
+      line = line
+        .replace('This policy explains how cancellations, refunds, returns and replacements are handled for products and services offered by MAHDEV Pvt Ltd.', 'This policy explains how cancellations and refunds are handled for SWS Event Management bookings and related event services.')
+        .replace('Different rules apply to event management, studio services, IT projects, travel bookings and online purchases.', 'The applicable terms depend on the event booking, work completed, costs incurred and applicable law.');
+    }
+
+    if (policyType === 'refund') {
+      line = line
+        .replace('booking reference or order number', 'booking reference')
+        .replace('materials purchased specifically for the event', 'event materials purchased specifically for the booking')
+        .replace('materials purchased specifically for an order', 'event materials purchased specifically for the booking');
+    }
+
+    return line.trim() ? [line] : [];
+  });
+
+  const subsections = section.subsections?.filter(({ title, text }) =>
+    !/U1 Studio|MAHDEV IT|MAHDEV Travels|Online Mart/i.test(`${title} ${text}`)
+  );
+  return { ...section, content, ...(subsections ? { subsections } : {}) };
+}
+
+function scopeSwsLegalDocument(doc: LegalDocument, policyType: LegalPolicyType): LegalDocument {
+  const subtitleByPolicy: Partial<Record<LegalPolicyType, string>> = {
+    terms: 'Terms for SWS Event Management bookings and event services, operated by MAHDEV Pvt Ltd.',
+    privacy: 'How SWS Event Management, a division of MAHDEV Pvt Ltd, handles personal information.',
+    refund: 'How cancellations and refunds are handled for SWS Event Management bookings.',
+    shipping: 'Delivery, setup and collection arrangements for SWS event services and rental items.',
+    cookie: 'How cookies and similar technologies are used on the SWS Event Management website.',
+  };
+
+  if (policyType === 'shipping') {
+    return {
+      ...doc,
+      title: 'Event Delivery and Setup',
+      subtitle: subtitleByPolicy.shipping!,
+      sections: [{
+        id: 'sws-event-delivery',
+        number: 1,
+        heading: 'Event delivery, setup and collection',
+        content: [
+          'This page covers delivery, setup and collection arrangements for SWS Event Management event services and rental items.',
+          'Any transport, setup, dismantling, collection, charges and venue-access requirements are set out in the applicable quotation or booking confirmation.',
+          'Customers should provide accurate venue details and ensure agreed access and permissions are available.',
+          'For a specific booking, the written quotation and booking confirmation set out the applicable arrangements. Contact SWS Event Management if you need clarification.',
+        ],
+        order: 1,
+      }],
+    };
+  }
+
+  const excludedSections = new Set(NON_SWS_POLICY_SECTIONS);
+  if (policyType === 'terms') {
+    excludedSections.add('Photography and Studio Services');
+    excludedSections.add('IT and Software Services');
+    excludedSections.add('Travel Services');
+    excludedSections.add('Online Mart Products');
+    excludedSections.add('Delivery and Collection');
+  }
+
+  const sections = doc.sections
+    .filter((section) => !excludedSections.has(section.heading))
+    .map((section) => scopeSwsLegalSection(section, policyType));
+
+  return {
+    ...doc,
+    subtitle: subtitleByPolicy[policyType] || doc.subtitle,
+    sections,
+  };
+}
+
 export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavigate }) => {
   const [legalDoc, setLegalDoc] = useState<LegalDocument | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -97,6 +262,15 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
     : undefined;
   const divisionBrand = divisionId ? DIVISION_SITE_BRANDING[divisionId] : undefined;
   const docId = meta.docId;
+  const policyName = divisionId === 'sws' && policyType === 'shipping' ? 'Event Delivery & Setup' : meta.name;
+  const policyRefCode = divisionId === 'sws' ? meta.refCode.replace(/^MDV-/, 'SWS-') : meta.refCode;
+  const swsSeoDescriptions: Partial<Record<LegalPolicyType, string>> = {
+    terms: 'Terms for SWS Event Management bookings and event services, operated by MAHDEV Pvt Ltd.',
+    privacy: 'How SWS Event Management, a division of MAHDEV Pvt Ltd, handles personal information.',
+    refund: 'How cancellations and refunds are handled for SWS Event Management bookings.',
+    shipping: 'Delivery, setup and collection arrangements for SWS event services and rental items.',
+    cookie: 'How cookies and similar technologies are used on the SWS Event Management website.',
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -108,7 +282,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
       .getLegalDocument(docId, false, navigation?.type === 'reload')
       .then((doc) => {
         if (isMounted) {
-          setLegalDoc(doc);
+          setLegalDoc(divisionId === 'sws' ? scopeSwsLegalDocument(doc, policyType) : doc);
           setIsLoading(false);
           setHasError(false);
         }
@@ -123,7 +297,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
     return () => {
       isMounted = false;
     };
-  }, [docId, policyType]);
+  }, [docId, divisionId, policyType]);
 
   // Scroll spy for active section highlight
   useEffect(() => {
@@ -180,8 +354,12 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
   return (
     <div className={`legal-page legal-page--${divisionId || 'mahdev'} pt-4 sm:pt-6 pb-20 ${isSwsLegalPage ? 'sws-route-surface' : 'bg-slate-50'} min-h-screen text-slate-900 font-sans`}>
       <SEOHead
-        title={divisionBrand ? `${meta.name} | ${divisionBrand.legalName}` : meta.seoTitle}
-        description={divisionBrand ? `${meta.name} for ${divisionBrand.legalName}. ${meta.seoDescription}` : meta.seoDescription}
+        title={divisionBrand ? `${policyName} | ${divisionBrand.legalName}` : meta.seoTitle}
+        description={divisionId === 'sws'
+          ? swsSeoDescriptions[policyType] || `Policies for ${divisionBrand?.legalName}.`
+          : divisionBrand
+            ? `${meta.name} for ${divisionBrand.legalName}. ${meta.seoDescription}`
+            : meta.seoDescription}
         canonicalUrl={`${divisionBrand?.domain || CANONICAL_SITE_ORIGIN}${meta.route}`}
       />
 
@@ -206,7 +384,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
               <ChevronRight className="w-3.5 h-3.5" />
               <span>Legal Governance</span>
               <ChevronRight className="w-3.5 h-3.5" />
-              <span className="text-slate-900">{meta.name}</span>
+              <span className="text-slate-900">{policyName}</span>
             </div>
 
             {/* Quick Policy Switcher Rail */}
@@ -226,7 +404,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                       }`}
                     >
-                      {item.name}
+                      {divisionId === 'sws' && type === 'shipping' ? 'Event Delivery & Setup' : item.name}
                     </button>
                   );
                 })}
@@ -237,7 +415,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs font-mono text-slate-500">{meta.refCode}</span>
+                  <span className="text-xs font-mono text-slate-500">{policyRefCode}</span>
                   {legalDoc?.version && (
                     <span className="text-xs font-mono text-slate-500">
                       • Version {legalDoc.version}
@@ -246,7 +424,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
                 </div>
 
                 <H1 className="text-slate-900 text-3xl sm:text-4xl lg:text-5xl font-display font-bold tracking-tight">
-                  {divisionBrand ? `${meta.name} | ${divisionBrand.legalName}` : legalDoc?.title || meta.name}
+                  {divisionBrand ? `${policyName} | ${divisionBrand.legalName}` : legalDoc?.title || policyName}
                 </H1>
 
                 <p className="text-sm sm:text-base text-slate-600 mt-2 font-medium max-w-3xl">
@@ -307,7 +485,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
         {isLoading ? (
           <div
             role="status"
-            aria-label={`Loading ${meta.name}`}
+            aria-label={`Loading $            {policyName}`}
             aria-busy="true"
             className={`grid grid-cols-1 lg:grid-cols-12 gap-8${isSwsLegalPage ? '' : ' animate-pulse'}`}
           >
@@ -526,10 +704,10 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
               <div className="p-6 bg-slate-100/80 rounded-2xl border border-slate-200 text-xs text-slate-600 space-y-2">
                 <div className="flex items-center gap-2 text-slate-900 font-bold">
                   <ShieldCheck className="w-4 h-4 text-blue-600" />
-                  <span>MAHDEV Pvt Ltd — Website Policies and Customer Terms</span>
+                  <span>{divisionId === 'sws' ? 'SWS Event Management — policies by MAHDEV Pvt Ltd' : 'MAHDEV Pvt Ltd — Website Policies and Customer Terms'}</span>
                 </div>
                 <p>
-                  Questions about this document can be sent to info.mahdev.lk@gmail.com or 075 092 8078 / 076 898 8970. Document Ref: {meta.refCode}
+                  Questions about this document can be sent to info.mahdev.lk@gmail.com or 075 092 8078 / 076 898 8970. Document Ref: {policyRefCode}
                 </p>
               </div>
             </section>

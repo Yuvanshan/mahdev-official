@@ -1,6 +1,5 @@
 // Reads one place's rating and (up to 5) reviews from the Google Places API (New).
 // Shared by the admin sync endpoint and the public live-reviews endpoint.
-import { COMPANY_INFO } from '../../../shared/config/company.js';
 
 // Google Place IDs are URL-safe base64-like strings (e.g. "ChIJ..."). Reject anything else
 // so the value can never change the Google API path.
@@ -76,8 +75,8 @@ export type Branch = 'trincomalee' | 'colombo';
 // Short names work better than full street addresses. Check the result on the first sync;
 // set GOOGLE_PLACE_ID_TRINCOMALEE / GOOGLE_PLACE_ID_COLOMBO to pin an exact profile.
 const SEARCH_QUERIES: Record<Branch, string[]> = {
-  trincomalee: ['SWS Event Management Trincomalee', 'SWS Events Trincomalee', `${COMPANY_INFO.legalName} Trincomalee`],
-  colombo: [`${COMPANY_INFO.legalName} Colombo`, 'SWS Event Management Colombo', 'Mahdev Kotahena Colombo 13'],
+  trincomalee: ['SWS Event Management Trincomalee', 'SWS Events Trincomalee'],
+  colombo: ['SWS Event Management Colombo', 'SWS Events Colombo'],
 };
 
 const resolvedIds = new Map<Branch, string>();

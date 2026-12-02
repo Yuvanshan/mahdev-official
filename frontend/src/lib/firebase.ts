@@ -20,19 +20,22 @@ import { db } from './tursoFirestore';
 import { initAppCheck, getAppCheckAttestationToken } from './appCheck';
 import { CANONICAL_SITE_HOST } from '../config/site';
 import { clientEnv } from '../config/env';
+import { DIVISION_SITE_BRANDING } from '../../../shared/config/divisionSites';
 
 export const activeDatabaseName = clientEnv.databaseName || 'Not configured';
 
 /**
- * On the live site, sign-in pages are served from the site's own domain (vercel.json
- * proxies /__/auth/* to Firebase), so the Google window and email links show the
- * website's address instead of the Firebase project's, and the sign-in window can
- * hand its result back (browsers block that across different domains). Preview and
- * local builds keep Firebase's default domain, which Google already accepts.
+ * On the live Mahdev and SWS sites, sign-in uses the site's own domain (vercel.json
+ * proxies /__/auth/* to Firebase) instead of exposing the Firebase project's domain.
+ * Preview and local builds keep Firebase's configured domain.
  */
 function resolveAuthDomain(): string {
   const configured = clientEnv.firebase.authDomain;
-  if (typeof window !== 'undefined' && window.location.host === CANONICAL_SITE_HOST) return CANONICAL_SITE_HOST;
+  if (typeof window !== 'undefined') {
+    const host = window.location.host;
+    const swsHost = new URL(DIVISION_SITE_BRANDING.sws.domain).host;
+    if (host === CANONICAL_SITE_HOST || host === swsHost) return host;
+  }
   return configured;
 }
 

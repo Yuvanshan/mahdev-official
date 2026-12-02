@@ -242,7 +242,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
                   variant="outline"
                   size="sm"
                   onClick={() => browseToPage('services')}
-                  className="text-xs"
+                  className="text-xs sws-cart-browse-button"
                 >
                   Browse Services
                 </Button>
@@ -251,7 +251,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
                     variant="outline"
                     size="sm"
                     onClick={() => browseToPage('rentals')}
-                    className="text-xs"
+                    className="text-xs sws-cart-browse-button"
                   >
                     Browse Rentals
                   </Button>
@@ -260,7 +260,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
                   variant="outline"
                   size="sm"
                   onClick={() => browseToPage('gallery')}
-                  className="text-xs"
+                  className="text-xs sws-cart-browse-button"
                 >
                   Browse Gallery
                 </Button>
@@ -428,7 +428,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Enter Promo Code (e.g. MAHDEV2026)"
+                    placeholder={isSwsDivision ? 'Enter Promo Code' : 'Enter Promo Code (e.g. MAHDEV2026)'}
                     className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300 uppercase font-mono tracking-wider focus:outline-none focus:ring-1 focus:ring-[#861F31] bg-white"
                   />
                   <Button type="submit" variant="secondary" size="sm" className="text-xs">
@@ -448,7 +448,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
               )}
 
               {/* Quick Coupon Suggestions */}
-              {!appliedCoupon && (
+              {!appliedCoupon && !isSwsDivision && (
                 <div className="hidden sm:flex items-center gap-1.5 text-[10px] text-slate-500 overflow-x-auto pb-0.5">
                   <span className="shrink-0 text-slate-400 font-medium">Try:</span>
                   <button

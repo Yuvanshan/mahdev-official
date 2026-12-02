@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Baby, Building2, Cake, Clock, Flower2, Heart, MapPin, MessageCircle, PartyPopper, Phone, Sparkles } from 'lucide-react';
 import { SectionContainer } from '../ui/SectionContainer';
 import { H2, Body } from '../ui/Heading';
@@ -9,14 +9,16 @@ import { usePageFaqs } from '../../hooks/usePageFaqs';
 
 /**
  * Local search section for /sws: keyword service headings, the exact business
- * name/address/phone from the Google Business Profile, an embedded map of the
- * Trincomalee pin and the FAQs (the same list feeds the page's FAQPage data, which must match what is visible). Content comes from src/data/swsLocalSeo.ts,
+ * name/address/phone from the Google Business Profile, selectable maps for
+ * both offices and the FAQs (the same list feeds the page's FAQPage data, which must match what is visible). Content comes from src/data/swsLocalSeo.ts,
  * which also feeds the page's structured data.
  */
 export const SWSLocalSection: React.FC = () => {
   const faqs = usePageFaqs('sws');
+  const [mapOffice, setMapOffice] = useState<'trincomalee' | 'colombo'>('trincomalee');
   const serviceIcons = [Heart, Cake, Baby, Sparkles, PartyPopper, Baby, Building2, Flower2];
-  const { latitude, longitude } = SWS_BUSINESS.trincomalee;
+  const office = SWS_BUSINESS[mapOffice];
+  const { latitude, longitude } = office;
   const mapEmbedUrl = new URL('https://www.openstreetmap.org/export/embed.html');
   mapEmbedUrl.searchParams.set(
     'bbox',
@@ -64,7 +66,7 @@ export const SWSLocalSection: React.FC = () => {
 
       <FaqSection
         items={faqs}
-        title="Event planning in Trincomalee: common questions"
+        title="Event planning in Trincomalee & Colombo: common questions"
         id="sws-faq"
         background="subtle"
       />
@@ -104,26 +106,43 @@ export const SWSLocalSection: React.FC = () => {
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp us
               </a>
-              <a
-                href={SWS_BUSINESS.trincomalee.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sws-map-link inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold hover:bg-slate-50"
-              >
-                <MapPin className="h-4 w-4" aria-hidden="true" /> Open in Google Maps
-              </a>
             </div>
           </ScrollReveal>
           <ScrollReveal>
+            <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Choose an office map">
+              {(['trincomalee', 'colombo'] as const).map((city) => (
+                <button
+                  key={city}
+                  type="button"
+                  aria-pressed={mapOffice === city}
+                  onClick={() => setMapOffice(city)}
+                  className={`min-h-10 rounded-lg border px-4 text-sm font-semibold transition-colors ${
+                    mapOffice === city
+                      ? 'border-[#6B0F1A] bg-[#6B0F1A] text-white'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {city === 'trincomalee' ? 'Trincomalee office map' : 'Colombo office map'}
+                </button>
+              ))}
+            </div>
             <div className="sws-map-frame overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <iframe
-                title="SWS Event Management, Trincomalee on OpenStreetMap"
+                title={`SWS Event Management, ${office.locality} office on OpenStreetMap`}
                 src={mapEmbedUrl.toString()}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="w-full border-0"
               />
             </div>
+            <a
+              href={office.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sws-map-link mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold hover:bg-slate-50"
+            >
+              <MapPin className="h-4 w-4" aria-hidden="true" /> Open {office.locality} in Google Maps
+            </a>
           </ScrollReveal>
         </div>
       </SectionContainer>

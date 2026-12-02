@@ -4001,6 +4001,18 @@ nav.public-bottom-navigation .public-bottom-navigation__bar button:not([aria-cur
   background: #FFFCF7 !important;
   color: #6B0F1A !important;
 }
+#root .sws-cart-backdrop .sws-cart-browse-button {
+  min-height: 42px;
+  border: 1px solid rgba(107, 15, 26, .22) !important;
+  background: #FFFCF7 !important;
+  color: #6B0F1A !important;
+  font-weight: 700;
+}
+#root .sws-cart-backdrop .sws-cart-browse-button:hover {
+  border-color: #6B0F1A !important;
+  background: #F4E9ED !important;
+  color: #45101C !important;
+}
 #root .sws2 .sws-map-link { color: #6B0F1A !important; }
 
 #root .whatsapp-widget--sws .whatsapp-launcher {

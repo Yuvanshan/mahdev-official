@@ -55,7 +55,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
   const [selectedRentalId, setSelectedRentalId] = useState(initialRentalItem?.id || '');
   const [eventDate, setEventDate] = useState('');
   const [alternateDate, setAlternateDate] = useState('');
-  const [venueLocation, setVenueLocation] = useState('Colombo / Western Province');
+  const [venueLocation, setVenueLocation] = useState('');
   const [guestCount, setGuestCount] = useState('150 - 300 Guests');
   const [clientName, setClientName] = useState('');
   const [clientEmail, setClientEmail] = useState('');
@@ -171,7 +171,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
   };
 
   const whatsappMessage = encodeURIComponent(
-    `Hello SWS Event Management (Mahdev), I am requesting a ${isQuoteMode ? 'Quote' : 'Booking Consultation'} for ${eventType} on ${eventDate || 'TBD'} in ${venueLocation} for ~${guestCount}. Ref: ${inquiryRef || 'Direct Web Inquiry'}. Name: ${clientName}`
+    `Hello SWS Event Management, I am requesting a ${isQuoteMode ? 'Quote' : 'Booking Consultation'} for ${eventType} on ${eventDate || 'TBD'} in ${venueLocation} for ~${guestCount}. Ref: ${inquiryRef || 'Direct Web Inquiry'}. Name: ${clientName}`
   );
 
   return (
@@ -210,7 +210,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                 </Badge>
               </div>
               <p className="text-xs text-slate-500">
-                Official Mahdev Event Management Booking & Production Dispatch
+                Official SWS Event Management booking and event coordination
               </p>
             </div>
           </div>
@@ -235,10 +235,10 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
 
               <div className="space-y-1">
                 <h4 className="font-display text-2xl font-bold text-slate-900">
-                  Inquiry Dispatched Successfully
+                  Enquiry Received Successfully
                 </h4>
                 <p className="text-xs text-slate-600 max-w-md mx-auto">
-                  Thank you, <span className="font-semibold text-slate-900">{clientName}</span>. Your event brief has been logged into the Mahdev SWS production schedule.
+                  Thank you, <span className="font-semibold text-slate-900">{clientName}</span>. The SWS team has received your event enquiry.
                 </p>
               </div>
 
@@ -436,8 +436,11 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                   <select
                     value={venueLocation}
                     onChange={(e) => setVenueLocation(e.target.value)}
+                    required
                     className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   >
+                    <option value="" disabled>Select an event city</option>
+                    <option value="Trincomalee / Eastern Province">Trincomalee / Eastern Province</option>
                     <option value="Colombo / Western Province">Colombo / Western Province</option>
                     <option value="Kandy / Central Province">Kandy / Central Province</option>
                     <option value="Galle / Southern Coast">Galle / Southern Coast</option>

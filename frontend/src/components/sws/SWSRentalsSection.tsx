@@ -293,7 +293,7 @@ export const SWSRentalsSection: React.FC<SWSRentalsSectionProps> = ({
               White-Glove Rental Guarantee & On-Site Setup
             </h4>
             <p className="text-xs text-slate-600 mt-0.5">
-              All rental gear is 100% tested, sanitized, delivered in protective flight cases, and installed by licensed technicians across all 9 provinces of Sri Lanka.
+              Rental delivery and on-site setup are coordinated primarily in Trincomalee and Colombo. Contact us to confirm availability and transport for other locations.
             </p>
           </div>
         </div>
@@ -409,7 +409,7 @@ export const SWSRentalsSection: React.FC<SWSRentalsSectionProps> = ({
                   </div>
                   <div className="bg-slate-50 border border-slate-100 p-2.5 rounded-xl flex items-center justify-between text-xs">
                     <span className="text-slate-500 font-medium">Delivery & Setup</span>
-                    <span className="font-bold text-blue-700">Island-wide Available</span>
+                    <span className="font-bold text-blue-700">Trincomalee &amp; Colombo; confirm other locations</span>
                   </div>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { COMPANY_INFO, getMailtoLink, getTelLink } from '../../config/company';
+import { SWS_BUSINESS } from '../../data/swsLocalSeo';
 import { DivisionSocialLinks } from '../../components/common/DivisionSocialLinks';
 import { useSwsServices } from './data';
 import { NAV_PAGES, PAGE_LABELS, pageHref, swsSiteHref } from './nav';
@@ -9,7 +10,6 @@ const TOP_SERVICE_COUNT = 5;
 /** Cream footer: about (5 cols), links (2), top services (2), contact (3), then the copyright strip. */
 export const Footer: React.FC = () => {
   const services = useSwsServices().slice(0, TOP_SERVICE_COUNT);
-  const office = COMPANY_INFO.offices.trincomalee;
 
   return (
     <footer className="sws-footer">
@@ -46,7 +46,8 @@ export const Footer: React.FC = () => {
 
         <div className="sws-footer__contact">
           <h2>Contact Us</h2>
-          <p>{office.address}</p>
+          <p><strong>Trincomalee:</strong> {SWS_BUSINESS.trincomalee.full}</p>
+          <p><strong>Colombo:</strong> {SWS_BUSINESS.colombo.full}</p>
           <p><strong>Phone:</strong> <a href={getTelLink(COMPANY_INFO.primaryPhone)}>{COMPANY_INFO.primaryPhone}</a></p>
           <p><strong>Email:</strong> <a href={getMailtoLink()}>{COMPANY_INFO.email}</a></p>
         </div>

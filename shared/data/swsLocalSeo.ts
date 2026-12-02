@@ -44,7 +44,7 @@ export const SWS_BUSINESS = {
   ],
 } as const;
 
-export const SWS_PRIMARY_HEADING = 'SWS Event Management – Event Planner in Trincomalee';
+export const SWS_PRIMARY_HEADING = 'SWS Event Management – Event Planner in Trincomalee & Colombo';
 
 /** Visible summary under the service headings, naming the searches the page should match. */
 export const SWS_SERVICE_AREA_SUMMARY =
@@ -104,7 +104,7 @@ export const SWS_SERVICE_HIGHLIGHTS = [
   },
   {
     heading: 'Stage Decoration, Event Rentals, Photography & Catering in Trincomalee & Colombo',
-    body: 'Stage and venue decoration, chairs, tables, sound, lighting and LED wall rentals, photography and videography with our U1 Studio team, and full-service catering, all from one trusted team.',
+    body: 'Stage and venue decoration, chairs, tables, sound, lighting and LED wall rentals, photography and videography, and catering coordination in Trincomalee and Colombo.',
   },
 ] as const;
 
@@ -161,7 +161,7 @@ export const SWS_FAQS = [
   },
   {
     question: 'Does SWS Event Management also provide wedding photography and videography?',
-    answer: 'Photography and videography can be coordinated through our U1 Studio media team, including wedding photography, event coverage and video production. Contact us to confirm the package and availability.',
+    answer: 'Photography and videography can be coordinated with the SWS team for weddings and events in Trincomalee and Colombo. Contact us to confirm the package and availability.',
   },
   {
     question: 'Do you organize corporate events and conferences in Trincomalee and Colombo?',

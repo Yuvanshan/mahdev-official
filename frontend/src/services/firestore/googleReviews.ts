@@ -22,10 +22,10 @@ import { GoogleReview, GoogleReviewsConfig } from '../../types/googleReviews';
 import { DivisionId } from '../../types/firestore';
 
 export const DEFAULT_GOOGLE_REVIEWS_CONFIG: GoogleReviewsConfig = {
-  // Optional: leave empty and the server finds both profiles itself. Set to pin an exact profile.
+  // Optional: leave empty and the server finds the SWS profile for each branch.
   placeId: '',
   colomboPlaceId: '',
-  businessName: 'Mahdev Pvt Ltd (SWS Events & U1 Studio)',
+  businessName: 'SWS Event Management',
   formattedAddress: 'Trincomalee & Colombo, Sri Lanka',
   mapsUrl: 'https://share.google/1Sx5EXJcuuOnZ9ikt',
   writeReviewUrl: 'https://share.google/1Sx5EXJcuuOnZ9ikt',

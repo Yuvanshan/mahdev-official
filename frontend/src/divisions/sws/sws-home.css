@@ -134,7 +134,7 @@
 }
 
 .sws2 .division-testimonials__track {
-  grid-auto-columns: minmax(0, 30%);
+  grid-auto-columns: minmax(360px, 42%);
 }
 
 .sws2 .division-testimonials__card {

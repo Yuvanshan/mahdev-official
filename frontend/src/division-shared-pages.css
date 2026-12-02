@@ -951,15 +951,16 @@
   border: 1px solid rgba(201, 162, 75, 0.42);
   border-radius: 12px;
   background-image:
-    linear-gradient(145deg, rgba(47, 7, 13, 0.82), rgba(107, 15, 26, 0.82)),
+    linear-gradient(145deg, rgba(35, 5, 11, 0.94), rgba(82, 10, 26, 0.92)),
     url("/assets/hero_landing_poster.webp") !important;
   background-position: center;
   background-size: cover;
   box-shadow: 0 28px 60px -36px rgba(69, 9, 15, 0.7);
 }
 
-#root .auth-shell--sws .auth-shell__brand-panel :is(h2, p, li, span) {
+#root .auth-shell--sws .auth-shell__brand-panel :is(h2, p, li, span, strong, small) {
   color: #fffcf7 !important;
+  text-shadow: 0 1px 3px rgba(35, 5, 11, 0.45);
 }
 
 #root .auth-shell--sws .auth-shell__brand-panel .auth-shell__accent-soft {

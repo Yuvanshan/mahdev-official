@@ -21,10 +21,16 @@ export const DivisionTestimonialsSection: React.FC<DivisionTestimonialsSectionPr
       const assignedHere = divisionId === 'mahdev'
         ? assigned === 'mahdev' || assigned === 'main'
         : isSameDivision(assigned, divisionId);
+      const authorName = String(item.customerName || item.authorName || item.author || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+      const isSwsBusinessProfileReview = divisionId === 'sws'
+        && item.source === 'google'
+        && authorName === 'mahdevpvtltd';
       const publiclyApproved = item.source === 'google'
         ? item.isHidden !== true
         : item.isPublished === true;
-      return assignedHere && publiclyApproved && item.status !== 'archived';
+      return assignedHere && !isSwsBusinessProfileReview && publiclyApproved && item.status !== 'archived';
     })
     .map((item) => ({
       id: item.id,

@@ -25,9 +25,11 @@ interface HomeProps {
 
 /** Home: glass hero, why choose us, sticky service stack, fixed-background statement. */
 export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }) => {
-  const statementImage = services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
+  const birthdayService = services.find((service) => /birthday/i.test(service.name));
+  const birthdayImage = birthdayService?.imageUrl || birthdayService?.gallery[0];
+  const statementImage = birthdayImage || services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
   const hero = useSwsHero();
-  const heroImage = hero.imageUrl || HERO_IMAGE;
+  const heroImage = birthdayImage || hero.imageUrl || HERO_IMAGE;
   const heroVideo = DEFAULT_HERO_VIDEO;
 
   return (
