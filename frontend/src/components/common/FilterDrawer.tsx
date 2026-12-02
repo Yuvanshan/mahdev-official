@@ -62,7 +62,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
       {isOpen && activePanel && (
         <div className="sws-filter-drawer fixed inset-0 z-[1400]" role="presentation">
           <motion.div
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+            className="sws-filter-drawer__backdrop absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

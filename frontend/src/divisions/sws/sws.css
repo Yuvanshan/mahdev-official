@@ -323,6 +323,11 @@ body:has(.sws2) .sws-filter-drawer__panel { color: #45090f; }
 body:has(.sws2) .sws-filter-drawer__panel :is(h2, [role='tab'], .sws-filter-option) { color: #45090f; }
 body:has(.sws2) .sws-filter-drawer__panel .sws-filter-option :is(span, svg) { color: #45090f; }
 body:has(.sws2) .sws-filter-drawer__panel .sws-filter-option[aria-pressed='true'] { background: #f7eedc; }
+body:has(.sws2) .sws-filter-drawer__backdrop {
+  background-color: rgb(15 23 42 / 32%) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(10px) !important;
+}
 
 @media (max-width: 767px) {
   body.sws-own-chrome .whatsapp-widget,
