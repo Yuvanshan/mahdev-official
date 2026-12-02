@@ -9,7 +9,7 @@ import { legalPages, siteIdentity } from './site';
 
 /** About: the division's description and service area, from the existing site data. */
 export const AboutPage: React.FC<{ onQuote: () => void }> = ({ onQuote }) => (
-  <ListingLayout title={legalPages.about.title} crumb="About" categories={[]}>
+  <ListingLayout title={legalPages.about.title} crumb="About" categories={[]} className="sws-listing--about">
     <div className="sws-prose">
       <p>{siteIdentity.description}</p>
       <p>{SWS_SERVICE_AREA_SUMMARY}</p>
@@ -30,7 +30,7 @@ export const ContactPage: React.FC<{ onQuote: () => void }> = ({ onQuote }) => {
     { icon: Clock3, title: 'Hours', lines: [{ label: COMPANY_INFO.workingHours.weekdays }, { label: COMPANY_INFO.workingHours.weekends }] },
   ];
   return (
-    <ListingLayout title={PAGE_LABELS.contact} crumb="Contact" categories={[]}>
+    <ListingLayout title={PAGE_LABELS.contact} crumb="Contact" categories={[]} className="sws-listing--contact">
       <div className="sws-info">
         {items.map(({ icon: Icon, title, lines }) => (
           <div key={title} className="sws-info__item">

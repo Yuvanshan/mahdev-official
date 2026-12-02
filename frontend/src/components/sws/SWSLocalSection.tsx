@@ -16,8 +16,19 @@ import { usePageFaqs } from '../../hooks/usePageFaqs';
 export const SWSLocalSection: React.FC = () => {
   const faqs = usePageFaqs('sws');
   const serviceIcons = [Heart, Cake, Baby, Sparkles, PartyPopper, Baby, Building2, Flower2];
-  // Coordinates of the Trincomalee Google Maps pin. google.com is already allowed in the CSP frame-src.
-  const mapEmbedUrl = `https://www.google.com/maps?q=${SWS_BUSINESS.trincomalee.latitude},${SWS_BUSINESS.trincomalee.longitude}&z=16&output=embed`;
+  const { latitude, longitude } = SWS_BUSINESS.trincomalee;
+  const mapEmbedUrl = new URL('https://www.openstreetmap.org/export/embed.html');
+  mapEmbedUrl.searchParams.set(
+    'bbox',
+    [
+      (longitude - 0.02).toFixed(5),
+      (latitude - 0.015).toFixed(5),
+      (longitude + 0.02).toFixed(5),
+      (latitude + 0.015).toFixed(5),
+    ].join(','),
+  );
+  mapEmbedUrl.searchParams.set('layer', 'mapnik');
+  mapEmbedUrl.searchParams.set('marker', `${latitude},${longitude}`);
 
   return (
     <>
@@ -97,20 +108,20 @@ export const SWSLocalSection: React.FC = () => {
                 href={SWS_BUSINESS.trincomalee.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                className="sws-map-link inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold hover:bg-slate-50"
               >
                 <MapPin className="h-4 w-4" aria-hidden="true" /> Open in Google Maps
               </a>
             </div>
           </ScrollReveal>
           <ScrollReveal>
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="sws-map-frame overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <iframe
-                title="SWS Event Management, Trincomalee on Google Maps"
-                src={mapEmbedUrl}
+                title="SWS Event Management, Trincomalee on OpenStreetMap"
+                src={mapEmbedUrl.toString()}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="h-80 w-full border-0"
+                className="w-full border-0"
               />
             </div>
           </ScrollReveal>

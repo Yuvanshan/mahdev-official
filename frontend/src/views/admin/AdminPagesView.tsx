@@ -33,7 +33,8 @@ const normalizePageSlug = (value: string) =>
   value.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
 
 export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'pages' }) => {
-  const isBlogMode = contentType === 'blog';
+  const [activeContentType, setActiveContentType] = useState(contentType);
+  const isBlogMode = activeContentType === 'blog';
   const [pages, setPages] = useState<CmsPage[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>(isBlogMode ? 'insights' : 'all');
@@ -65,6 +66,10 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
   });
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setActiveContentType(contentType);
+  }, [contentType]);
 
   const addToast = (type: ToastMessage['type'], title: string, message: string) => {
     const id = Date.now().toString();
@@ -294,15 +299,37 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
           </p>
         </div>
 
-        <Button
-          variant="electric"
-          size="sm"
-          onClick={handleOpenCreate}
-          leftIcon={<Plus className="w-4 h-4" />}
-          className="text-xs font-bold shrink-0"
-        >
-          {isBlogMode ? 'Create Blog Post' : 'Create New Page'}
-        </Button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1" role="group" aria-label="Content type">
+            {([
+              { id: 'pages', label: 'Pages' },
+              { id: 'blog', label: 'Blog Posts' },
+            ] as const).map((type) => (
+              <button
+                key={type.id}
+                type="button"
+                aria-pressed={activeContentType === type.id}
+                onClick={() => setActiveContentType(type.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  activeContentType === type.id
+                    ? 'bg-white text-blue-700 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {type.label}
+              </button>
+            ))}
+          </div>
+          <Button
+            variant="electric"
+            size="sm"
+            onClick={handleOpenCreate}
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="text-xs font-bold shrink-0"
+          >
+            {isBlogMode ? 'Create Blog Post' : 'Create New Page'}
+          </Button>
+        </div>
       </div>
 
       {/* Filter / Search Bar */}

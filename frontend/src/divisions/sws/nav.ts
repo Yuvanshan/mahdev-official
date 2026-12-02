@@ -1,11 +1,12 @@
-import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteHref } from '../../config/divisionSites';
+import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getDivisionSiteForHost, getDivisionSiteHref } from '../../config/divisionSites';
 import { CANONICAL_SITE_ORIGIN } from '../../config/site';
 
 /** In-site pages of the SWS site. Division hosts use clean public routes. */
-export type SwsPage = 'home' | 'services' | 'gallery' | 'rentals' | 'about' | 'contact';
+export type SwsPage = 'home' | 'explore' | 'services' | 'gallery' | 'rentals' | 'about' | 'contact';
 
 export const PAGE_LABELS: Record<SwsPage, string> = {
   home: 'Home',
+  explore: 'Explore Events',
   services: 'Services',
   gallery: 'Gallery',
   rentals: 'Rentals',
@@ -18,13 +19,19 @@ export const NAV_PAGES: SwsPage[] = ['home', 'services', 'gallery', 'rentals', '
 
 /** Clean URLs on the SWS host; retain only legacy hash compatibility. */
 export const pageHref = (page: SwsPage) => {
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname.toLowerCase();
-    if (/^sws[-a-z0-9]*\.vercel\.app$/.test(host) || host.includes('sws')) {
-      return page === 'home' ? '/' : `/${page}`;
-    }
+  const route = page === 'explore' ? 'explore-events' : page;
+  if (typeof window !== 'undefined' && getDivisionSiteForHost(window.location.hostname) === 'sws') {
+    return page === 'home' ? '/' : `/${route}`;
   }
-  return page === 'home' ? '/sws' : `/sws/${page}`;
+  return page === 'home' ? '/sws' : `/sws/${route}`;
+};
+
+/** Legal routes belong to the SWS site even when its pages are opened from the group domain. */
+export const swsSiteHref = (path: string) => {
+  const route = path.startsWith('/') ? path : `/${path}`;
+  return typeof window !== 'undefined' && getDivisionSiteForHost(window.location.hostname) === 'sws'
+    ? route
+    : `${getDivisionSiteHref('sws')}${route}`;
 };
 
 /** Reads the page from the current hash; anything else is the home page. */
@@ -40,6 +47,7 @@ export function pageFromHash(hash: string): SwsPage {
 
 /** Also supports shareable SWS gallery category paths while keeping legacy hash routes. */
 export function pageFromLocation(pathname: string, hash: string): SwsPage {
+  if (/^\/(?:sws\/)?explore-events\/?$/i.test(pathname)) return 'explore';
   const cleanPage = /^\/(?:sws\/)?(services|gallery|rentals|about|contact)\/?$/i.exec(pathname);
   if (cleanPage) return cleanPage[1] as SwsPage;
   const hashMatch = /^#sws\/([a-z]+)$/.exec(hash);

@@ -166,7 +166,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
 
   return createPortal(
     <div
-      className="sws-themed fixed inset-0 z-[1100] flex justify-center overflow-hidden overscroll-contain bg-slate-950/20 backdrop-blur-[3px] lg:items-center lg:p-8 xl:p-10"
+      className="sws-themed sws-popup-backdrop fixed inset-0 z-[1100] flex justify-center overflow-hidden overscroll-contain bg-slate-950/20 backdrop-blur-[3px] lg:items-center lg:p-8 xl:p-10"
       onClick={onClose}
     >
       <div
@@ -186,7 +186,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
         </button>
 
         {/* Images: whole picture (contain), thumbnails underneath. */}
-        <div className="flex shrink-0 flex-col bg-slate-950 lg:min-h-0 lg:w-[64%]">
+        <div className="flex shrink-0 flex-col bg-[#FFFCF7] lg:min-h-0 lg:w-[64%]">
           <div
             className="relative h-[36svh] min-h-52 max-h-[34rem] w-full touch-pan-y sm:h-[40svh] lg:h-auto lg:max-h-none lg:flex-1"
             onTouchStart={onTouchStart}
@@ -201,8 +201,9 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
                 <ImageWithShimmer
                   src={images[imageIndex]}
                   alt={getImageAlt(service.title, service.divisionName)}
-                  className="absolute inset-0 bg-slate-950"
+                  className="absolute inset-0 bg-[#FFFCF7]"
                   imageFit="contain"
+                  fallbackClassName="bg-[#FFFCF7]"
                   fallbackText={service.title}
                   loading="eager"
                 />
@@ -213,10 +214,10 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
             {watermarkLabel && images.length > 0 && <ImageWatermark label={watermarkLabel} />}
             {images.length > 1 && (
               <>
-                <button type="button" onClick={() => showImage(-1)} aria-label="Previous image" className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow hover:bg-white">
+              <button type="button" onClick={() => showImage(-1)} aria-label="Previous image" className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-slate-200 bg-white/95 p-2 text-[#45090F] shadow-md hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B]">
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <button type="button" onClick={() => showImage(1)} aria-label="Next image" className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow hover:bg-white">
+              <button type="button" onClick={() => showImage(1)} aria-label="Next image" className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-slate-200 bg-white/95 p-2 text-[#45090F] shadow-md hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B]">
                   <ChevronRight className="h-5 w-5" />
                 </button>
                 <span className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-slate-950/70 px-2.5 py-1 text-xs font-semibold text-white">
@@ -233,7 +234,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
                   type="button"
                   onClick={() => setImageIndex(index)}
                   aria-label={`Show image ${index + 1}`}
-                  className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-md border-2 bg-slate-900 ${index === imageIndex ? 'border-white' : 'border-transparent opacity-60 hover:opacity-100'}`}
+                  className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-md border-2 bg-[#FFFCF7] ${index === imageIndex ? 'border-white' : 'border-transparent opacity-60 hover:opacity-100'}`}
                 >
                   <ImageWithShimmer src={image} alt="" className="absolute inset-0" imageFit="contain" loading="lazy" />
                 </button>
@@ -241,21 +242,23 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
             </div>
           )}
           {itemNavigation && (
-            <div className="flex items-center justify-between gap-2 border-t border-white/10 px-3 py-2 text-white">
+            <div className="flex items-center justify-between gap-2 border-t border-slate-200 bg-[#FFFCF7] px-3 py-2 text-[#45090F]">
               <button
                 type="button"
                 onClick={itemNavigation.onPrevious}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold hover:bg-white/10"
+                aria-label="Previous item"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B]"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Previous
               </button>
               {itemNavigation.positionLabel && (
-                <span className="text-xs font-medium text-slate-300">{itemNavigation.positionLabel}</span>
+                <span className="text-xs font-medium text-slate-600">{itemNavigation.positionLabel}</span>
               )}
               <button
                 type="button"
                 onClick={itemNavigation.onNext}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold hover:bg-white/10"
+                aria-label="Next item"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B]"
               >
                 Next <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>

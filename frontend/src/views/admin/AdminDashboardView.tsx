@@ -3,13 +3,9 @@ import {
   Banknote,
   ShoppingBag,
   Calendar,
-  Users,
   Package,
-  AlertTriangle,
-  Clock,
   ArrowUpRight,
   TrendingUp,
-  CreditCard,
   CheckCircle2,
   AlertCircle,
   Truck,
@@ -19,14 +15,9 @@ import {
   ShieldCheck,
   RefreshCw,
   Search,
-  Building,
   Award,
-  Layers,
   ArrowRight,
-  Flame,
   Activity,
-  Filter,
-  BarChart3,
   CalendarRange,
   Zap,
 } from 'lucide-react';
@@ -36,12 +27,10 @@ import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { firestoreOrdersService } from '../../services/firestore/orders';
 import { firestoreBookingsService } from '../../services/firestore/bookings';
 import { firestoreProductsService } from '../../services/firestore/products';
-import { firestoreUsersService } from '../../services/firestore/users';
 import {
   FirestoreOrder,
   FirestoreBooking,
   FirestoreProduct,
-  FirestoreUser,
 } from '../../types/firestore';
 
 interface AdminDashboardViewProps {
@@ -51,59 +40,22 @@ interface AdminDashboardViewProps {
 
 type DateFilterType = 'today' | 'this_week' | 'this_month' | 'this_year' | 'all' | 'custom';
 
-interface PopularServiceItem {
-  id: string;
-  name: string;
-  division: string;
-  divisionId: string;
-  bookingsCount: number;
-  revenue: number;
-}
-
-interface PopularProductItem {
-  id: string;
-  name: string;
-  sku: string;
-  unitsSold: number;
-  revenue: number;
-  currentStock: number;
-  stockStatus: string;
-}
-
-interface DivisionRevenueItem {
-  division: string;
-  divisionId: string;
-  revenue: number;
-  percentage: number;
-  color: string;
-}
-
-interface TimelineBucket {
-  label: string;
-  dateKey: string;
-  revenue: number;
-  orderCount: number;
-  bookingCount: number;
-}
-
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   onNavigateSection,
   onNavigateSite,
 }) => {
-  const { siteSettings, companySettings, divisions } = useFirestoreDataContext();
+  const { siteSettings } = useFirestoreDataContext();
 
   // Firestore collection states
   const [orders, setOrders] = useState<FirestoreOrder[]>([]);
   const [bookings, setBookings] = useState<FirestoreBooking[]>([]);
   const [products, setProducts] = useState<FirestoreProduct[]>([]);
-  const [users, setUsers] = useState<FirestoreUser[]>([]);
 
   // Connection & Loading state
   const [loadingOrders, setLoadingOrders] = useState<boolean>(true);
   const [loadingBookings, setLoadingBookings] = useState<boolean>(true);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
-  const [loadingUsers, setLoadingUsers] = useState<boolean>(true);
-  const isLoading = loadingOrders || loadingBookings || loadingProducts || loadingUsers;
+  const isLoading = loadingOrders || loadingBookings || loadingProducts;
 
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -154,13 +106,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setLoadingOrders(true);
     setLoadingBookings(true);
     setLoadingProducts(true);
-    setLoadingUsers(true);
     setFetchError(null);
 
     let unsubOrders: (() => void) | undefined;
     let unsubBookings: (() => void) | undefined;
     let unsubProducts: (() => void) | undefined;
-    let unsubUsers: (() => void) | undefined;
 
     try {
       unsubOrders = firestoreOrdersService.subscribeAllOrders(
@@ -203,18 +153,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         }
       );
 
-      unsubUsers = firestoreUsersService.subscribeUsers(
-        (data) => {
-          if (isMounted) {
-            setUsers(data);
-            setLoadingUsers(false);
-          }
-        },
-        (err) => {
-          console.warn('[AdminDashboard] Users subscription error:', err);
-          if (isMounted) setLoadingUsers(false);
-        }
-      );
     } catch (err: any) {
       console.error('[AdminDashboard] Subscriptions setup error:', err);
       if (isMounted) {
@@ -222,7 +160,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         setLoadingOrders(false);
         setLoadingBookings(false);
         setLoadingProducts(false);
-        setLoadingUsers(false);
       }
     }
 
@@ -231,7 +168,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       if (unsubOrders) unsubOrders();
       if (unsubBookings) unsubBookings();
       if (unsubProducts) unsubProducts();
-      if (unsubUsers) unsubUsers();
     };
   }, []);
 
@@ -240,16 +176,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setIsRefreshing(true);
     setFetchError(null);
     try {
-      const [o, b, p, u] = await Promise.all([
+      const [o, b, p] = await Promise.all([
         firestoreOrdersService.getOrders({ limit: 100 }),
         firestoreBookingsService.getBookings({ limit: 100 }),
         firestoreProductsService.getProducts(undefined, true),
-        firestoreUsersService.getUsers(100),
       ]);
       setOrders(o);
       setBookings(b);
       setProducts(p);
-      setUsers(u);
     } catch (err: any) {
       setFetchError('Unable to refresh telemetry data: ' + (err?.message || 'Network error'));
     } finally {
@@ -325,9 +259,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         b.status === 'completed'
     );
 
-    const martRevenue = paidOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
-    const bookingRevenue = paidBookings.reduce((s, b) => s + (Number(b.price) || 0), 0);
-    const periodRevenue = martRevenue + bookingRevenue;
+    const periodRevenue =
+      paidOrders.reduce((s, o) => s + (Number(o.total) || 0), 0) +
+      paidBookings.reduce((s, b) => s + (Number(b.price) || 0), 0);
     // All-time gross revenue
     const allPaidOrders = orders.filter(
       (o) => o.paymentStatus === 'paid' || o.status === 'completed' || o.status === 'delivered'
@@ -353,13 +287,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const dispatchedOrders = filteredOrders.filter(
       (o) => o.status === 'shipped' || o.status === 'dispatched' || o.status === 'out_for_delivery'
     );
-    const completedOrders = filteredOrders.filter(
-      (o) => o.status === 'delivered' || o.status === 'completed'
-    );
-    const cancelledOrders = filteredOrders.filter(
-      (o) => o.status === 'cancelled' || o.status === 'refunded'
-    );
-
     // 3. Booking Breakdown
     const pendingApprovalBookings = filteredBookings.filter(
       (b) =>
@@ -370,33 +297,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     const scheduledBookings = filteredBookings.filter(
       (b) => b.status === 'confirmed' || b.status === 'scheduled'
     );
-    const inProgressBookings = filteredBookings.filter((b) => b.status === 'in_progress');
     const completedBookings = filteredBookings.filter((b) => b.status === 'completed');
-    const cancelledBookings = filteredBookings.filter((b) => b.status === 'cancelled');
 
-    // 4. Customers Breakdown (from real Firestore users collection)
-    const corporateCustomers = users.filter(
-      (u) => (u as any).accountType === 'corporate' || (u as any).corporateDetails != null
-    ).length;
-    const individualCustomers = users.length - corporateCustomers;
-
-    // 5. Products & Inventory Breakdown (from real Firestore products collection)
+    // Products & inventory breakdown (from real Firestore products collection)
     const activeProducts = products.filter((p) => p.status === 'active').length;
-    const inStockProducts = products.filter((p) => (p.stock || 0) > 10).length;
     const lowStockProducts = products.filter((p) => (p.stock || 0) > 0 && (p.stock || 0) <= 10).length;
     const outOfStockProducts = products.filter((p) => (p.stock || 0) === 0).length;
 
-    // 6. Pending Receivables
-    const pendingReceivablesCount = pendingOrders.length + pendingApprovalBookings.length;
-    const pendingReceivablesTotal =
-      pendingOrders.reduce((s, o) => s + (Number(o.total) || 0), 0) +
-      pendingApprovalBookings.reduce((s, b) => s + (Number(b.price) || 0), 0);
-
-    // 7. AOV (Average Order Value)
+    // Average order value
     const totalSettledTransactions = paidOrders.length + paidBookings.length;
     const averageOrderValue = totalSettledTransactions > 0 ? periodRevenue / totalSettledTransactions : 0;
 
-    // 8. Settlement Rate
+    // Settlement rate
     const totalTransactions = filteredOrders.length + filteredBookings.length;
     const settlementRate =
       totalTransactions > 0 ? Math.round((totalSettledTransactions / totalTransactions) * 100) : 0;
@@ -404,94 +316,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     return {
       periodRevenue,
       allTimeRevenue,
-      martRevenue,
-      bookingRevenue,
       totalOrders: filteredOrders.length,
       paidOrders: paidOrders.length,
-      paidBookings: paidBookings.length,
       pendingOrders: pendingOrders.length,
       dispatchedOrders: dispatchedOrders.length,
-      completedOrders: completedOrders.length,
-      cancelledOrders: cancelledOrders.length,
       totalBookings: filteredBookings.length,
       pendingApprovalBookings: pendingApprovalBookings.length,
       scheduledBookings: scheduledBookings.length,
-      inProgressBookings: inProgressBookings.length,
       completedBookings: completedBookings.length,
-      cancelledBookings: cancelledBookings.length,
-      totalCustomers: users.length,
-      corporateCustomers,
-      individualCustomers: Math.max(0, individualCustomers),
+      paidBookings: paidBookings.length,
       totalProducts: products.length,
       activeProducts,
-      inStockProducts,
       lowStockProducts,
       outOfStockProducts,
-      pendingReceivablesCount,
-      pendingReceivablesTotal,
       averageOrderValue,
       settlementRate,
     };
-  }, [filteredOrders, filteredBookings, orders, bookings, users, products]);
-
-  // Division Revenue Breakdown (Computed from actual order items and bookings)
-  const divisionRevenue = useMemo<DivisionRevenueItem[]>(() => {
-    const revMap: Record<string, { name: string; rev: number; color: string }> = {
-      sws: { name: 'SWS Event Management', rev: 0, color: 'bg-blue-600' },
-      u1: { name: 'U1 Studio Cinema', rev: 0, color: 'bg-purple-600' },
-      mart: { name: 'Mahdev Online Mart', rev: 0, color: 'bg-emerald-600' },
-      travels: { name: 'Mahdev Travels VIP', rev: 0, color: 'bg-amber-600' },
-      it: { name: 'Mahdev IT & Solutions', rev: 0, color: 'bg-indigo-600' },
-    };
-
-    // Add paid bookings to respective division
-    filteredBookings.forEach((b) => {
-      const isPaid = b.paymentStatus === 'paid' || b.paymentStatus === 'deposit_paid' || b.status === 'completed';
-      if (!isPaid) return;
-      const divKey = (b.divisionId || 'sws').toLowerCase();
-      if (revMap[divKey]) {
-        revMap[divKey].rev += Number(b.price) || 0;
-      } else {
-        revMap[divKey] = {
-          name: b.divisionName || divKey.toUpperCase(),
-          rev: Number(b.price) || 0,
-          color: 'bg-slate-600',
-        };
-      }
-    });
-
-    // Add paid orders
-    filteredOrders.forEach((o) => {
-      const isPaid = o.paymentStatus === 'paid' || o.status === 'completed' || o.status === 'delivered';
-      if (!isPaid) return;
-
-      if (o.items && o.items.length > 0) {
-        o.items.forEach((item) => {
-          const divKey = (item.divisionId || 'mart').toLowerCase();
-          const itemRev = Number(item.lineTotal) || Number(item.price) * (item.quantity || 1) || 0;
-          if (revMap[divKey]) {
-            revMap[divKey].rev += itemRev;
-          } else {
-            revMap['mart'].rev += itemRev;
-          }
-        });
-      } else {
-        revMap['mart'].rev += Number(o.total) || 0;
-      }
-    });
-
-    const totalPeriodRev = metrics.periodRevenue || 1;
-
-    return Object.entries(revMap)
-      .map(([id, item]) => ({
-        division: item.name,
-        divisionId: id,
-        revenue: item.rev,
-        percentage: metrics.periodRevenue > 0 ? Math.round((item.rev / totalPeriodRev) * 100) : 0,
-        color: item.color,
-      }))
-      .sort((a, b) => b.revenue - a.revenue);
-  }, [filteredBookings, filteredOrders, metrics.periodRevenue]);
+  }, [filteredOrders, filteredBookings, orders, bookings, products]);
 
   // Inventory Depletion Alerts (Filtered from real Firestore products)
   const inventoryAlerts = useMemo(() => {
@@ -508,137 +349,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       }))
       .sort((a, b) => a.currentStock - b.currentStock);
   }, [products]);
-
-  // Popular Services (Aggregated from real Firestore bookings)
-  const popularServices = useMemo<PopularServiceItem[]>(() => {
-    const map: Record<string, { name: string; division: string; divisionId: string; count: number; rev: number }> = {};
-
-    filteredBookings.forEach((b) => {
-      const key = b.serviceId || b.serviceName || 'unknown';
-      if (!map[key]) {
-        map[key] = {
-          name: b.serviceName || b.serviceId || 'Custom Service',
-          division: b.divisionName || (b.divisionId ? b.divisionId.toUpperCase() : 'ENTERPRISE'),
-          divisionId: b.divisionId || 'sws',
-          count: 0,
-          rev: 0,
-        };
-      }
-      map[key].count += 1;
-      map[key].rev += Number(b.price) || 0;
-    });
-
-    return Object.entries(map)
-      .map(([id, item]) => ({
-        id,
-        name: item.name,
-        division: item.division,
-        divisionId: item.divisionId,
-        bookingsCount: item.count,
-        revenue: item.rev,
-      }))
-      .sort((a, b) => b.bookingsCount - a.bookingsCount || b.revenue - a.revenue)
-      .slice(0, 5);
-  }, [filteredBookings]);
-
-  // Top Products (Aggregated from real Firestore order line items)
-  const popularProducts = useMemo<PopularProductItem[]>(() => {
-    const map: Record<string, { name: string; sku: string; units: number; rev: number }> = {};
-
-    filteredOrders.forEach((o) => {
-      if (o.items && Array.isArray(o.items)) {
-        o.items.forEach((item) => {
-          const key = item.productId || item.name || item.sku || 'prod';
-          if (!map[key]) {
-            map[key] = {
-              name: item.name || 'Catalog Product',
-              sku: item.sku || key,
-              units: 0,
-              rev: 0,
-            };
-          }
-          map[key].units += Number(item.quantity) || 1;
-          map[key].rev += Number(item.lineTotal) || (Number(item.price) || 0) * (Number(item.quantity) || 1);
-        });
-      }
-    });
-
-    return Object.entries(map)
-      .map(([id, item]) => {
-        const prodDoc = products.find((p) => p.id === id || p.sku === item.sku);
-        return {
-          id,
-          name: item.name,
-          sku: item.sku,
-          unitsSold: item.units,
-          revenue: item.rev,
-          currentStock: prodDoc ? prodDoc.stock || 0 : 0,
-          stockStatus: prodDoc ? (prodDoc.stock === 0 ? 'out_of_stock' : prodDoc.stock <= 10 ? 'low_stock' : 'in_stock') : 'in_stock',
-        };
-      })
-      .sort((a, b) => b.unitsSold - a.unitsSold || b.revenue - a.revenue)
-      .slice(0, 5);
-  }, [filteredOrders, products]);
-
-  // Real Timeline Chart Buckets (Aggregated from real Firestore timestamps)
-  const timelineBuckets = useMemo<TimelineBucket[]>(() => {
-    const totalTransactions = filteredOrders.length + filteredBookings.length;
-    if (totalTransactions === 0) return [];
-
-    const bucketMap: Record<string, TimelineBucket> = {};
-
-    const addToBucket = (dateStr: string, amount: number, isOrder: boolean) => {
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return;
-
-      let key = '';
-      let label = '';
-
-      if (dateFilter === 'today') {
-        const hour = d.getHours();
-        key = `${hour}:00`;
-        label = `${hour % 12 || 12} ${hour >= 12 ? 'PM' : 'AM'}`;
-      } else if (dateFilter === 'this_week' || dateFilter === 'this_month' || dateFilter === 'custom') {
-        key = d.toISOString().split('T')[0];
-        label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      } else {
-        key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
-      }
-
-      if (!bucketMap[key]) {
-        bucketMap[key] = {
-          label,
-          dateKey: key,
-          revenue: 0,
-          orderCount: 0,
-          bookingCount: 0,
-        };
-      }
-
-      bucketMap[key].revenue += amount;
-      if (isOrder) bucketMap[key].orderCount += 1;
-      else bucketMap[key].bookingCount += 1;
-    };
-
-    filteredOrders.forEach((o) => {
-      const isPaid = o.paymentStatus === 'paid' || o.status === 'completed' || o.status === 'delivered';
-      addToBucket(o.createdAt || new Date().toISOString(), isPaid ? Number(o.total) || 0 : 0, true);
-    });
-
-    filteredBookings.forEach((b) => {
-      const isPaid = b.paymentStatus === 'paid' || b.paymentStatus === 'deposit_paid' || b.status === 'completed';
-      addToBucket(b.createdAt || new Date().toISOString(), isPaid ? Number(b.price) || 0 : 0, false);
-    });
-
-    return Object.values(bucketMap).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
-  }, [filteredOrders, filteredBookings, dateFilter]);
-
-  // Max bucket revenue for chart scale
-  const maxBucketRevenue = useMemo(() => {
-    if (timelineBuckets.length === 0) return 1;
-    return Math.max(...timelineBuckets.map((b) => b.revenue), 10);
-  }, [timelineBuckets]);
 
   // SKELETON LOADING STATE (Rendered before Firestore records arrive)
   if (isLoading) {
@@ -730,18 +440,26 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           <div className="flex items-center gap-2.5">
             <span
               className={`inline-block w-2.5 h-2.5 rounded-full ${
-                isLiveConnected ? 'bg-emerald-500 animate-pulse' : 'bg-blue-500'
+                isLiveConnected ? 'bg-emerald-500 animate-pulse' : 'bg-blue-500 animate-pulse'
               }`}
             />
             <h2 className="font-display text-lg font-bold text-slate-900">
-              Operations & Real-Time Business Telemetry
+              Operations Overview
             </h2>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
-              Live Real-Time
+            <span
+              role="status"
+              aria-live="polite"
+              className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
+                isLiveConnected
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-blue-50 text-blue-700 border-blue-200'
+              }`}
+            >
+              {isLiveConnected ? 'Live updates' : 'Connecting'}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Live enterprise metrics across verified orders, scheduled appointments, products, and clients.
+            Track orders, bookings, and inventory for the selected period.
           </p>
         </div>
 
@@ -770,33 +488,24 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* Date Filter Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/80 p-3 rounded-2xl border border-slate-200">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          <div className="flex items-center gap-1 text-xs font-bold text-slate-500 mr-1 shrink-0">
+        <div className="flex items-center gap-2">
+          <label htmlFor="admin-dashboard-period" className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
             <CalendarRange className="w-3.5 h-3.5 text-blue-600" />
             <span>Period:</span>
-          </div>
-          {(
-            [
-              { id: 'today', label: 'Today' },
-              { id: 'this_week', label: 'This Week' },
-              { id: 'this_month', label: 'This Month' },
-              { id: 'this_year', label: 'This Year' },
-              { id: 'all', label: 'All Time' },
-              { id: 'custom', label: 'Custom Range' },
-            ] as const
-          ).map((filter) => (
-            <button
-              key={filter.id}
-              onClick={() => setDateFilter(filter.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 ${
-                dateFilter === filter.id
-                  ? 'bg-blue-600 text-white shadow-2xs font-bold'
-                  : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/80'
-              }`}
-            >
-              {filter.label}
-            </button>
-          ))}
+          </label>
+          <select
+            id="admin-dashboard-period"
+            value={dateFilter}
+            onChange={(event) => setDateFilter(event.target.value as DateFilterType)}
+            className="min-w-36 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          >
+            <option value="today">Today</option>
+            <option value="this_week">This Week</option>
+            <option value="this_month">This Month</option>
+            <option value="this_year">This Year</option>
+            <option value="all">All Time</option>
+            <option value="custom">Custom Range</option>
+          </select>
         </div>
 
         {dateFilter === 'custom' && (
@@ -974,85 +683,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Secondary Metrics Strip (Payments, Customers, & Catalog) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-bold uppercase">
-            <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Pending Receivables</span>
-          </div>
-          <div className="mt-2 font-mono text-lg font-bold text-slate-900">
-            {loadingOrders || loadingBookings ? (
-              <div className="h-6 w-24 bg-slate-200 rounded animate-pulse" />
-            ) : (
-              formatCurrency(metrics.pendingReceivablesTotal)
-            )}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-0.5 font-medium">
-            {loadingOrders || loadingBookings ? (
-              <div className="h-3 w-32 bg-slate-100 rounded animate-pulse mt-1" />
-            ) : (
-              `${metrics.pendingReceivablesCount} unpaid orders/bookings`
-            )}
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-bold uppercase">
-            <Users className="w-3.5 h-3.5 text-blue-600" />
-            <span>Registered Accounts</span>
-          </div>
-          <div className="mt-2 font-mono text-lg font-bold text-slate-900">
-            {loadingUsers ? (
-              <div className="h-6 w-16 bg-slate-200 rounded animate-pulse" />
-            ) : (
-              metrics.totalCustomers
-            )}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-0.5 font-medium">
-            {loadingUsers ? (
-              <div className="h-3 w-28 bg-slate-100 rounded animate-pulse mt-1" />
-            ) : (
-              `${metrics.corporateCustomers} Corporate • ${metrics.individualCustomers} Individual`
-            )}
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-bold uppercase">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Completed Deliveries</span>
-          </div>
-          <div className="mt-2 font-mono text-lg font-bold text-slate-900">
-            {loadingOrders || loadingBookings ? (
-              <div className="h-6 w-16 bg-slate-200 rounded animate-pulse" />
-            ) : (
-              metrics.completedOrders + metrics.completedBookings
-            )}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-0.5 font-medium">
-            {loadingOrders || loadingBookings ? (
-              <div className="h-3 w-28 bg-slate-100 rounded animate-pulse mt-1" />
-            ) : (
-              `${metrics.completedOrders} Orders • ${metrics.completedBookings} Bookings`
-            )}
-          </div>
-        </div>
-
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-bold uppercase">
-            <Layers className="w-3.5 h-3.5 text-purple-600" />
-            <span>Configured Currency</span>
-          </div>
-          <div className="mt-2 font-mono text-lg font-bold text-slate-900">
-            {currencyCode}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-0.5 font-medium">
-            Tax Rate: {siteSettings?.taxRate || 0}%
-          </div>
-        </div>
-      </div>
-
       {/* Operational Action Queue (Pending Work) */}
       <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -1147,306 +777,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         )}
       </div>
 
-      {/* Real database Financial & Transaction Timeline Chart */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <div>
-            <h3 className="font-display text-sm font-bold text-slate-900 flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-blue-600" />
-              <span>Realtime Transactions & Revenue Timeline</span>
-            </h3>
-            <p className="text-[11px] text-slate-500">
-              Computed strictly from verified database order & booking timestamps in the active date filter.
-            </p>
-          </div>
-          <span className="text-xs font-mono font-bold text-slate-900">
-            Total in Range: {formatCurrency(metrics.periodRevenue)} ({filteredOrders.length + filteredBookings.length} transactions)
-          </span>
-        </div>
-
-        {isLoading ? (
-          <div className="h-44 bg-slate-50/70 rounded-xl border border-slate-100 p-4 flex items-end gap-2 animate-pulse">
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="flex-1 bg-slate-200/80 rounded-t"
-                style={{ height: `${25 + ((idx * 17) % 65)}%` }}
-              />
-            ))}
-          </div>
-        ) : timelineBuckets.length === 0 ? (
-          <div className="py-12 px-6 text-center space-y-2 bg-slate-50/70 rounded-xl border border-dashed border-slate-200">
-            <Clock className="w-8 h-8 text-slate-400 mx-auto" />
-            <h4 className="font-bold text-xs text-slate-700">No sufficient data yet.</h4>
-            <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
-              No orders or bookings were recorded in the database for the selected period ({String(dateFilter || 'all_time').replace(/_/g, ' ')}). New transactions will automatically plot here in real-time.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="h-44 flex items-end gap-2 pt-6 pb-2 px-2 overflow-x-auto">
-              {timelineBuckets.map((bucket, idx) => {
-                const heightPercent = maxBucketRevenue > 0 ? Math.max(8, Math.round((bucket.revenue / maxBucketRevenue) * 100)) : 8;
-                return (
-                  <div key={idx} className="flex-1 min-w-[36px] flex flex-col items-center gap-1 group relative">
-                    {/* Tooltip on hover */}
-                    <div className="absolute -top-10 bg-slate-900 text-white text-[10px] font-mono px-2 py-1 rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
-                      {bucket.label}: {formatCurrency(bucket.revenue)} ({bucket.orderCount} orders, {bucket.bookingCount} bookings)
-                    </div>
-
-                    <div className="w-full flex items-end justify-center h-32 bg-slate-100 rounded-t-md overflow-hidden">
-                      <div
-                        className="w-full bg-gradient-to-t from-blue-700 to-blue-500 rounded-t-md transition-all duration-300 group-hover:from-blue-600 group-hover:to-cyan-400"
-                        style={{ height: `${heightPercent}%` }}
-                      />
-                    </div>
-                    <span className="text-[9px] font-mono text-slate-500 truncate max-w-[48px]">
-                      {bucket.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono pt-2 border-t border-slate-100">
-              <span>0.00</span>
-              <span>Max: {formatCurrency(maxBucketRevenue)}</span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 2-Column Section: Division Revenue Breakdown + Critical Inventory Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Division Revenue Share (5 cols) */}
-        <div className="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 className="font-display text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Building className="w-4 h-4 text-blue-600" />
-              <span>Division Revenue Share</span>
-            </h3>
-            <span className="text-[11px] text-emerald-600 font-mono font-bold">
-              {formatCurrency(metrics.periodRevenue)}
-            </span>
-          </div>
-
-          {isLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 4 }).map((_, idx) => (
-                <div key={idx} className="space-y-1 animate-pulse">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="h-3 w-24 bg-slate-200 rounded" />
-                    <div className="h-3 w-16 bg-slate-200 rounded" />
-                  </div>
-                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                    <div className="bg-slate-200 h-2 rounded-full" style={{ width: `${30 + idx * 20}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : metrics.periodRevenue === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400">
-              No division revenue recorded in this period.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {divisionRevenue.map((div, idx) => (
-                <div key={idx} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-800">{div.division}</span>
-                    <span className="font-mono font-bold text-slate-900">
-                      {formatCurrency(div.revenue)}{' '}
-                      <span className="text-slate-400 font-normal">({div.percentage}%)</span>
-                    </span>
-                  </div>
-                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                    <div
-                      className={`${div.color} h-2 rounded-full transition-all duration-500`}
-                      style={{ width: `${Math.max(2, Math.min(100, div.percentage))}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Payment Settlement Rate:</span>
-            <span className="font-mono font-bold text-emerald-600">
-              {metrics.settlementRate}% Settled
-            </span>
-          </div>
-        </div>
-
-        {/* Right: Critical Inventory Stock Depletions (7 cols) */}
-        <div className="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div>
-              <h3 className="font-display text-sm font-bold text-slate-900 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-600" />
-                <span>Warehouse Low-Stock Telemetry</span>
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                Products reaching critical safety replenishment limits in the catalogue.
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigateSection('products')}
-              className="text-xs font-bold"
-            >
-              Full Catalog ({products.length})
-            </Button>
-          </div>
-
-          <div className="divide-y divide-slate-100 text-xs">
-            {inventoryAlerts.length === 0 ? (
-              <div className="p-6 text-center text-slate-500">
-                <CheckCircle2 className="w-6 h-6 text-emerald-600 mx-auto mb-1" />
-                <span>All warehouse SKUs are above safety replenishment limits.</span>
-              </div>
-            ) : (
-              inventoryAlerts.slice(0, 4).map((item) => (
-                <div key={item.id} className="py-2.5 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="font-bold text-slate-900 block">{item.name}</span>
-                    <span className="text-[10px] text-slate-400 font-mono">
-                      SKU: {item.sku} • {item.divisionName}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-rose-700">
-                      {item.currentStock} units
-                    </span>
-                    <span
-                      className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded ${
-                        item.status === 'out_of_stock'
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
-                    >
-                      {String(item.status || 'alert').replace(/_/g, ' ')}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onNavigateSection('products')}
-                      className="h-7 text-[11px] px-2 font-semibold"
-                    >
-                      Adjust
-                    </Button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 2-Column Section: Popular Services & Popular Products */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Popular Services */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-purple-600" />
-              <h3 className="font-display text-sm font-bold text-slate-900">
-                Popular Services (Highest Demand)
-              </h3>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigateSection('bookings')}
-              className="text-xs font-bold"
-            >
-              All Bookings ({bookings.length})
-            </Button>
-          </div>
-
-          <div className="space-y-3 text-xs">
-            {popularServices.length === 0 ? (
-              <p className="text-center py-6 text-slate-400">
-                No service bookings recorded for this period yet.
-              </p>
-            ) : (
-              popularServices.map((svc, idx) => (
-                <div
-                  key={svc.id}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-6 h-6 rounded-full bg-purple-100 text-purple-800 font-bold font-mono text-[11px] flex items-center justify-center">
-                      #{idx + 1}
-                    </div>
-                    <div>
-                      <span className="font-bold text-slate-900 block truncate max-w-xs">{svc.name}</span>
-                      <span className="text-[10px] text-purple-700 font-medium">{svc.division}</span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="font-mono font-bold text-slate-900 block">
-                      {formatCurrency(svc.revenue)}
-                    </span>
-                    <span className="text-[10px] text-slate-500">{svc.bookingsCount} reservations</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Popular Products */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-emerald-600" />
-              <h3 className="font-display text-sm font-bold text-slate-900">
-                Top Products (Mahdev Online Mart)
-              </h3>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigateSection('orders')}
-              className="text-xs font-bold"
-            >
-              All Orders ({orders.length})
-            </Button>
-          </div>
-
-          <div className="space-y-3 text-xs">
-            {popularProducts.length === 0 ? (
-              <p className="text-center py-6 text-slate-400">
-                No product orders recorded for this period yet.
-              </p>
-            ) : (
-              popularProducts.map((prod, idx) => (
-                <div
-                  key={prod.id}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold font-mono text-[11px] flex items-center justify-center">
-                      #{idx + 1}
-                    </div>
-                    <div>
-                      <span className="font-bold text-slate-900 block truncate max-w-xs">{prod.name}</span>
-                      <span className="text-[10px] text-slate-500 font-mono">SKU: {prod.sku}</span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="font-mono font-bold text-slate-900 block">
-                      {formatCurrency(prod.revenue)}
-                    </span>
-                    <span className="text-[10px] text-slate-500">{prod.unitsSold} units sold</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

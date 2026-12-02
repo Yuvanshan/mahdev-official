@@ -7,12 +7,13 @@ import { ServiceDetailsModal, wrapIndex } from '../../components/services/Servic
 import { getStartingPriceDetails } from '../../components/common/StartingPriceTag';
 import { DivisionFilterBar, DivisionFilterEmptyState, useDivisionFilteredItems } from '../../components/common/DivisionFilter';
 import { shareMediaAsset } from '../../utils/mediaShare';
-import { ListingCard, ListingLayout, buildCategories } from './Listing';
-
-const SKELETON_COUNT = 6;
+import { ListingCard, ListingLayout, ListingSkeleton, buildCategories } from './Listing';
 
 /** Photo gallery grid; each frame opens in the shared viewer (swipe, WhatsApp, share). */
-export const GalleryPage: React.FC<{ items: SWSGalleryItem[] }> = ({ items }) => {
+export const GalleryPage: React.FC<{
+  items: SWSGalleryItem[];
+  syncCategoryToUrl?: boolean;
+}> = ({ items, syncCategoryToUrl = true }) => {
   const { isDivisionGalleryLoaded, divisionLoadErrors, loadDivisionData } = useFirestoreDataContext();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [shareToast, setShareToast] = useState<string | null>(null);
@@ -31,7 +32,12 @@ export const GalleryPage: React.FC<{ items: SWSGalleryItem[] }> = ({ items }) =>
 
   return (
     <>
-      <ListingLayout title="Gallery" crumb="Gallery" categories={categories}>
+      <ListingLayout
+        title="Gallery"
+        crumb="Gallery"
+        categories={categories}
+        syncGalleryCategoryUrl={syncCategoryToUrl}
+      >
         <DivisionFilterBar
           placeholder="Search SWS services, gallery & rentals..."
           background="subtle"
@@ -43,9 +49,7 @@ export const GalleryPage: React.FC<{ items: SWSGalleryItem[] }> = ({ items }) =>
           </div>
         )}
         {loading && !divisionLoadErrors.sws && (
-          <div className="sws-lgrid" aria-busy="true">
-            {Array.from({ length: SKELETON_COUNT }, (_, i) => <div key={i} className="sws-skeleton" />)}
-          </div>
+          <ListingSkeleton />
         )}
         {!loading && filtered.length === 0 && <DivisionFilterEmptyState label="gallery items" />}
         <div className="sws-lgrid">

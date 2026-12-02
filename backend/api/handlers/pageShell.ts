@@ -5,6 +5,7 @@ import { APP_ROUTE_SEGMENTS, PRERENDERED_ROUTES, PRIVATE_ROUTE_SEGMENTS, RETIRED
 import { resolveDynamicRouteSeo } from '../../seo/dynamicRouteSeo.js';
 import { renderSeoHtml } from '../../seo/renderSeoHtml.js';
 import { getDivisionSiteForHost } from '../../../shared/config/divisionSites.js';
+import { SWS_LANDING_PAGES } from '../../../shared/data/swsLandingPages.js';
 
 /**
  * GET /api/page-shell?route=/some/route (or the original page URL via a rewrite)
@@ -56,11 +57,21 @@ const BLOG_ARTICLE_PATTERN = /^\/?(blog|insights)\/[^/]+\/?$/i;
 // /book/service/{id}, /book/gallery/{id}, /book/product/{id}: personal booking forms.
 const ONLINE_BOOKING_PATTERN = /^\/?book\/(service|gallery|product)\//i;
 
-async function resolveStatus(path: string): Promise<200 | 404> {
+async function resolveStatus(path: string, hostDivision?: 'sws' | 'u1' | 'it' | 'travels' | 'mart'): Promise<200 | 404> {
   const normalised = path.replace(/^\/+|\/+$/g, '').toLowerCase();
   // "%" also ends the segment so legacy "/services%{slug}" category links resolve as /services.
   const firstSegment = normalised.split('/')[0].split('%')[0] || '';
   if (RETIRED_ADMIN_SEGMENTS.has(firstSegment) || firstSegment === '__denied') return 404;
+  if (normalised === 'sws' || normalised.startsWith('sws/')) {
+    const swsSubPath = normalised.replace(/^sws\/?/, '');
+    const knownLanding = SWS_LANDING_PAGES.some((page) => page.slug === swsSubPath);
+    const knownSection = /^(?:services|gallery(?:\/[^/]+)?|rentals|about|contact|explore-events)?$/.test(swsSubPath);
+    if (normalised !== 'sws' && !knownLanding && !knownSection) return 404;
+  }
+  if (hostDivision === 'sws') {
+    const landingSlug = normalised.replace(/^sws\//, '');
+    if (!normalised.includes('/') && SWS_LANDING_PAGES.some((page) => page.slug === landingSlug)) return 200;
+  }
   if (APP_ROUTE_SEGMENTS.has(firstSegment)) return 200;
   return (await getPublishedSlugs()).has(normalised) ? 200 : 404;
 }
@@ -84,11 +95,20 @@ async function serveShell(req: IncomingMessage, res: ServerResponse, forcedStatu
   const origin = `${host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https'}://${host}`;
   const hostDivision = getDivisionSiteForHost(new URL(origin).hostname);
   const path = requestedPath === '/' && hostDivision ? `/${hostDivision}` : requestedPath;
-  const seoPath = path;
+  let seoPath = path;
+  if (hostDivision === 'sws' && /^\/[^/]+\/?$/.test(seoPath)) {
+    const cleanSlug = seoPath.replace(/^\/+|\/+$/g, '').toLowerCase();
+    if (SWS_LANDING_PAGES.some((page) => page.slug === cleanSlug)) {
+      seoPath = `/sws/${cleanSlug}`;
+    }
+  }
+  if (hostDivision === 'sws' && seoPath === '/explore-events') {
+    seoPath = '/sws/explore-events';
+  }
 
   let status: 200 | 404 = forcedStatus ?? 200;
   try {
-    if (!forcedStatus) status = await resolveStatus(seoPath);
+    if (!forcedStatus) status = await resolveStatus(seoPath, hostDivision);
   } catch (error) {
     console.error('[PageShell] Could not resolve route status; serving 200:', error);
   }
@@ -113,17 +133,22 @@ async function serveShell(req: IncomingMessage, res: ServerResponse, forcedStatu
       if (seo) {
         html = renderSeoHtml(html, seo, origin);
         isItemPage = !seo.path.toLowerCase().startsWith('/blog/');
-      } else if (ITEM_PAGE_PATTERN.test(seoPath) && !/^\/?services?\/category\/?$/i.test(seoPath)) {
-        // An item address whose item does not exist is a real 404, not the home page
-        // with a 200 (which search engines treat as a "soft 404").
-        status = 404;
-      } else if (GALLERY_ITEM_PATTERN.test(seoPath) && url.searchParams.get('id')?.trim()) {
-        status = 404;
-      } else if (BLOG_ARTICLE_PATTERN.test(seoPath)) {
-        status = 404;
-      } else if (GALLERY_ITEM_PATTERN.test(seoPath)) {
-        const servicesRoute = PRERENDERED_ROUTES.find((route) => route.path === '/services');
-        if (servicesRoute) html = renderSeoHtml(html, servicesRoute, origin);
+      } else {
+        const prerenderedRoute = PRERENDERED_ROUTES.find((route) => route.path === seoPath);
+        if (prerenderedRoute) {
+          html = renderSeoHtml(html, prerenderedRoute, origin);
+        } else if (ITEM_PAGE_PATTERN.test(seoPath) && !/^\/?services?\/category\/?$/i.test(seoPath)) {
+          // An item address whose item does not exist is a real 404, not the home page
+          // with a 200 (which search engines treat as a "soft 404").
+          status = 404;
+        } else if (GALLERY_ITEM_PATTERN.test(seoPath) && url.searchParams.get('id')?.trim()) {
+          status = 404;
+        } else if (BLOG_ARTICLE_PATTERN.test(seoPath)) {
+          status = 404;
+        } else if (GALLERY_ITEM_PATTERN.test(seoPath)) {
+          const servicesRoute = PRERENDERED_ROUTES.find((route) => route.path === '/services');
+          if (servicesRoute) html = renderSeoHtml(html, servicesRoute, origin);
+        }
       }
     } catch (error) {
       console.error('[PageShell] Could not add page SEO; serving the plain shell:', error);

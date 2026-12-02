@@ -42,6 +42,7 @@ import { MainSiteScope } from './components/layout/MainSiteScope';
 import { createAuthBridgeUrl, getMahdevSiteId } from './services/authBridgeService';
 import { AuthBridgeView } from './views/AuthBridgeView';
 import { DivisionUtilityChrome } from './components/common/DivisionUtilityChrome';
+import { SWSBottomNavigation } from './divisions/sws/SWSBottomNavigation';
 
 const CHUNK_RECOVERY_KEY = 'mahdev:chunk-load-recovery';
 
@@ -62,9 +63,15 @@ function lazy<T extends React.ComponentType<any>>(
 
 type RouteLoadingFallbackProps = {
   path: string;
+  isSwsRoute?: boolean;
 };
 
-const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({ path }) => {
+const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({ path, isSwsRoute = false }) => {
+  const swsLoadingSurface = isSwsRoute || path === '/sws' || path.startsWith('/sws/');
+  const shimmerClass = swsLoadingSurface ? 'sws-route-shimmer' : 'bg-slate-200';
+  const subtleShimmerClass = swsLoadingSurface ? 'sws-route-shimmer' : 'bg-slate-100';
+  const cardSkeletonClass = swsLoadingSurface ? 'sws-route-shimmer' : 'bg-white';
+  const pulseClass = swsLoadingSurface ? '' : 'animate-pulse';
   const routeHeadlines: Record<string, string> = {
     '/': 'Creating moments... Capturing memories... Delivering innovation...',
     '/sws': 'We Create Moments... You Make Memories...',
@@ -75,6 +82,30 @@ const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({ path }) => 
   };
   const divisionPath = canonicalizeDivisionRoute(path);
   const heroHeadline = routeHeadlines[divisionPath];
+
+  if (swsLoadingSurface && (divisionPath === '/' || divisionPath === '/sws')) {
+    return (
+      <section
+        role="status"
+        aria-busy="true"
+        aria-label="Loading SWS Events"
+        className="sws-route-surface relative flex min-h-[680px] items-center overflow-hidden px-5 py-20 sm:min-h-[740px] sm:px-8 lg:min-h-[min(820px,calc(100svh-5rem))]"
+      >
+        <div className="relative mx-auto w-full max-w-7xl">
+          <div className="max-w-3xl space-y-5">
+            <div className="sws-route-shimmer sws-route-shimmer-accent h-4 w-36 rounded-full" />
+            <div className="sws-route-shimmer h-12 w-4/5 max-w-2xl rounded-xl sm:h-16" />
+            <div className="sws-route-shimmer h-12 w-2/3 max-w-xl rounded-xl sm:h-16" />
+            <div className="space-y-2 pt-2">
+              <div className="sws-route-shimmer h-4 w-full max-w-xl rounded-md" />
+              <div className="sws-route-shimmer h-4 w-4/5 max-w-lg rounded-md" />
+            </div>
+            <div className="sws-route-shimmer mt-4 h-12 w-40 rounded-full" />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (heroHeadline) {
     return (
@@ -110,59 +141,59 @@ const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({ path }) => 
   ].includes(path);
 
   return (
-    <div
-      role="status"
-      aria-busy="true"
-      aria-label="Loading page"
-      className="min-h-screen bg-slate-50 pt-20 sm:pt-24"
-    >
-      <section className="border-b border-slate-200 bg-white py-10 sm:py-14">
-        <div className="mx-auto max-w-7xl animate-pulse px-[var(--page-gutter)]">
-          <div className="mb-6 h-4 w-40 rounded bg-slate-200" />
-          <div className="h-10 w-3/4 max-w-2xl rounded-xl bg-slate-200" />
-          <div className="mt-4 h-5 w-full max-w-3xl rounded bg-slate-100" />
-          <div className="mt-2 h-5 w-2/3 max-w-2xl rounded bg-slate-100" />
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Loading page"
+        className={`min-h-screen ${swsLoadingSurface ? 'sws-route-surface' : 'bg-slate-50'} pt-20 sm:pt-24`}
+      >
+        <section className={`border-b border-slate-200 ${swsLoadingSurface ? 'sws-route-surface' : 'bg-white'} py-10 sm:py-14`}>
+          <div className={`mx-auto max-w-7xl ${pulseClass} px-[var(--page-gutter)]`}>
+            <div className={`mb-6 h-4 w-40 rounded ${shimmerClass} ${swsLoadingSurface ? 'sws-route-shimmer-accent' : ''}`} />
+            <div className={`h-10 w-3/4 max-w-2xl rounded-xl ${shimmerClass}`} />
+            <div className={`mt-4 h-5 w-full max-w-3xl rounded ${subtleShimmerClass}`} />
+            <div className={`mt-2 h-5 w-2/3 max-w-2xl rounded ${subtleShimmerClass}`} />
+          </div>
+        </section>
+        <div className={`mx-auto w-full max-w-7xl ${pulseClass} px-4 py-10 sm:px-6 sm:py-12 lg:px-8`}>
+          {isAbout ? (
+            <div className="space-y-10">
+              <div className={`h-56 rounded-3xl ${cardSkeletonClass}`} />
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className={`h-48 rounded-2xl ${cardSkeletonClass}`} />
+                <div className={`h-48 rounded-2xl ${cardSkeletonClass}`} />
+              </div>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((item) => (
+                  <div className={`h-40 rounded-2xl ${cardSkeletonClass}`} key={item} />
+                ))}
+              </div>
+            </div>
+          ) : isLegal ? (
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className={`hidden h-96 rounded-2xl ${cardSkeletonClass} lg:col-span-4 lg:block`} />
+              <div className="space-y-5 lg:col-span-8">
+                {[0, 1, 2, 3, 4].map((item) => (
+                  <div className={`space-y-4 rounded-2xl ${cardSkeletonClass} p-6`} key={item}>
+                    <div className={`h-6 w-1/3 rounded ${shimmerClass}`} />
+                    <div className={`h-4 rounded ${subtleShimmerClass}`} />
+                    <div className={`h-4 w-5/6 rounded ${subtleShimmerClass}`} />
+                    <div className={`h-4 w-2/3 rounded ${subtleShimmerClass}`} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              <div className={`h-48 rounded-3xl ${cardSkeletonClass}`} />
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className={`h-48 rounded-2xl ${cardSkeletonClass}`} />
+                <div className={`h-48 rounded-2xl ${cardSkeletonClass}`} />
+              </div>
+            </div>
+          )}
         </div>
-      </section>
-      <div className="mx-auto w-full max-w-7xl animate-pulse px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        {isAbout ? (
-          <div className="space-y-10">
-            <div className="h-56 rounded-3xl bg-white" />
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="h-48 rounded-2xl bg-white" />
-              <div className="h-48 rounded-2xl bg-white" />
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {[0, 1, 2, 3].map((item) => (
-                <div className="h-40 rounded-2xl bg-white" key={item} />
-              ))}
-            </div>
-          </div>
-        ) : isLegal ? (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="hidden h-96 rounded-2xl bg-white lg:col-span-4 lg:block" />
-            <div className="space-y-5 lg:col-span-8">
-              {[0, 1, 2, 3, 4].map((item) => (
-                <div className="space-y-4 rounded-2xl bg-white p-6" key={item}>
-                  <div className="h-6 w-1/3 rounded bg-slate-200" />
-                  <div className="h-4 rounded bg-slate-100" />
-                  <div className="h-4 w-5/6 rounded bg-slate-100" />
-                  <div className="h-4 w-2/3 rounded bg-slate-100" />
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-8">
-            <div className="h-48 rounded-3xl bg-white" />
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="h-48 rounded-2xl bg-white" />
-              <div className="h-48 rounded-2xl bg-white" />
-            </div>
-          </div>
-        )}
       </div>
-    </div>
   );
 };
 
@@ -797,7 +828,7 @@ function AppContent() {
     }
 
     if (hostDivisionSite === 'sws') {
-      const swsUtilityRoutes = ['/services', '/gallery', '/rentals', '/about', '/contact'];
+      const swsUtilityRoutes = ['/services', '/gallery', '/rentals', '/about', '/contact', '/explore-events'];
       if (swsUtilityRoutes.includes(normalizedPath)) {
         return <SWSView onNavigate={navigate} />;
       }
@@ -1533,8 +1564,17 @@ function AppContent() {
       ? divisionKey as DivisionSiteId
       : undefined);
 
-  // Division home views (sws, u1, it, travels, mart) draw their own header and footer.
-  const ownsChrome = Boolean(activeDivisionSite) && normalizedPath === `/${activeDivisionSite}`;
+  // SWS owns its chrome on clean division-host routes as well as /sws routes on the group domain.
+  const ownsSwsChrome = activeDivisionSite === 'sws' && (
+    (hostDivisionSite === 'sws' && (
+      normalizedPath === '/' ||
+      /^\/(services|gallery|rentals|about|contact|explore-events)(?:\/|$)/.test(normalizedPath)
+    )) ||
+    /^\/sws(?:\/(?:services|gallery|rentals|about|contact|explore-events)(?:\/.*)?)?\/?$/.test(normalizedPath) ||
+    ['/sws-events', '/sws-event-management', '/event-management', '/events', '/divisions/sws', '/division/sws'].includes(normalizedPath)
+  );
+  // Division home views draw their own header and footer; utility pages use DivisionUtilityChrome below.
+  const ownsChrome = (Boolean(activeDivisionSite) && normalizedPath === `/${activeDivisionSite}`) || ownsSwsChrome;
   // The main company site draws its own header and footer too ('/' and its portfolio aliases, but not the SKU gallery).
   const ownsMainChrome =
     !activeDivisionSite &&
@@ -1556,6 +1596,7 @@ function AppContent() {
     normalizedPath === '/cookie-policy'
   );
   const ownsDivisionUtilityChrome = isDivisionUtilityRoute && Boolean(activeDivisionSite);
+  const isSwsRoute = ownsSwsChrome || (activeDivisionSite === 'sws' && ownsDivisionUtilityChrome);
 
   return (
     <div
@@ -1571,7 +1612,9 @@ function AppContent() {
       {!isStandaloneComingSoon && <CustomCursor />}
 
       {/* Global Cart Slide-Over Drawer */}
-      {activeDivisionSite && !isStandaloneComingSoon && <CartDrawer onNavigate={navigate} />}
+      {activeDivisionSite && !isStandaloneComingSoon && (
+        <CartDrawer onNavigate={navigate} isSwsDivision={activeDivisionSite === 'sws'} />
+      )}
 
       {/* Sticky Top Navigation */}
       {/* Keep the campaign banner visible across the public site, including division routes. */}
@@ -1598,17 +1641,20 @@ function AppContent() {
         >
           {/* Fade only on first paint; avoid a layout-shifting entrance while database hydrates. */}
           <motion.div
-            key={normalizedPath}
+            key={isSwsRoute ? 'sws-site' : normalizedPath}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.24, ease: 'easeInOut' }}
-            className={`w-full max-w-full min-w-0 ${isAdminRoute ? '' : 'public-editorial'}`}
+            className={`w-full max-w-full min-w-0 ${isAdminRoute ? '' : 'public-editorial'} ${isSwsRoute ? 'sws-route-surface' : ''}`}
           >
             {!isAdminRoute && <PublicScrollRevealObserver />}
             <Suspense
               fallback={
-                <RouteLoadingFallback path={normalizedPath} />
+                <RouteLoadingFallback
+                  path={normalizedPath}
+                  isSwsRoute={isSwsRoute}
+                />
               }
             >
               {renderCurrentView()}
@@ -1616,6 +1662,8 @@ function AppContent() {
           </motion.div>
         </AnimatePresence>
       </main>
+
+      {ownsSwsChrome && <SWSBottomNavigation />}
 
       {/* Mobile Ergonomic Bottom Navigation Bar */}
       {!activeDivisionSite && <BottomNavigation currentPath={normalizedPath} onNavigate={navigate} />}

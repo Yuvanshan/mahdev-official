@@ -805,3 +805,299 @@
 #root :is(.legal-page, .auth-shell, .account-page, .division-utility) [class~="text-white"] {
   color: var(--brand-surface) !important;
 }
+
+@font-face {
+  font-family: "SWS Editorial";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/sws/playfair-display-normal-400-900.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "SWS Editorial";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("/fonts/sws/playfair-display-italic-400-900.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "SWS Text";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/sws/lato-normal-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "SWS Text";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/sws/lato-normal-700.woff2") format("woff2");
+}
+
+/* SWS utility routes share the event site's warm paper, wine and antique-gold palette. */
+#root :is(.auth-shell--sws, .account-page--sws, .legal-page--sws, .division-utility--sws) {
+  --division-accent: #6b0f1a;
+  --division-dark: #45090f;
+  --division-secondary: #c9a24b;
+  --division-paper: #fffcf7;
+  --division-page: #faf6ef;
+  --division-panel: #fffcf7;
+  --division-outline: rgba(107, 15, 26, 0.16);
+  --division-focus: rgba(107, 15, 26, 0.14);
+  --division-shadow: rgba(69, 9, 15, 0.16);
+  --brand-accent: #6b0f1a;
+  --brand-dark: #45090f;
+  --brand-secondary: #c9a24b;
+  --brand-surface: #fffcf7;
+  --brand-text: #442c2e;
+  --brand-line: rgba(107, 15, 26, 0.16);
+  font-family: "SWS Text", "Lato", sans-serif;
+}
+
+#root :is(.auth-shell--sws, .account-page--sws, .legal-page--sws) {
+  background: #faf6ef !important;
+  color: #442c2e !important;
+}
+
+#root :is(.auth-shell--sws, .account-page--sws, .legal-page--sws) :is(p, li, dd, dt, label, address, blockquote) {
+  color: #574345 !important;
+}
+
+#root :is(.auth-shell--sws, .account-page--sws, .legal-page--sws) :is(h1, h2, h3, h4, strong, b) {
+  color: #45090f !important;
+}
+
+#root .division-utility--sws.division-utility__header {
+  padding: 10px 0 0;
+  border: 0;
+  background: #faf6ef;
+  box-shadow: none;
+}
+
+#root .division-utility--sws .division-utility__header-inner {
+  min-height: 62px;
+  max-width: none;
+  margin-inline: 10px;
+  padding: 10px 5px 10px 15px;
+  border: 0;
+  border-radius: 999px;
+  background: #fffcf7;
+  box-shadow: 0 12px 32px -28px rgba(69, 9, 15, 0.6);
+}
+
+#root .division-utility--sws .division-utility__brand {
+  color: #45090f;
+  font-family: "SWS Editorial", Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+#root .division-utility--sws .division-utility__brand img,
+#root .division-utility--sws .division-utility__footer-brand img {
+  border-radius: 50%;
+}
+
+#root .division-utility--sws .division-utility__brand img { width: 42px; height: 42px; }
+
+#root .division-utility--sws .division-utility__nav :is(a, button) {
+  border-color: rgba(107, 15, 26, 0.2);
+  background: #fffcf7;
+  color: #6b0f1a;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+#root .division-utility--sws .division-utility__nav :is(a, button):hover {
+  border-color: #6b0f1a;
+  background: #6b0f1a;
+  color: #fffcf7;
+}
+
+#root .division-utility--sws.division-utility__footer {
+  border-top: 1px solid rgba(201, 162, 75, 0.4);
+  background: #45090f;
+}
+
+#root .division-utility--sws .division-utility__footer-inner {
+  max-width: 82rem;
+}
+
+#root .division-utility--sws .division-utility__footer-brand {
+  color: #fffcf7;
+  font-family: "SWS Editorial", Georgia, serif;
+  font-weight: 600;
+}
+
+#root .division-utility--sws .division-utility__footer nav button {
+  color: #e4c77e;
+}
+
+#root .division-utility--sws .division-utility__footer p {
+  color: rgba(255, 252, 247, 0.72);
+}
+
+#root .auth-shell--sws {
+  min-height: 82vh;
+  background:
+    radial-gradient(ellipse at 12% 15%, rgba(201, 162, 75, 0.12), transparent 34%),
+    #faf6ef !important;
+}
+
+#root .auth-shell--sws .auth-shell__brand-panel {
+  min-height: 540px;
+  border: 1px solid rgba(201, 162, 75, 0.42);
+  border-radius: 12px;
+  background-image:
+    linear-gradient(145deg, rgba(47, 7, 13, 0.82), rgba(107, 15, 26, 0.82)),
+    url("/assets/hero_landing_poster.webp") !important;
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 28px 60px -36px rgba(69, 9, 15, 0.7);
+}
+
+#root .auth-shell--sws .auth-shell__brand-panel :is(h2, p, li, span) {
+  color: #fffcf7 !important;
+}
+
+#root .auth-shell--sws .auth-shell__brand-panel .auth-shell__accent-soft {
+  color: #e4c77e !important;
+}
+
+#root .auth-shell--sws .auth-shell__card {
+  border-color: rgba(107, 15, 26, 0.13) !important;
+  border-radius: 12px;
+  background: #fffcf7 !important;
+  box-shadow: 0 26px 64px -42px rgba(69, 9, 15, 0.45);
+}
+
+#root .auth-shell--sws :is(h1, h2) {
+  font-family: "SWS Editorial", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+#root .auth-shell--sws .auth-shell__icon-mark,
+#root .auth-shell--sws .auth-submit {
+  border-radius: 999px;
+  background: linear-gradient(120deg, #6b0f1a, #45090f) !important;
+}
+
+#root .auth-shell--sws [class~="text-[#861F31]"] {
+  color: #6b0f1a !important;
+}
+
+#root .account-page--sws .account-page__hero {
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  border-radius: 12px;
+  background-image:
+    linear-gradient(110deg, rgba(47, 7, 13, 0.94), rgba(107, 15, 26, 0.84)),
+    url("/assets/hero_landing_poster.webp") !important;
+  background-position: center 42%;
+  background-size: cover;
+  box-shadow: 0 24px 52px -36px rgba(69, 9, 15, 0.72);
+}
+
+#root .account-page--sws .account-page__hero :is(h1, p, span, button, svg) {
+  color: #fffcf7 !important;
+}
+
+#root .account-page--sws .account-page__hero .account-page__division-label {
+  color: #e4c77e !important;
+}
+
+#root .account-page--sws .account-page__active-pill {
+  background: #6b0f1a !important;
+  box-shadow: 0 8px 20px -12px rgba(69, 9, 15, 0.65);
+}
+
+#root .account-page--sws .account-page__guest-card {
+  border-color: rgba(107, 15, 26, 0.14) !important;
+  border-radius: 12px;
+  background: #fffcf7 !important;
+}
+
+#root .account-page--sws :is(.account-page__panel, .account-page__guest-card, nav, section > div > article) {
+  border-color: rgba(107, 15, 26, 0.13);
+}
+
+#root .legal-page--sws .legal-page__banner {
+  border-color: rgba(201, 162, 75, 0.48) !important;
+  background: #fffcf7 !important;
+}
+
+#root .legal-page--sws :is(h1, h2, h3, h4) {
+  font-family: "SWS Editorial", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+#root .legal-page--sws .legal-page__policy-rail,
+#root .legal-page--sws :is(aside > div, article, [data-legal-section]) {
+  border-color: rgba(107, 15, 26, 0.13) !important;
+  border-radius: 8px;
+  background: #fffcf7 !important;
+  box-shadow: 0 18px 42px -38px rgba(69, 9, 15, 0.5);
+}
+
+#root .legal-page--sws .legal-page__policy-rail button[aria-pressed="true"],
+#root .legal-page--sws nav button[class~="bg-blue-600"] {
+  background: #6b0f1a !important;
+  color: #fffcf7 !important;
+}
+
+#root .legal-page--sws :is([class~="bg-blue-50"], [class~="bg-blue-100"]) {
+  background: rgba(201, 162, 75, 0.14) !important;
+}
+
+#root .legal-page--sws :is([class~="text-blue-200"], [class~="text-blue-700"]) {
+  color: #8f6b1d !important;
+}
+
+#root .legal-page--sws article > div:first-child {
+  border-color: rgba(107, 15, 26, 0.14) !important;
+}
+
+#root .legal-page--sws article > div:first-child > span:first-child {
+  border-color: rgba(201, 162, 75, 0.55) !important;
+}
+
+@media (max-width: 639px) {
+  #root .division-utility--sws.division-utility__header {
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+
+  #root .division-utility--sws .division-utility__brand span {
+    font-size: 13px;
+  }
+
+  #root .auth-shell--sws {
+    min-height: 76vh;
+  }
+
+  #root .auth-shell--sws .auth-shell__card {
+    border-radius: 10px;
+  }
+}
+
+@media (min-width: 981px) {
+  #root .division-utility--sws .division-utility__brand img { width: 60px; height: 60px; }
+  #root .division-utility--sws .division-utility__header-inner { min-height: 80px; }
+}
+
+@media (min-width: 1200px) {
+  #root .division-utility--sws.division-utility__header { padding: 20px 0 0; }
+  #root .division-utility--sws .division-utility__header-inner {
+    min-height: 76px;
+    max-width: 1140px;
+    margin-inline: auto;
+    padding: 5px 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .division-utility--sws .division-utility__nav :is(a, button),
+  #root .sws-listing--contact .sws-info__item {
+    transition: none;
+  }
+}

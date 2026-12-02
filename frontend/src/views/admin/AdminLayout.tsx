@@ -13,7 +13,6 @@ import {
   Flag,
   Building,
   MessageSquare,
-  FileCode,
   FileText,
   Tag,
   Globe,
@@ -37,7 +36,6 @@ import {
   Gift,
   Star,
   Search,
-  Image as ImageIcon,
   BookOpen,
 } from 'lucide-react';
 import { activeDatabaseName } from '../../lib/firebase';
@@ -121,49 +119,85 @@ interface SidebarItem {
   id: AdminSectionId;
   label: string;
   icon: React.ElementType;
-  badge?: string;
 }
 
-const SIDEBAR_ITEMS: SidebarItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'analytics', label: 'Analytics & Reports', icon: BarChart2, badge: 'Live' },
-  { id: 'homepage', label: 'Homepage CMS', icon: Globe, badge: 'Live' },
-  { id: 'seasonal-themes', label: 'Seasonal Themes', icon: Sparkles },
-  { id: 'seasonal-wishes', label: 'Seasonal Wishes & Campaigns', icon: Gift },
-  { id: 'website-content', label: 'Website Content', icon: FileText, badge: 'CMS' },
-  { id: 'divisions', label: 'Divisions', icon: Building2 },
-  { id: 'statistics', label: 'Statistics & Experience', icon: BarChart2, badge: 'CMS' },
-  { id: 'social-media', label: 'Social Media', icon: Link2, badge: 'CMS' },
-  { id: 'services', label: 'Services', icon: Briefcase },
-  { id: 'products', label: 'Products', icon: Package },
-  { id: 'categories', label: 'Categories', icon: FolderTree },
-  { id: 'packages', label: 'Packages', icon: Layers },
-  { id: 'portfolio', label: 'Projects', icon: Layers },
-  { id: 'careers', label: 'Careers', icon: Briefcase, badge: 'Hiring' },
-  { id: 'gallery', label: 'Gallery', icon: Layers },
-  { id: 'blogs', label: 'Blog Posts', icon: BookOpen },
-  { id: 'milestones', label: 'Milestones', icon: Flag },
-  { id: 'companies', label: 'Companies', icon: Building },
-  { id: 'testimonials', label: 'Testimonials', icon: MessageSquare },
-  { id: 'reviews', label: 'Product Reviews', icon: Star },
-  { id: 'searches', label: 'Search History', icon: Search },
-  { id: 'faqs', label: 'FAQs', icon: HelpCircle },
-  { id: 'pages', label: 'Pages', icon: FileCode },
-  { id: 'top-banner', label: 'Top Banner', icon: ImageIcon },
-  { id: 'banners', label: 'Banners', icon: Tag },
-  { id: 'coupons', label: 'Coupons', icon: Tag },
-  { id: 'enquiries', label: 'Website Enquiries', icon: Mail, badge: 'Live' },
-  { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: 'Live' },
-  { id: 'order-confirmations', label: 'Design Confirmations', icon: Link2 },
-  { id: 'bookings', label: 'Bookings', icon: Calendar },
-  { id: 'customers', label: 'Customers', icon: Users },
-  { id: 'inventory', label: 'Inventory', icon: Boxes },
-  { id: 'media', label: 'Media Assets', icon: Layers },
-  { id: 'seo', label: 'SEO Engine', icon: Globe },
-  { id: 'settings', label: 'Settings', icon: Settings },
-  { id: 'users', label: 'Users & Roles', icon: ShieldCheck },
-  { id: 'audit-logs', label: 'Audit Logs', icon: History },
+const SIDEBAR_GROUPS: { id: string; label: string; items: SidebarItem[] }[] = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { id: 'analytics', label: 'Analytics & Reports', icon: BarChart2 },
+    ],
+  },
+  {
+    id: 'website',
+    label: 'Website & Content',
+    items: [
+      { id: 'homepage', label: 'Homepage CMS', icon: Globe },
+      { id: 'website-content', label: 'Website Content', icon: FileText },
+      { id: 'seasonal-themes', label: 'Seasonal Themes', icon: Sparkles },
+      { id: 'seasonal-wishes', label: 'Seasonal Wishes & Campaigns', icon: Gift },
+      { id: 'statistics', label: 'Statistics & Experience', icon: BarChart2 },
+      { id: 'social-media', label: 'Social Media', icon: Link2 },
+      { id: 'pages', label: 'Pages & Blog Posts', icon: BookOpen },
+      { id: 'faqs', label: 'FAQs', icon: HelpCircle },
+      { id: 'banners', label: 'Banners', icon: Tag },
+      { id: 'media', label: 'Media Assets', icon: Layers },
+      { id: 'seo', label: 'SEO Engine', icon: Globe },
+    ],
+  },
+  {
+    id: 'catalog',
+    label: 'Services & Catalog',
+    items: [
+      { id: 'divisions', label: 'Divisions', icon: Building2 },
+      { id: 'services', label: 'Services', icon: Briefcase },
+      { id: 'products', label: 'Products', icon: Package },
+      { id: 'categories', label: 'Categories', icon: FolderTree },
+      { id: 'packages', label: 'Packages', icon: Layers },
+      { id: 'portfolio', label: 'Projects', icon: Layers },
+      { id: 'careers', label: 'Careers', icon: Briefcase },
+      { id: 'gallery', label: 'Gallery', icon: Layers },
+      { id: 'milestones', label: 'Milestones', icon: Flag },
+      { id: 'companies', label: 'Companies', icon: Building },
+      { id: 'testimonials', label: 'Testimonials', icon: MessageSquare },
+      { id: 'reviews', label: 'Product Reviews', icon: Star },
+      { id: 'inventory', label: 'Inventory', icon: Boxes },
+    ],
+  },
+  {
+    id: 'sales',
+    label: 'Sales & Customers',
+    items: [
+      { id: 'enquiries', label: 'Website Enquiries', icon: Mail },
+      { id: 'orders', label: 'Orders', icon: ShoppingBag },
+      { id: 'order-confirmations', label: 'Design Confirmations', icon: Link2 },
+      { id: 'bookings', label: 'Bookings', icon: Calendar },
+      { id: 'customers', label: 'Customers', icon: Users },
+      { id: 'coupons', label: 'Coupons', icon: Tag },
+    ],
+  },
+  {
+    id: 'administration',
+    label: 'Administration',
+    items: [
+      { id: 'searches', label: 'Search History', icon: Search },
+      { id: 'settings', label: 'Settings', icon: Settings },
+      { id: 'users', label: 'Users & Roles', icon: ShieldCheck },
+      { id: 'audit-logs', label: 'Audit Logs', icon: History },
+    ],
+  },
 ];
+const SIDEBAR_ITEMS = SIDEBAR_GROUPS.flatMap((group) => group.items);
+const isKnownSidebarSection = (section: string) =>
+  SIDEBAR_ITEMS.some((item) => item.id === section) || section === 'blogs' || section === 'top-banner';
+const getVisibleNavSection = (section: AdminSectionId): string => {
+  if (section === 'blogs') return 'pages';
+  if (section === 'top-banner') return 'banners';
+  if (section === 'about-us' || section === 'legal-pages') return 'website-content';
+  return section;
+};
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigate }) => {
   const { admin, session, isAuthenticated, isRestoringSession, logout, ensureSessionRestored } = useAdminAuth();
@@ -197,13 +231,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
         if (slug === 'about-us' || slug === 'legal-pages' || slug === 'website-content') {
           return slug as AdminSectionId;
         }
-        const found = SIDEBAR_ITEMS.some((item) => item.id === slug);
-        if (found) return slug as AdminSectionId;
+        if (isKnownSidebarSection(slug)) return slug as AdminSectionId;
       }
     }
     return 'dashboard';
   });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [expandedGroup, setExpandedGroup] = useState('overview');
 
   // Synchronize activeSection whenever currentPath prop changes
   React.useEffect(() => {
@@ -211,8 +245,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
       const slug = getPathSection(currentPath);
       if (slug) {
         const sec = (slug === 'projects' ? 'portfolio' : slug) as AdminSectionId;
-        const exists = SIDEBAR_ITEMS.some((item) => item.id === sec);
-        if (exists) {
+        if (isKnownSidebarSection(sec)) {
           setActiveSection(sec);
         }
       } else if (currentPath === ADMIN_PORTAL_PATH || currentPath === `${ADMIN_PORTAL_PATH}/`) {
@@ -220,6 +253,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
       }
     }
   }, [currentPath]);
+
+  React.useEffect(() => {
+    const visibleSection = getVisibleNavSection(activeSection);
+    const activeGroup = SIDEBAR_GROUPS.find((group) =>
+      group.items.some((item) => item.id === visibleSection)
+    );
+    if (activeGroup) setExpandedGroup(activeGroup.id);
+  }, [activeSection]);
 
   const handleSelectSection = (sec: AdminSectionId) => {
     setActiveSection(sec);
@@ -401,40 +442,49 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ currentPath, onNavigat
             Enterprise Controls
           </span>
 
-          {SIDEBAR_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeSection === item.id;
+          {SIDEBAR_GROUPS.map((group) => {
+            const isExpanded = expandedGroup === group.id;
             return (
-              <button
-                key={item.id}
-                onClick={() => handleSelectSection(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer group ${
-                  isActive
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-900/40 font-bold'
-                    : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon
-                    className={`w-4 h-4 shrink-0 transition-transform ${
-                      isActive ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'
-                    }`}
-                  />
-                  <span>{item.label}</span>
+              <div key={group.id}>
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-controls={`admin-nav-${group.id}`}
+                  onClick={() => setExpandedGroup(isExpanded ? '' : group.id)}
+                  className="w-full flex items-center justify-between px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 transition-colors"
+                >
+                  <span>{group.label}</span>
+                  <ChevronRight className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                </button>
+                <div
+                  id={`admin-nav-${group.id}`}
+                  hidden={!isExpanded}
+                  className="ml-2 space-y-0.5 border-l border-slate-800 pl-2"
+                >
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = getVisibleNavSection(activeSection) === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => handleSelectSection(item.id)}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer group ${
+                          isActive
+                            ? 'bg-blue-600 text-white shadow-md shadow-blue-900/40 font-bold'
+                            : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                        }`}
+                      >
+                        <Icon
+                          className={`w-4 h-4 shrink-0 transition-transform ${
+                            isActive ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'
+                          }`}
+                        />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-
-                {item.badge && (
-                  <span
-                    className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded font-bold ${
-                      isActive
-                        ? 'bg-blue-500 text-white'
-                        : 'bg-slate-800 text-blue-400 border border-blue-900/50'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
+              </div>
             );
           })}
         </div>

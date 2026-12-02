@@ -80,7 +80,9 @@ The backend schema is provisioned inside the existing Turso database selected by
 
 ### Step 3: Branch Mapping
 - **Production Branch**: `main`
-- **Preview Branches**: Any pull request or commit to `development` or `feature/*` automatically generates an isolated, zero-cost Preview URL (e.g., `mahdev-website-git-development-*.vercel.app`).
+- **Preview Branches**: Pull requests generate isolated Preview URLs (e.g., `mahdev-website-git-development-*.vercel.app`).
+- **Ignored Build Step**: Set the Vercel project to **Only build previews for pull requests** under **Settings > Build and Deployment**. This keeps PR previews while avoiding a second Git-triggered deployment for `main`.
+- **Production Deployment**: `.github/workflows/deploy-production.yml` deploys `main` through the Vercel CLI only after frontend and backend validation succeeds, then assigns the production domains. Keep the ignored-build-step setting above so Git-triggered builds do not duplicate this validated production deployment.
 
 ---
 

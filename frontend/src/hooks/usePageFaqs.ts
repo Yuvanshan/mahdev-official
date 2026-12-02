@@ -39,12 +39,13 @@ export function usePageFaqs(page: string): PageFaq[] {
         const normalizeQuestion = (question: string) => question.trim().toLocaleLowerCase();
         const configuredQuestions = new Set(pageFaqs.map((faq) => normalizeQuestion(faq.question)));
         const visibleQuestions = new Set(publishedFaqs.map((faq) => normalizeQuestion(faq.question)));
+        const fallbackFaqs = page === 'sws' ? SWS_FAQS : SITE_FAQS;
         const combined = page === 'all'
           ? [...publishedFaqs]
-          : [...publishedFaqs].slice(0, SITE_FAQS.length);
+          : [...publishedFaqs].slice(0, fallbackFaqs.length);
 
-        for (const faq of SITE_FAQS) {
-          if (page !== 'all' && combined.length >= SITE_FAQS.length) break;
+        for (const faq of fallbackFaqs) {
+          if (page !== 'all' && combined.length >= fallbackFaqs.length) break;
           const question = normalizeQuestion(faq.question);
           if (configuredQuestions.has(question) || visibleQuestions.has(question)) continue;
           combined.push(faq);

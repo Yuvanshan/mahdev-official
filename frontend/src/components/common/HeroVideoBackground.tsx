@@ -9,7 +9,7 @@ interface HeroVideoBackgroundProps {
   imageUrl?: string;
   posterImageUrl?: string;
   title?: string;
-  overlayGradient?: 'default' | 'electric' | 'subtle';
+  overlayGradient?: 'default' | 'electric' | 'subtle' | 'minimal';
   className?: string;
   onVideoReady?: () => void;
   enableAutomaticAudio?: boolean;
@@ -101,6 +101,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
   const trimmedVideo = currentVideoCandidate.trim();
   // 'subtle' is the brand-neutral scrim for divisions whose palette is not maroon (U1).
   const neutral = overlayGradient === 'subtle';
+  const minimalOverlay = overlayGradient === 'minimal';
 
   useEffect(() => {
     let isMounted = true;
@@ -223,7 +224,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
           loading="eager"
           fetchPriority="high"
           sizes="100vw"
-          className="absolute inset-0 h-full w-full object-cover brightness-[1.04] contrast-[1.12] saturate-[1.08]"
+          className="absolute inset-0 h-full w-full object-cover brightness-[1.08] contrast-[1.12] saturate-[1.08]"
         />
       )}
 
@@ -239,7 +240,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
           }}
           className={`absolute inset-0 w-full h-full object-cover scale-135 border-0 z-1 transition-opacity duration-300 ease-out ${
             isVideoReady ? 'opacity-100' : 'opacity-0'
-          } brightness-[1.04] contrast-[1.12] saturate-[1.08]`}
+          } brightness-[1.08] contrast-[1.12] saturate-[1.08]`}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         />
       ) : hasVideo && vimeoEmbedSrc ? (
@@ -251,7 +252,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
               handleVideoReady();
             }, 300);
           }}
-          className={`absolute inset-0 w-full h-full object-cover scale-135 border-0 z-1 transition-opacity duration-300 ease-out brightness-[1.04] contrast-[1.12] saturate-[1.08] ${
+          className={`absolute inset-0 w-full h-full object-cover scale-135 border-0 z-1 transition-opacity duration-300 ease-out brightness-[1.08] contrast-[1.12] saturate-[1.08] ${
             isVideoReady ? 'opacity-100' : 'opacity-0'
           }`}
           allow="autoplay; fullscreen; picture-in-picture"
@@ -289,7 +290,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
             console.warn('[HeroVideoBackground] Video playback note:', err?.message || err);
             handleVideoError();
           }}
-          className={`absolute inset-0 w-full h-full object-cover z-1 transition-opacity duration-300 ease-out brightness-[1.04] contrast-[1.12] saturate-[1.08] ${
+          className={`absolute inset-0 w-full h-full object-cover z-1 transition-opacity duration-300 ease-out brightness-[1.08] contrast-[1.12] saturate-[1.08] ${
             // With a poster the element is shown straight away (poster first,
             // then the video), so the hero is never blank while loading.
             isVideoReady || posterImageUrl?.trim() ? 'opacity-100' : 'opacity-0'
@@ -301,6 +302,8 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
       {/* 4. Electric Blue & High Contrast Shading Overlay (Always on top of media, under content) */}
       {neutral ? (
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent pointer-events-none z-10" />
+      ) : minimalOverlay ? (
+        <div className="absolute inset-0 bg-gradient-to-r from-[#2A0810]/18 via-[#2A0810]/8 to-transparent pointer-events-none z-10" />
       ) : (
         <>
           <div className="absolute inset-0 bg-gradient-to-r from-[#2A0810]/40 via-[#2A0810]/30 sm:via-[#2A0810]/24 md:via-[#2A0810]/12 to-transparent pointer-events-none z-10" />

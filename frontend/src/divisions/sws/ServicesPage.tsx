@@ -4,7 +4,7 @@ import { getSwsImageAlt } from '../../data/swsLocalSeo';
 import { preferSavedAlt } from '../../config/imageAlt';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { DivisionFilterBar, DivisionFilterEmptyState, useDivisionFilteredItems } from '../../components/common/DivisionFilter';
-import { ListingCard, ListingLayout, buildCategories } from './Listing';
+import { ListingCard, ListingLayout, ListingSkeleton, buildCategories } from './Listing';
 
 interface ServicesPageProps {
   services: SWSService[];
@@ -13,7 +13,7 @@ interface ServicesPageProps {
 
 /** All services, filtered by the category list and the shared search / price bar. */
 export const ServicesPage: React.FC<ServicesPageProps> = ({ services, onOpenService }) => {
-  const { categories: rawCategories } = useFirestoreDataContext();
+  const { categories: rawCategories, isDivisionServicesLoaded, divisionLoadErrors } = useFirestoreDataContext();
 
   // Category ids/slugs from the admin portal resolve to their display names.
   const categoryLabels = useMemo(() => {
@@ -42,6 +42,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ services, onOpenServ
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [services, categoryLabels],
   );
+  const loading = services.length === 0 && !isDivisionServicesLoaded('sws') && !divisionLoadErrors.sws;
 
   return (
     <ListingLayout title="Our Services" crumb="Services" categories={categories}>
@@ -49,7 +50,9 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ services, onOpenServ
         placeholder="Search SWS services, gallery & rentals..."
         background="subtle"
       />
-      {filtered.length > 0 ? (
+      {loading ? (
+        <ListingSkeleton />
+      ) : filtered.length > 0 ? (
         <div className="sws-lgrid">
           {filtered.map((service) => (
             <ListingCard

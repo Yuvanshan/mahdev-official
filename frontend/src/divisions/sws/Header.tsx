@@ -61,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService })
               <li><a href={BOOKINGS_HREF}>Bookings</a></li>
               <li className="sws-dropdown">
                 <button type="button" aria-haspopup="true">
-                  <span>Mahdev sites</span>
+                  <span>Other Services</span>
                   <ChevronDown aria-hidden="true" />
                 </button>
                 <ul>
@@ -75,7 +75,7 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService })
 
           <div className="sws-header__actions">
             <DivisionAccountLink className="sws-iconbtn sws-account" />
-            <button type="button" className="sws-iconbtn" onClick={openCart} aria-label={`Open cart, ${totalQuantity} items`}>
+            <button type="button" className="sws-iconbtn sws-cart-icon" onClick={openCart} aria-label={`Open cart, ${totalQuantity} items`}>
               <ShoppingBag aria-hidden="true" />
               {totalQuantity > 0 && <span className="sws-iconbtn__count">{totalQuantity}</span>}
             </button>
@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService })
               ))}
             </DrawerGroup>
           )}
-          <DrawerGroup id="sites" label="Mahdev sites" open={openGroup === 'sites'} onToggle={setOpenGroup}>
+          <DrawerGroup id="sites" label="Other Services" open={openGroup === 'sites'} onToggle={setOpenGroup}>
             {SISTER_SITES.map((site) => <a key={site.href} href={site.href}>{site.label}</a>)}
           </DrawerGroup>
         </nav>

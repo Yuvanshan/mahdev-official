@@ -60,7 +60,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
   return createPortal(
     <AnimatePresence>
       {isOpen && activePanel && (
-        <div className="fixed inset-0 z-[1400]" role="presentation">
+        <div className="sws-filter-drawer fixed inset-0 z-[1400]" role="presentation">
           <motion.div
             className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
@@ -72,7 +72,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="filter-drawer-title"
-            className="absolute inset-y-0 left-0 flex w-[min(90vw,380px)] flex-col bg-white shadow-2xl"
+            className="sws-filter-drawer__panel absolute inset-y-0 left-0 flex w-[min(90vw,380px)] flex-col bg-white shadow-2xl"
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
@@ -190,7 +190,7 @@ export const FilterOptionRow: React.FC<{
     type="button"
     onClick={onClick}
     aria-pressed={selected}
-    className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
+    className={`sws-filter-option flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
       selected ? 'bg-blue-50 font-semibold text-blue-700 ring-1 ring-blue-200' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
     }`}
   >

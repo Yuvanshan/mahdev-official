@@ -9,6 +9,7 @@ import { initializeTursoDatabase, listTursoDocuments, type TursoDocument } from 
 import { gallerySeo, gallerySlugMatchesId, productSeo, projectSeo, serviceSeo, type ItemSeo } from '../../shared/config/itemSeo.js';
 import { CANONICAL_SITE_ORIGIN, SITE_NAME } from '../../shared/config/site.js';
 import { BRANCH_CONTENT_LOCATIONS, getRecordImageAlt } from '../../shared/config/imageAlt.js';
+import { SWS_BUSINESS } from '../../shared/data/swsLocalSeo.js';
 import type { RouteSeo } from './publicRoutes.js';
 
 // Records change rarely (admin edits); the page responses are also cached by the CDN.
@@ -133,6 +134,19 @@ export async function resolveDynamicRouteSeo(path: string, search: URLSearchPara
     const record = await findRecord('portfolio', key, isListedProject);
     if (!record) return null;
     return toRouteSeo(projectSeo(record.data, record.id), `A ${SITE_NAME} project.`, record.data);
+  }
+
+  // Dedicated SWS URLs use /gallery/<title>-<id> or the legacy /sws/gallery/<title>-<id>.
+  // Corporate URLs retain /sws/gallery/<title>-<id> only when the route is explicitly
+  // opened there. The clean URL remains the canonical gallery address.
+  if (segment === 'sws' && second === 'gallery' && rest.length === 1) {
+    const galleryKey = rest[0];
+    const [gallery, mediaAssets] = await Promise.all([listCollection('gallery'), listCollection('media_assets')]);
+    const record = [...gallery, ...mediaAssets].find(
+      (document) => isListedGalleryItem(document) && gallerySlugMatchesId(galleryKey, document.id)
+    );
+    if (!record) return null;
+    return toRouteSeo(gallerySeo(record.data, record.id), `From the ${SWS_BUSINESS.name} gallery.`, record.data);
   }
 
   if (!rest.length && key && (segment === 'blog' || segment === 'insights')) {

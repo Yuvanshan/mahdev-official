@@ -27,15 +27,24 @@ interface ListingLayoutProps {
   crumb: string;
   categories: CategoryEntry[];
   children: React.ReactNode;
+  className?: string;
+  syncGalleryCategoryUrl?: boolean;
 }
 
 /** Inner-page frame: breadcrumb, category list on the left (chips on phones), content on the right. */
-export const ListingLayout: React.FC<ListingLayoutProps> = ({ title, crumb, categories, children }) => {
+export const ListingLayout: React.FC<ListingLayoutProps> = ({
+  title,
+  crumb,
+  categories,
+  children,
+  className,
+  syncGalleryCategoryUrl = true,
+}) => {
   const filter = useDivisionFilter();
   const setFilter = filter?.setFilter;
   const active = filter?.filter.category ?? 'all';
   useEffect(() => {
-    if (crumb.toLowerCase() !== 'gallery' || !setFilter) return;
+    if (!syncGalleryCategoryUrl || crumb.toLowerCase() !== 'gallery' || !setFilter) return;
     const syncCategory = () => {
       const category = swsGalleryCategoryFromPath(window.location.pathname)
         || new URLSearchParams(window.location.search).get('category')
@@ -44,10 +53,10 @@ export const ListingLayout: React.FC<ListingLayoutProps> = ({ title, crumb, cate
     };
     window.addEventListener('popstate', syncCategory);
     return () => window.removeEventListener('popstate', syncCategory);
-  }, [crumb, setFilter]);
+  }, [crumb, setFilter, syncGalleryCategoryUrl]);
   const select = (key: string) => {
     setFilter?.({ category: key });
-    if (crumb.toLowerCase() !== 'gallery') return;
+    if (!syncGalleryCategoryUrl || crumb.toLowerCase() !== 'gallery') return;
     const nextPath = swsGalleryCategoryHref(key === 'all' ? '' : key);
     if (window.location.pathname !== nextPath) {
       window.history.pushState(window.history.state, '', nextPath);
@@ -56,7 +65,7 @@ export const ListingLayout: React.FC<ListingLayoutProps> = ({ title, crumb, cate
   };
 
   return (
-    <div className="sws-listing">
+    <div className={`sws-listing${className ? ` ${className}` : ''}`}>
       <div className="sws-container">
         <nav className="sws-crumb" aria-label="Breadcrumb">
           <a href={pageHref('home')}>Home</a>
@@ -117,6 +126,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({ title, src, fallbackSo
           alt={alt}
           className="absolute inset-0"
           imageWidth={640}
+          fallbackClassName="bg-[#FFFCF7]"
           watermarkLabel={watermark ? 'SWS EVENT MANAGEMENT' : undefined}
         />
       </span>
@@ -127,6 +137,23 @@ export const ListingCard: React.FC<ListingCardProps> = ({ title, src, fallbackSo
       </span>
     </span>
   </button>
+);
+
+export const ListingSkeleton: React.FC<{ variant?: 'photo' | 'rental' }> = ({ variant = 'photo' }) => (
+  <div className="sws-lgrid" aria-busy="true">
+    {Array.from({ length: 6 }, (_, index) => (
+      <div className="sws-listing-skeleton" key={index}>
+        <div className="sws-skeleton" />
+        {variant === 'rental' && (
+          <>
+            <div className="sws-skeleton-line sws-skeleton-line--short" />
+            <div className="sws-skeleton-line" />
+            <div className="sws-skeleton-button" />
+          </>
+        )}
+      </div>
+    ))}
+  </div>
 );
 
 interface ChipRowProps {

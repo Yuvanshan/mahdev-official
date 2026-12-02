@@ -107,7 +107,7 @@ const CatalogProductModalContent: React.FC<
   // stacked parent can never put the bar and its close button underneath the page chrome.
   return createPortal(
     <AnimatePresence>
-      <div className="sws-themed fixed inset-0 z-[1100] overflow-y-auto overscroll-contain bg-neutral-950/70 backdrop-blur-sm flex items-start justify-center p-2 pt-[max(.5rem,env(safe-area-inset-top))] pb-[max(.5rem,env(safe-area-inset-bottom))] sm:items-center sm:p-6 sm:pt-[max(1.5rem,env(safe-area-inset-top))] lg:p-8 lg:pt-[max(2rem,env(safe-area-inset-top))]">
+      <div className="sws-themed sws-popup-backdrop fixed inset-0 z-[1100] overflow-y-auto overscroll-contain bg-neutral-950/70 backdrop-blur-sm flex items-start justify-center p-2 pt-[max(.5rem,env(safe-area-inset-top))] pb-[max(.5rem,env(safe-area-inset-bottom))] sm:items-center sm:p-6 sm:pt-[max(1.5rem,env(safe-area-inset-top))] lg:p-8 lg:pt-[max(2rem,env(safe-area-inset-top))]">
         <motion.div
           ref={dialogRef}
           initial={{ opacity: 0, scale: 0.96, y: 20 }}
@@ -160,6 +160,7 @@ const CatalogProductModalContent: React.FC<
                       alt={getRecordImageAlt(product)}
                       className="absolute inset-0"
                       imageFit="contain"
+                      fallbackClassName="bg-[#FFFCF7]"
                     />
                   </ImageZoomFrame>
                   {product.discountPercent && (

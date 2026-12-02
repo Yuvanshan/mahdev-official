@@ -129,7 +129,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
   const mobilePosition = !divisionId || divisionId === 'sws' ? 'bottom-24' : 'bottom-6';
 
   return (
-    <div className={`whatsapp-widget${divisionId ? ' whatsapp-widget--division' : ''}${hideOnMobile ? ' whatsapp-widget--mobile-hidden' : ''} fixed ${mobilePosition} right-4 z-[120] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6`}>
+    <div className={`whatsapp-widget${divisionId ? ' whatsapp-widget--division' : ''}${divisionId === 'sws' ? ' whatsapp-widget--sws' : ''}${hideOnMobile ? ' whatsapp-widget--mobile-hidden' : ''} fixed ${mobilePosition} right-4 z-[120] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6`}>
       {isOpen && (
         <section
           role="dialog"

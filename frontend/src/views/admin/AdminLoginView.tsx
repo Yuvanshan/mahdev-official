@@ -103,7 +103,7 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({ onSuccess, onNav
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="yuvanshan875@gmail.com"
+                  placeholder="admin@mail.com"
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3.5 py-2.5 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
                 />
               </div>

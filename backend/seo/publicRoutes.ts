@@ -98,6 +98,16 @@ const ROUTES: RouteSeo[] = [
     intro: `${SWS_SERVICE_AREA_SUMMARY} ${SWS_BUSINESS.displayName}. Trincomalee: ${SWS_BUSINESS.trincomalee.full}. Colombo: ${SWS_BUSINESS.colombo.full}. Hotline / WhatsApp: ${SWS_BUSINESS.phoneDisplay}.`,
     structuredData: [...getSwsStructuredData(), getFaqStructuredData(), divisionBreadcrumb('sws')],
   },
+  {
+    path: '/sws/explore-events',
+    siteName: 'SWS Event Management',
+    ogImage: '/assets/og/og-sws.jpg',
+    title: 'Explore Events | SWS Event Management',
+    description: 'Browse SWS event services, gallery projects and rentals in one place.',
+    heading: 'Explore SWS events',
+    intro: 'Browse event services, gallery projects and rentals from SWS Event Management.',
+    structuredData: [divisionBreadcrumb('sws')],
+  },
   ...SWS_LANDING_PAGES.map((page): RouteSeo => ({
     path: `/sws/${page.slug}`,
     siteName: 'SWS Event Management',

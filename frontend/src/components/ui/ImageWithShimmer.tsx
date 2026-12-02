@@ -17,6 +17,7 @@ interface ImageWithShimmerProps {
   imageWidth?: OptimizedImageWidth;
   loading?: 'eager' | 'lazy';
   fallbackText?: string;
+  fallbackClassName?: string;
   showShimmer?: boolean;
   watermarkLabel?: 'SWS EVENT MANAGEMENT' | 'U1 STUDIO';
 }
@@ -31,6 +32,7 @@ export const ImageWithShimmer: React.FC<ImageWithShimmerProps> = ({
   imageWidth,
   loading = 'lazy',
   fallbackText,
+  fallbackClassName = 'bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200',
   showShimmer = true,
   watermarkLabel,
 }) => {
@@ -52,6 +54,7 @@ export const ImageWithShimmer: React.FC<ImageWithShimmerProps> = ({
       imageClassName={imageClassName}
       loading={loading}
       fallbackText={fallbackText}
+      fallbackClassName={fallbackClassName}
       showShimmer={showShimmer && !hasLoadedImage}
       onImageLoad={() => setHasLoadedImage(true)}
     />
@@ -68,9 +71,10 @@ const ImageSourceSequence: React.FC<{
   imageClassName: string;
   loading: 'eager' | 'lazy';
   fallbackText?: string;
+  fallbackClassName: string;
   showShimmer: boolean;
   onImageLoad: () => void;
-}> = ({ candidateKey, sourceCandidates, watermarkLabel, imageFit, alt, className, imageClassName, loading, fallbackText, showShimmer, onImageLoad }) => {
+}> = ({ candidateKey, sourceCandidates, watermarkLabel, imageFit, alt, className, imageClassName, loading, fallbackText, fallbackClassName, showShimmer, onImageLoad }) => {
   const [sequence, setSequence] = useState({ candidateKey, sourceIndex: 0 });
   const sourceIndex = sequence.candidateKey === candidateKey ? sequence.sourceIndex : 0;
   const currentSrc = sourceCandidates[sourceIndex] || '';
@@ -100,7 +104,7 @@ const ImageSourceSequence: React.FC<{
           }
         />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200 p-4">
+        <div className={`absolute inset-0 flex items-center justify-center p-4 ${fallbackClassName}`}>
           {fallbackText && (
             <span className="text-center text-xs font-semibold text-slate-600">{fallbackText}</span>
           )}

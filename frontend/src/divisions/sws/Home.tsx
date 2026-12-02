@@ -11,6 +11,7 @@ import { pageHref } from './nav';
 import { DivisionStatisticsSection } from '../../components/common/DivisionStatisticsSection';
 import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
 import { OptimizedImage } from '../../components/ui/OptimizedImage';
+import { SWSLocalSection } from '../../components/sws/SWSLocalSection';
 
 export const HERO_IMAGE = '/assets/hero_landing_poster.webp';
 const DEFAULT_HERO_VIDEO = '/assets/hero_landing.mp4?v=4';
@@ -34,19 +35,18 @@ export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }
       <section className="sws-hero">
         <div className="sws-hero__bg" aria-hidden="true">
           {heroVideo
-            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="" disableOnMobile={false} />
+            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="" overlayGradient="minimal" disableOnMobile={false} />
             : <OptimizedImage src={heroImage} alt="" fetchPriority="high" loading="eager" decoding="async" sizes="100vw" />}
         </div>
         <div className="sws-container sws-hero__wrap">
           <Aos variant="fade-down" duration={1500} className="sws-hero__text">
-            <h1 className="sr-only">{SWS_PRIMARY_HEADING}</h1>
-            <p className="sws-hero__title" aria-label="We Create Moments. You Make Memories.">
+            <h1 className="sws-hero__title" aria-label={SWS_PRIMARY_HEADING}>
               <span className="sws-shine">We Create Moments.</span>
               <br />
               <span className="sws-highlight">You Make Memories.</span>
-            </p>
+            </h1>
             <p className="sws-hero__sub">{siteIdentity.description}</p>
-            <a className="sws-cta" href={pageHref('services')}>Explore Events</a>
+            <a className="sws-cta" href={pageHref('explore')}>Explore Events</a>
           </Aos>
         </div>
         <a className="sws-scrolldown" href="#sws-why" aria-label="Scroll to content" onClick={(e) => { e.preventDefault(); document.getElementById('sws-why')?.scrollIntoView({ behavior: 'smooth' }); }}>
@@ -60,6 +60,7 @@ export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }
       <WhySection services={services} />
       <ServiceStack services={services} onOpen={onOpenService} />
       <DivisionTestimonialsSection divisionId="sws" title="What SWS clients say" />
+      <SWSLocalSection />
 
       {/* background-attachment: fixed gives the parallax; the text zooms in over 2.5s. */}
       <section className="sws-statement" style={{ '--sws-statement-img': `url("${statementImage}")` } as React.CSSProperties}>

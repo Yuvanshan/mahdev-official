@@ -250,7 +250,7 @@ export const ImageZoomFrame: React.FC<ImageZoomFrameProps> = ({
       </div>
       {lightboxSrc && createPortal(
         <div
-          className="fixed inset-0 z-[260] flex items-center justify-center overflow-hidden bg-slate-950/95"
+          className="sws-popup-backdrop fixed inset-0 z-[260] flex items-center justify-center overflow-hidden bg-slate-950/95"
           role="dialog"
           aria-modal="true"
           aria-label={`Enlarged image: ${label}`}

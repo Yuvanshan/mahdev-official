@@ -10,7 +10,7 @@
 .sws-hero { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: 120px 0 60px; overflow: hidden; background: var(--sws-maroon-deep); color: #FFFCF7; }
 .sws-hero__bg { position: absolute; inset: 0; }
 .sws-hero__bg img { width: 100%; height: 100%; object-fit: cover; }
-.sws-hero__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(107, 15, 26, 0.5), rgba(107, 15, 26, 0.25) 55%, rgba(107, 15, 26, 0.12)); }
+.sws-hero__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(69, 9, 15, 0.05), rgba(69, 9, 15, 0.02) 55%, transparent); }
 .sws-hero__wrap { position: relative; z-index: 1; }
 .sws-hero__text { padding: 30px; border-radius: 15px; background: rgba(255, 252, 247, 0.05); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 15px 30px rgba(107, 15, 26, 0.2); }
 @media (min-width: 992px) { .sws-hero__text { width: calc(50% - 12px); } }
@@ -139,8 +139,8 @@
 
 .sws2 .division-testimonials__card {
   min-height: 0;
-  aspect-ratio: 4 / 5;
-  max-height: 320px;
+  aspect-ratio: 3 / 4;
+  max-height: 340px;
   overflow: hidden;
   padding: 16px;
 }
@@ -176,7 +176,7 @@
   }
 
   .sws2 .division-testimonials__card {
-    max-height: 280px;
+    max-height: 300px;
     padding: 14px;
   }
 

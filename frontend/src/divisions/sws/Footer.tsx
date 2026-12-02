@@ -2,7 +2,7 @@ import React from 'react';
 import { COMPANY_INFO, getMailtoLink, getTelLink } from '../../config/company';
 import { DivisionSocialLinks } from '../../components/common/DivisionSocialLinks';
 import { useSwsServices } from './data';
-import { NAV_PAGES, PAGE_LABELS, pageHref } from './nav';
+import { NAV_PAGES, PAGE_LABELS, pageHref, swsSiteHref } from './nav';
 import { legalPages, siteIdentity } from './site';
 
 const TOP_SERVICE_COUNT = 5;
@@ -26,7 +26,7 @@ export const Footer: React.FC = () => {
         <div className="sws-footer__links">
           <h2>Useful Links</h2>
           <ul>
-            {/* The six site pages only: the other Mahdev sites live in the header's "Mahdev sites" menu. */}
+            {/* The six site pages only: cross-site links live in the header's "Other Services" menu. */}
             {NAV_PAGES.map((page) => <li key={page}><a href={pageHref(page)}>{PAGE_LABELS[page]}</a></li>)}
           </ul>
         </div>
@@ -49,8 +49,8 @@ export const Footer: React.FC = () => {
       <div className="sws-container sws-footer__copy">
         <p>{legalPages.copyright}</p>
         <nav aria-label="Legal">
-          <a href={legalPages.privacy.path}>Privacy Policy</a>
-          <a href={legalPages.terms.path}>Terms &amp; Conditions</a>
+          <a href={swsSiteHref(legalPages.privacy.path)}>Privacy Policy</a>
+          <a href={swsSiteHref(legalPages.terms.path)}>Terms &amp; Conditions</a>
         </nav>
       </div>
     </footer>

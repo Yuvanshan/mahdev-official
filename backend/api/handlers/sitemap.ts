@@ -12,6 +12,7 @@ import { canonicalizeDivisionRoute } from '../../../shared/config/divisionRoutes
 import {
   DIVISION_SITE_IDS,
   getCanonicalPublicUrl,
+  getDivisionSiteForHost,
 } from '../../../shared/config/divisionSites.js';
 import { SWS_LANDING_PAGES } from '../../../shared/data/swsLandingPages.js';
 import { getRequestSiteOrigin } from '../../seo/requestOrigin.js';
@@ -20,6 +21,7 @@ const STATIC_PUBLIC_PATHS = [
   '/',
   '/divisions',
   '/sws',
+  '/sws/explore-events',
   ...SWS_LANDING_PAGES.map((page) => `/sws/${page.slug}`),
   '/u1',
   '/it',
@@ -428,18 +430,35 @@ export function buildSitemapXml(
 
 export function scopeSitemapXmlToOrigin(xml: string, origin: string): string {
   const allowedOrigin = new URL(origin).origin;
+  const hostDivision = getDivisionSiteForHost(new URL(allowedOrigin).hostname);
   const urlEntries = xml.match(/  <url>[\s\S]*?<\/url>/g) || [];
   const scopedEntries = new Map<string, string>();
   for (const urlEntry of urlEntries) {
-    const location = urlEntry.match(/<loc>(.*?)<\/loc>/)?.[1];
+    let location = urlEntry.match(/<loc>(.*?)<\/loc>/)?.[1];
     if (!location) continue;
+    let scopedEntry = urlEntry;
     try {
-      if (new URL(location.replace(/&amp;/g, '&')).origin !== allowedOrigin) continue;
+      const originalUrl = new URL(location.replace(/&amp;/g, '&'));
+      if (originalUrl.origin !== allowedOrigin) continue;
+      if (hostDivision === 'sws') {
+        const otherDivisionPrefix = /^\/(u1|it|travels|mart|divisions)(?:\/|$)/;
+        if (otherDivisionPrefix.test(originalUrl.pathname)) continue;
+        if (originalUrl.pathname === '/sws') {
+          location = escapeXml(`${allowedOrigin}/`);
+        } else if (originalUrl.pathname.startsWith('/sws/')) {
+          location = escapeXml(`${allowedOrigin}${originalUrl.pathname.slice('/sws'.length)}`);
+        } else if (/^\/(projects|portfolio|blog|careers|products)(?:\/|$)/.test(originalUrl.pathname)) {
+          continue;
+        } else {
+          location = escapeXml(originalUrl.href.replace(/\/$/, '') || `${allowedOrigin}/`);
+        }
+        scopedEntry = urlEntry.replace(/<loc>.*?<\/loc>/, `<loc>${location}</loc>`);
+      }
     } catch {
       continue;
     }
     const existing = scopedEntries.get(location);
-    scopedEntries.set(location, existing ? mergeEntries(existing, urlEntry) : urlEntry);
+    scopedEntries.set(location, existing ? mergeEntries(existing, scopedEntry) : scopedEntry);
   }
 
   return [

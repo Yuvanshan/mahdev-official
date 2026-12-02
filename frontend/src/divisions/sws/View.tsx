@@ -16,11 +16,11 @@ import { Home } from './Home';
 import { ServicesPage } from './ServicesPage';
 import { GalleryPage } from './GalleryPage';
 import { RentalsPage } from './RentalsPage';
+import { ExplorePage } from './ExplorePage';
 import { AboutPage, ContactPage } from './InfoPages';
 import { useSwsPage } from './hooks';
 import { swsGalleryCategoryFromPath } from './nav';
 import { divisionSeo } from './seo';
-import { SWSBottomNavigation } from './SWSBottomNavigation';
 import './sws.css';
 import './sws-home.css';
 import './sws-listing.css';
@@ -108,13 +108,17 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
   const handleRequestRentalQuote = (rental?: SWSRentalItem) => openBooking({ rental: rental || null, quote: true });
 
   const quote = () => handleRequestQuote();
+  const canonicalPath = landing ? `/${landing.slug}` : page === 'explore' ? '/explore-events' : '/';
+  const pageTitle = landing?.title ?? (
+    page === 'explore' ? `Explore Events | ${divisionSeo.title}` : divisionSeo.title
+  );
 
   return (
     <div className={`sws2 sws-site min-h-screen w-full flex flex-col${divisionLoadErrors.sws ? ' sws2--load-error' : ''}`} data-page={page}>
       <SEOHead
-        title={landing?.title ?? divisionSeo.title}
+        title={pageTitle}
         description={landing?.description ?? divisionSeo.description}
-        canonicalUrl={`${divisionSeo.canonicalOrigin}${landing ? `/${landing.slug}` : '/'}`}
+        canonicalUrl={`${divisionSeo.canonicalOrigin}${canonicalPath}`}
         keywords={[...SWS_TARGET_KEYWORDS]}
       />
       <Header page={page} services={services} onOpenService={setDetailService} />
@@ -129,36 +133,45 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
           </div>
         )}
 
-        {/* One shared search/category/price filter drives services, gallery and rentals. */}
-        <DivisionFilterProvider
-          initialQuery={new URLSearchParams(window.location.search).get('search') || ''}
-          initialCategory={galleryCategory || new URLSearchParams(window.location.search).get('category') || ''}
-        >
-          {page === 'home' && (
-            <Home
-              services={services}
-              onOpenService={setDetailService}
-              afterHero={landing && (
-                <section className="sws-landing">
-                  <div className="sws-container">
-                    <h2 className="sws-h2 sws-gradient-text">{landing.heading}</h2>
-                    {landing.paragraphs.map((text) => <p key={text}>{text}</p>)}
-                  </div>
-                </section>
+        {page === 'explore' ? (
+          <ExplorePage
+            services={services}
+            gallery={gallery}
+            rentals={rentals}
+            onOpenService={setDetailService}
+            onBookRental={handleBookRental}
+            onRequestRentalQuote={handleRequestRentalQuote}
+          />
+        ) : (
+          <DivisionFilterProvider
+            initialQuery={new URLSearchParams(window.location.search).get('search') || ''}
+            initialCategory={galleryCategory || new URLSearchParams(window.location.search).get('category') || ''}
+          >
+            {/* One shared search/category/price filter drives services, gallery and rentals. */}
+              {page === 'home' && (
+                <Home
+                  services={services}
+                  onOpenService={setDetailService}
+                  afterHero={landing && (
+                    <section className="sws-landing">
+                      <div className="sws-container">
+                        <h2 className="sws-h2 sws-gradient-text">{landing.heading}</h2>
+                        {landing.paragraphs.map((text) => <p key={text}>{text}</p>)}
+                      </div>
+                    </section>
+                  )}
+                />
               )}
-            />
-          )}
-          {page === 'services' && <ServicesPage services={services} onOpenService={setDetailService} />}
-          {page === 'gallery' && <GalleryPage items={gallery} />}
-          {page === 'rentals' && <RentalsPage items={rentals} onBookRental={handleBookRental} onRequestQuote={handleRequestRentalQuote} />}
-          {page === 'about' && <AboutPage onQuote={quote} />}
-          {page === 'contact' && <ContactPage onQuote={quote} />}
-        </DivisionFilterProvider>
+              {page === 'services' && <ServicesPage services={services} onOpenService={setDetailService} />}
+              {page === 'gallery' && <GalleryPage items={gallery} />}
+              {page === 'rentals' && <RentalsPage items={rentals} onBookRental={handleBookRental} onRequestQuote={handleRequestRentalQuote} />}
+              {page === 'about' && <AboutPage onQuote={quote} />}
+              {page === 'contact' && <ContactPage onQuote={quote} />}
+          </DivisionFilterProvider>
+        )}
       </section>
 
       <Footer />
-
-      <SWSBottomNavigation />
 
       <SWSServiceDetailModal
         service={detailService}

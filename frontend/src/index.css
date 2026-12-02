@@ -1275,6 +1275,63 @@
   animation: shimmer-sweep 1.35s ease-in-out infinite;
 }
 
+.sws-route-surface {
+  background-color: #FFFCF7 !important;
+}
+
+.sws-route-shimmer {
+  background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 40%, #f8fafc 50%, #f3f4f6 60%, #e5e7eb 100%);
+  background-size: 300% 100%;
+  animation: shimmer-sweep 1.6s ease-in-out infinite;
+}
+
+.sws-route-shimmer-accent {
+  background-image: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 40%, #f7f1f1 50%, #f3f4f6 60%, #e5e7eb 100%);
+}
+
+.sws-bottom-nav { display: none; }
+@media (max-width: 767px) {
+  .sws-bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 998;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    border-top: 1px solid rgba(201, 162, 75, .35);
+    background: rgba(255, 252, 247, .96);
+    color: #6B0F1A;
+    box-shadow: 0 -8px 24px rgba(107, 15, 26, .08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .sws-bottom-nav__link {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 12px;
+    color: inherit;
+  }
+  .sws-bottom-nav__link svg { width: 19px; height: 19px; }
+  .sws-bottom-nav__link span {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sws-bottom-nav__link[aria-current='page'] {
+    background: rgba(201, 162, 75, .14);
+    color: #6B0F1A;
+  }
+}
+
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
@@ -1286,6 +1343,12 @@
   );
   background-size: 300% 100%;
   animation: shimmer-sweep 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sws-route-shimmer {
+    animation: none;
+  }
 }
 
 .skeleton-shimmer-dark {
@@ -3902,6 +3965,60 @@ nav.public-bottom-navigation .public-bottom-navigation__bar button:not([aria-cur
   box-shadow: 0 0 18px rgb(17 17 17 / 25%), 0 14px 32px rgb(17 17 17 / 38%), 0 2px 6px rgb(15 23 42 / 12%);
 }
 
+#root .sws-cart-backdrop.sws-cart-backdrop {
+  background-color: rgb(15 23 42 / 28%) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+#root .sws-cart-header.sws-cart-header {
+  border-color: rgba(107, 15, 26, .12) !important;
+  background-color: #FFFCF7 !important;
+  color: #6B0F1A !important;
+}
+
+#root .sws-cart-header-icon {
+  border: 1px solid rgba(107, 15, 26, .12);
+  background: #FAF6EF !important;
+  color: #6B0F1A !important;
+}
+
+#root .sws-cart-header-title,
+#root .sws-cart-header-meta { color: #6B0F1A !important; }
+#root .sws-cart-header-meta { opacity: .72; }
+
+#root .sws-cart-header-close {
+  border: 1px solid rgba(107, 15, 26, .14);
+  background: #fff !important;
+  color: #6B0F1A !important;
+}
+
+#root .sws-cart-header-close:hover { background: #FAF6EF !important; }
+#root .sws-cart-sheet-handle { background: #FFFCF7 !important; }
+#root .sws-cart-sheet-grabber { background: rgba(107, 15, 26, .25) !important; }
+#root .sws-cart-empty-icon {
+  border: 1px solid rgba(107, 15, 26, .16);
+  background: #FFFCF7 !important;
+  color: #6B0F1A !important;
+}
+#root .sws2 .sws-map-link { color: #6B0F1A !important; }
+
+#root .whatsapp-widget--sws .whatsapp-launcher {
+  background: #25d366 !important;
+  background-color: #25d366 !important;
+  box-shadow: 0 10px 26px rgb(18 140 126 / 30%), 0 2px 6px rgb(15 23 42 / 12%);
+}
+
+#root .whatsapp-widget--sws .whatsapp-launcher::before {
+  background: linear-gradient(135deg, #128c4a, #25d366 52%, #16a34a) border-box;
+}
+
+#root .whatsapp-widget--sws .whatsapp-launcher:hover {
+  background: #20bd5a !important;
+  background-color: #20bd5a !important;
+  box-shadow: 0 0 18px rgb(34 197 94 / 24%), 0 14px 32px rgb(18 140 126 / 38%), 0 2px 6px rgb(15 23 42 / 12%);
+}
+
 [data-division-site="sws"] .public-site-footer {
   border-color: var(--division-gold);
   background-color: var(--division-accent);
@@ -4577,6 +4694,7 @@ body.sws-own-chrome {
   --brand-surface: #FFFCF7;
   --brand-text: #2D2927;
   --brand-line: rgba(107, 15, 26, 0.2);
+  background-color: #FFFCF7 !important;
 }
 
 [data-division-site="sws"] {

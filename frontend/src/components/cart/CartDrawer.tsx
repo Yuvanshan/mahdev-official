@@ -26,14 +26,16 @@ import { openWhatsAppOrder } from '../../utils/whatsapp';
 import { CART_BOOKING_PATH } from '../../utils/onlineBooking';
 import { useOnlineBookingEnabled } from '../../hooks/useOnlineBookingEnabled';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
+import { pageHref as swsPageHref } from '../../divisions/sws/nav';
 
 interface CartDrawerProps {
   onNavigate?: (path: string) => void;
+  isSwsDivision?: boolean;
 }
 
 const SHOW_ONLINE_CHECKOUT = false;
 
-export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate }) => {
+export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivision = false }) => {
   const onlineBookingEnabled = useOnlineBookingEnabled();
   const {
     isCartDrawerOpen,
@@ -60,6 +62,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate }) => {
 
   const reduceMotion = useReducedMotion();
   useBodyScrollLock(isCartDrawerOpen);
+
+  const browseToPage = (page: 'services' | 'gallery') => {
+    closeCart();
+    onNavigate?.(isSwsDivision ? swsPageHref(page) : `/${page}`);
+  };
 
   useEffect(() => {
     if (!isCartDrawerOpen) return;
@@ -126,7 +133,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate }) => {
       {isCartDrawerOpen && (
     <motion.div
       key="cart-drawer"
-      className="sws-themed fixed inset-0 z-[1100] overflow-hidden overscroll-contain bg-slate-950/70 backdrop-blur-xs flex items-end justify-center lg:items-stretch lg:justify-end"
+      className={`sws-themed fixed inset-0 z-[1100] overflow-hidden overscroll-contain bg-slate-950/70 backdrop-blur-xs flex items-end justify-center lg:items-stretch lg:justify-end${isSwsDivision ? ' sws-cart-backdrop' : ''}`}
       onClick={closeCart}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -145,18 +152,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate }) => {
         aria-label="Your cart"
       >
         {/* Sheet handle (mobile) */}
-        <div className="flex justify-center bg-slate-900 pt-2 lg:hidden" aria-hidden="true">
-          <span className="h-1 w-10 rounded-full bg-white/30" />
+        <div className={`flex justify-center pt-2 lg:hidden ${isSwsDivision ? 'sws-cart-sheet-handle' : 'bg-slate-900'}`} aria-hidden="true">
+          <span className={`h-1 w-10 rounded-full ${isSwsDivision ? 'sws-cart-sheet-grabber' : 'bg-white/30'}`} />
         </div>
         {/* Header */}
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-900 text-white shrink-0">
+        <div className={`p-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 ${isSwsDivision ? 'sws-cart-header' : 'bg-slate-900 text-white'}`}>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#C6A15B]/20 text-[#C6A15B] flex items-center justify-center">
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isSwsDivision ? 'sws-cart-header-icon' : 'bg-[#C6A15B]/20 text-[#C6A15B]'}`}>
               <ShoppingCart className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-display text-sm font-bold text-white">Your Shopping Cart</h3>
-              <span className="text-[11px] text-slate-400 font-mono">
+              <h3 className={`font-display text-sm font-bold ${isSwsDivision ? 'sws-cart-header-title' : 'text-white'}`}>Your Shopping Cart</h3>
+              <span className={`text-[11px] font-mono ${isSwsDivision ? 'sws-cart-header-meta' : 'text-slate-400'}`}>
                 {cartSummary.totalQuantity} {cartSummary.totalQuantity === 1 ? 'item' : 'items'} across Mahdev Divisions
               </span>
             </div>
@@ -164,7 +171,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate }) => {
 
           <button
             onClick={closeCart}
-            className="w-10 h-10 shrink-0 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
+            className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center transition-colors cursor-pointer ${isSwsDivision ? 'sws-cart-header-close' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}`}
             aria-label="Close cart drawer"
           >
             <X className="w-4 h-4" />
@@ -206,7 +213,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate }) => {
         <div className="min-h-32 overflow-y-auto overscroll-contain flex-1 p-4 space-y-3 divide-y divide-slate-100">
           {cartItems.length === 0 ? (
             <div className="py-16 text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-[#F6E4E5] text-[#861F31] flex items-center justify-center mx-auto">
+              <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto ${isSwsDivision ? 'sws-cart-empty-icon' : 'bg-[#F6E4E5] text-[#861F31]'}`}>
                 <ShoppingCart className="w-8 h-8" />
               </div>
               <div className="space-y-1">
@@ -230,10 +237,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate }) => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    closeCart();
-                    if (onNavigate) onNavigate('/services');
-                  }}
+                  onClick={() => browseToPage('services')}
                   className="text-xs"
                 >
                   Browse Services
@@ -241,10 +245,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate }) => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    closeCart();
-                    if (onNavigate) onNavigate('/gallery');
-                  }}
+                  onClick={() => browseToPage('gallery')}
                   className="text-xs"
                 >
                   Browse Gallery
