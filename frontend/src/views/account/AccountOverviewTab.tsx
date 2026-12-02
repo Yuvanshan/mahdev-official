@@ -29,6 +29,7 @@ interface AccountOverviewTabProps {
   orders: Order[];
   bookings: Booking[];
   transactions: PaymentTransaction[];
+  isSws?: boolean;
   onNavigate: (path: string) => void;
   onSelectTab: (tab: string) => void;
 }
@@ -38,6 +39,7 @@ export const AccountOverviewTab: React.FC<AccountOverviewTabProps> = ({
   orders,
   bookings,
   transactions,
+  isSws = false,
   onNavigate,
   onSelectTab,
 }) => {
@@ -54,7 +56,7 @@ export const AccountOverviewTab: React.FC<AccountOverviewTabProps> = ({
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white relative overflow-hidden shadow-xl">
+      <div className="account-page__dark-panel p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white relative overflow-hidden shadow-xl">
         <div className="absolute right-0 top-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
@@ -87,23 +89,25 @@ export const AccountOverviewTab: React.FC<AccountOverviewTabProps> = ({
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
-            <Button
-              variant="electric"
-              size="sm"
-              onClick={() => onNavigate('/mart')}
-              leftIcon={<ShoppingBag className="w-3.5 h-3.5" />}
-              className="text-xs font-bold"
-            >
-              Shop Mahdev Mart
-            </Button>
+            {!isSws && (
+              <Button
+                variant="electric"
+                size="sm"
+                onClick={() => onNavigate('/mart')}
+                leftIcon={<ShoppingBag className="w-3.5 h-3.5" />}
+                className="text-xs font-bold"
+              >
+                Shop Mahdev Mart
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onNavigate('/book')}
+              onClick={() => onNavigate(isSws ? '/services' : '/book')}
               leftIcon={<Plus className="w-3.5 h-3.5" />}
               className="text-xs text-white border-white/20 hover:bg-white/10"
             >
-              Book Service
+              {isSws ? 'Explore event services' : 'Book Service'}
             </Button>
           </div>
         </div>
@@ -204,10 +208,10 @@ export const AccountOverviewTab: React.FC<AccountOverviewTabProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => onNavigate('/mart')}
+                onClick={() => onNavigate(isSws ? '/services' : '/mart')}
                 className="text-xs mt-2"
               >
-                Start Shopping
+                {isSws ? 'Explore event services' : 'Start Shopping'}
               </Button>
             </div>
           ) : (

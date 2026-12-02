@@ -229,7 +229,7 @@ export const AccountProfileTab: React.FC<AccountProfileTabProps> = ({ user }) =>
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4 }}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A0810] via-[#2A0810] to-[#861F31] p-6 text-white shadow-xl shadow-blue-900/20 sm:p-8"
+        className="account-page__dark-panel relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A0810] via-[#2A0810] to-[#861F31] p-6 text-white shadow-xl shadow-blue-900/20 sm:p-8"
       >
         <div aria-hidden="true" className="absolute -right-12 -top-12 h-48 w-48 rounded-full border border-white/10" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">

@@ -271,7 +271,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
           initial={reduceMotion ? false : { opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="account-page__hero relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A0810] via-[#2A0810] to-[#861F31] p-5 text-white shadow-xl shadow-blue-900/15 sm:p-7"
+          className="account-page__hero account-page__dark-panel relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A0810] via-[#2A0810] to-[#861F31] p-5 text-white shadow-xl shadow-blue-900/15 sm:p-7"
         >
           <motion.div
             aria-hidden="true"
@@ -416,7 +416,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
               </div>
             </nav>
 
-            <div className="space-y-2 rounded-3xl bg-gradient-to-br from-slate-900 to-blue-950 p-5 text-white shadow-sm">
+            <div className="account-page__dark-panel space-y-2 rounded-3xl bg-gradient-to-br from-slate-900 to-blue-950 p-5 text-white shadow-sm">
               <p className="flex items-center gap-2 text-sm font-semibold text-blue-300">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Need help?
               </p>
@@ -457,6 +457,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                     orders={orders}
                     bookings={bookings}
                     transactions={transactions}
+                    isSws={divisionId === 'sws'}
                     onNavigate={onNavigate}
                     onSelectTab={handleTabChange}
                   />

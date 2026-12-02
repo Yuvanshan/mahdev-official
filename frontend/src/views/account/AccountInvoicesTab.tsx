@@ -167,7 +167,7 @@ export const AccountInvoicesTab: React.FC<AccountInvoicesTabProps> = ({ orders, 
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-start sm:items-center justify-center p-4 overflow-y-auto" onClick={() => setSelected(null)}>
           <div className="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden my-6" onClick={(e) => e.stopPropagation()}>
             {/* Header */}
-            <div className="relative bg-[#3F0C17] text-white px-6 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-4 border-[#c49a2c]">
+            <div className="account-page__dark-panel relative bg-[#3F0C17] text-white px-6 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-4 border-[#c49a2c]">
               <div className="flex items-center gap-3">
                 <div className="bg-white rounded-xl p-1.5">
                   <img src="/logo.png" alt={company.legalName} loading="eager" decoding="async" className="h-12 w-auto" />
