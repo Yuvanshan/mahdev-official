@@ -134,31 +134,31 @@
 }
 
 .sws2 .division-testimonials__track {
-  grid-auto-columns: minmax(0, 20%);
+  grid-auto-columns: minmax(0, 30%);
 }
 
 .sws2 .division-testimonials__card {
-  min-height: 0;
-  aspect-ratio: 3 / 4;
-  max-height: 340px;
-  overflow: hidden;
-  padding: 16px;
+  min-height: 340px;
+  aspect-ratio: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 22px;
 }
 
 .sws2 .division-testimonials__card blockquote {
   display: -webkit-box;
   flex: none;
   overflow: hidden;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.6;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
 }
 
 .sws2 .division-testimonials__card figcaption {
-  margin-top: auto;
-  padding-top: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
 }
 
 .sws2 .division-testimonials__card blockquote,
@@ -170,14 +170,20 @@
   color: #6B0F1A;
 }
 
+.sws2.sws-site #sws-event-services .sws-profile-services li {
+  border-color: rgba(107, 15, 26, 0.2);
+  background: #FFFCF7;
+  color: #6B0F1A !important;
+}
+
 @media (max-width: 767px) {
   .sws2 .division-testimonials__track {
-    grid-auto-columns: min(56%, 224px);
+    grid-auto-columns: min(82%, 340px);
   }
 
   .sws2 .division-testimonials__card {
-    max-height: 300px;
-    padding: 14px;
+    min-height: 320px;
+    padding: 18px;
   }
 
   .sws-hero { min-height: max(680px, 100svh); padding: 108px 0 88px; }

@@ -172,6 +172,7 @@ body.sws-own-chrome .image-shimmer {
 .sws-iconbtn__count { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--sws-maroon); color: #FFFCF7; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
 .sws-account { display: inline-flex; gap: 6px; width: auto; padding-inline: 9px; text-decoration: none; }
 .sws-account span { display: none; font-size: 13px; font-weight: 700; }
+.sws-bookings-icon { display: none; text-decoration: none; }
 
 @media (min-width: 576px) { .sws-logo span { display: inline; } }
 @media (min-width: 981px) { .sws-logo img { height: 60px; width: 60px; } }
@@ -214,6 +215,7 @@ body.sws-own-chrome .image-shimmer {
 
   .sws-account { padding-inline: 11px; border: 1px solid var(--sws-line); border-radius: 999px; }
   .sws-account span { display: inline; }
+  .sws-bookings-icon { display: inline-grid; }
 }
 @media (min-width: 1400px) { .sws-header__pill { width: 1320px; } }
 
@@ -287,52 +289,6 @@ body.sws-own-chrome .image-shimmer {
   filter: none;
   opacity: 1;
 }
-
-.sws-explore-intro { padding-top: 1.25rem; padding-bottom: 2rem; }
-.sws-explore-intro__panel {
-  margin-top: 1.5rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  border: 1px solid var(--sws-line);
-  border-radius: 1.5rem;
-  background: linear-gradient(135deg, #fff 0%, var(--sws-paper) 100%);
-  box-shadow: 0 18px 48px rgba(69, 9, 15, 0.06);
-}
-.sws-explore-intro__eyebrow {
-  margin: 0 0 .75rem;
-  color: var(--sws-gold-text);
-  font-size: .75rem;
-  font-weight: 800;
-  letter-spacing: .16em;
-}
-.sws-explore-intro__panel h1 {
-  margin: 0;
-  color: var(--sws-maroon);
-  font-family: var(--sws-heading);
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  font-weight: 800;
-  line-height: 1.1;
-}
-.sws-explore-intro__panel > p:not(.sws-explore-intro__eyebrow) {
-  max-width: 48rem;
-  margin: 1rem 0 0;
-  color: #5b4b4c;
-}
-.sws-explore-intro__links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-.sws-explore-intro__links a {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  padding: .5rem 1rem;
-  border: 1px solid rgba(107, 15, 26, .18);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--sws-maroon);
-  font-size: .875rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-.sws-explore-intro__links a:hover { background: var(--sws-wash); }
-.sws-explore-section { scroll-margin-top: 6rem; }
 
 /* ---------- Shared pop-ups on SWS (service details, cart, product) ---------- */
 body.sws-own-chrome .sws-popup-backdrop {

@@ -63,7 +63,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
   const reduceMotion = useReducedMotion();
   useBodyScrollLock(isCartDrawerOpen);
 
-  const browseToPage = (page: 'services' | 'gallery') => {
+  const browseToPage = (page: 'services' | 'gallery' | 'rentals') => {
     closeCart();
     onNavigate?.(isSwsDivision ? swsPageHref(page) : `/${page}`);
   };
@@ -133,7 +133,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
       {isCartDrawerOpen && (
     <motion.div
       key="cart-drawer"
-      className={`sws-themed fixed inset-0 z-[1100] overflow-hidden overscroll-contain bg-slate-950/70 backdrop-blur-xs flex items-end justify-center lg:items-stretch lg:justify-end${isSwsDivision ? ' sws-cart-backdrop' : ''}`}
+      className={`sws-themed fixed inset-0 z-[1100] overflow-hidden overscroll-contain bg-slate-950/70 backdrop-blur-xs flex items-end justify-center lg:items-stretch lg:justify-end ${isSwsDivision ? 'sws-cart-backdrop' : ''}`}
       onClick={closeCart}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -164,7 +164,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
             <div>
               <h3 className={`font-display text-sm font-bold ${isSwsDivision ? 'sws-cart-header-title' : 'text-white'}`}>Your Shopping Cart</h3>
               <span className={`text-[11px] font-mono ${isSwsDivision ? 'sws-cart-header-meta' : 'text-slate-400'}`}>
-                {cartSummary.totalQuantity} {cartSummary.totalQuantity === 1 ? 'item' : 'items'} across Mahdev Divisions
+                {cartSummary.totalQuantity} {cartSummary.totalQuantity === 1 ? 'item' : 'items'} {isSwsDivision ? 'in your SWS cart' : 'across Mahdev Divisions'}
               </span>
             </div>
           </div>
@@ -219,21 +219,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
               <div className="space-y-1">
                 <h4 className="font-display text-sm font-bold text-slate-900">Your Cart is Empty</h4>
                 <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                  Add products, services or gallery experiences, then book everything online from your cart.
+                  {isSwsDivision
+                    ? 'Add SWS services, gallery experiences or rental items, then book directly with our team.'
+                    : 'Add products, services or gallery experiences, then book everything online from your cart.'}
                 </p>
               </div>
               <div className="flex flex-col gap-2 max-w-xs mx-auto pt-2">
-                <Button
-                  variant="electric"
-                  size="sm"
-                  onClick={() => {
-                    closeCart();
-                    if (onNavigate) onNavigate('/catalog');
-                  }}
-                  className="text-xs"
-                >
-                  Browse Products
-                </Button>
+                {!isSwsDivision && (
+                  <Button
+                    variant="electric"
+                    size="sm"
+                    onClick={() => {
+                      closeCart();
+                      if (onNavigate) onNavigate('/catalog');
+                    }}
+                    className="text-xs"
+                  >
+                    Browse Products
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -242,6 +246,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
                 >
                   Browse Services
                 </Button>
+                {isSwsDivision && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => browseToPage('rentals')}
+                    className="text-xs"
+                  >
+                    Browse Rentals
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"

@@ -43,6 +43,7 @@ import { createAuthBridgeUrl, getMahdevSiteId } from './services/authBridgeServi
 import { AuthBridgeView } from './views/AuthBridgeView';
 import { DivisionUtilityChrome } from './components/common/DivisionUtilityChrome';
 import { SWSBottomNavigation } from './divisions/sws/SWSBottomNavigation';
+import { SWSUtilityChrome } from './divisions/sws/SWSUtilityChrome';
 
 const CHUNK_RECOVERY_KEY = 'mahdev:chunk-load-recovery';
 
@@ -1630,7 +1631,10 @@ function AppContent() {
       )}
 
       {/* Main Content Area with Smooth View Transitions */}
-      {ownsDivisionUtilityChrome && activeDivisionSite && (
+      {ownsDivisionUtilityChrome && activeDivisionSite === 'sws' && (
+        <SWSUtilityChrome onNavigate={navigate} position="header" />
+      )}
+      {ownsDivisionUtilityChrome && activeDivisionSite && activeDivisionSite !== 'sws' && (
         <DivisionUtilityChrome divisionId={activeDivisionSite} onNavigate={navigate} position="header" />
       )}
       <main className="flex-1 w-full max-w-full min-w-0 min-h-[100svh]" aria-live="polite">
@@ -1663,7 +1667,7 @@ function AppContent() {
         </AnimatePresence>
       </main>
 
-      {ownsSwsChrome && <SWSBottomNavigation />}
+      {(ownsSwsChrome || (activeDivisionSite === 'sws' && ownsDivisionUtilityChrome)) && <SWSBottomNavigation />}
 
       {/* Mobile Ergonomic Bottom Navigation Bar */}
       {!activeDivisionSite && <BottomNavigation currentPath={normalizedPath} onNavigate={navigate} />}
@@ -1676,7 +1680,10 @@ function AppContent() {
           divisionId={activeDivisionSite}
         />
       )}
-      {ownsDivisionUtilityChrome && activeDivisionSite && (
+      {ownsDivisionUtilityChrome && activeDivisionSite === 'sws' && (
+        <SWSUtilityChrome onNavigate={navigate} position="footer" />
+      )}
+      {ownsDivisionUtilityChrome && activeDivisionSite && activeDivisionSite !== 'sws' && (
         <DivisionUtilityChrome divisionId={activeDivisionSite} onNavigate={navigate} position="footer" />
       )}
       {!isAdminRoute && (

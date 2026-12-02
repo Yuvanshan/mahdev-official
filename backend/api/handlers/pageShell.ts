@@ -54,6 +54,10 @@ async function getPublishedSlugs(): Promise<Set<string>> {
 const ITEM_PAGE_PATTERN = /^\/?(services|service|products|product|projects|project|work|portfolio)\/[^/]+\/?$/i;
 const GALLERY_ITEM_PATTERN = /^\/?(gallery|media)\/?$/i;
 const BLOG_ARTICLE_PATTERN = /^\/?(blog|insights)\/[^/]+\/?$/i;
+const SWS_CLEAN_SEO_SEGMENTS = new Set([
+  'services', 'gallery', 'rentals', 'about', 'contact', 'explore-events',
+  'privacy-policy', 'terms-and-conditions',
+]);
 // /book/service/{id}, /book/gallery/{id}, /book/product/{id}: personal booking forms.
 const ONLINE_BOOKING_PATTERN = /^\/?book\/(service|gallery|product)\//i;
 
@@ -65,7 +69,7 @@ async function resolveStatus(path: string, hostDivision?: 'sws' | 'u1' | 'it' | 
   if (normalised === 'sws' || normalised.startsWith('sws/')) {
     const swsSubPath = normalised.replace(/^sws\/?/, '');
     const knownLanding = SWS_LANDING_PAGES.some((page) => page.slug === swsSubPath);
-    const knownSection = /^(?:services|gallery(?:\/[^/]+)?|rentals|about|contact|explore-events)?$/.test(swsSubPath);
+    const knownSection = /^(?:services|gallery(?:\/[^/]+)?|rentals|about|contact|explore-events|privacy-policy|terms-and-conditions)?$/.test(swsSubPath);
     if (normalised !== 'sws' && !knownLanding && !knownSection) return 404;
   }
   if (hostDivision === 'sws') {
@@ -98,7 +102,8 @@ async function serveShell(req: IncomingMessage, res: ServerResponse, forcedStatu
   let seoPath = path;
   if (hostDivision === 'sws' && /^\/[^/]+\/?$/.test(seoPath)) {
     const cleanSlug = seoPath.replace(/^\/+|\/+$/g, '').toLowerCase();
-    if (SWS_LANDING_PAGES.some((page) => page.slug === cleanSlug)) {
+    const hasGalleryId = cleanSlug === 'gallery' && Boolean(url.searchParams.get('id')?.trim());
+    if (SWS_LANDING_PAGES.some((page) => page.slug === cleanSlug) || (SWS_CLEAN_SEO_SEGMENTS.has(cleanSlug) && !hasGalleryId)) {
       seoPath = `/sws/${cleanSlug}`;
     }
   }

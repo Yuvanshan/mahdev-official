@@ -49,8 +49,8 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
   const description = escapeHtml(withServiceArea(route.description));
   let html = baseHtml;
   if (divisionId) {
-    const divisionLogo = escapeHtml(DIVISION_SITE_BRANDING[divisionId].logoPath);
-    html = html.replace(/(rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*href=")[^"]+("[^>]*\/>)/g, `$1${divisionLogo}$2`);
+    const divisionFavicon = escapeHtml(DIVISION_SITE_BRANDING[divisionId].faviconPath);
+    html = html.replace(/(rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*href=")[^"]+("[^>]*\/>)/g, `$1${divisionFavicon}$2`);
   }
   html = replaceTag(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`, '<title>');
   html = replaceTag(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`, 'meta description');

@@ -4,10 +4,11 @@ import type { SWSService } from '../../data/swsData';
 import { useCart } from '../../context/CartContext';
 import { DivisionAccountLink } from '../../components/common/DivisionAccountLink';
 import { useDrawerLock } from './hooks';
-import { NAV_PAGES, PAGE_LABELS, SISTER_SITES, pageHref, type PageNav, type SwsPage } from './nav';
+import { NAV_PAGES, PAGE_LABELS, SISTER_SITES, pageHref, type SwsPage } from './nav';
 import { siteIdentity } from './site';
 
-interface HeaderProps extends PageNav {
+interface HeaderProps {
+  page: SwsPage | null;
   services: SWSService[];
   onOpenService: (service: SWSService) => void;
 }
@@ -58,7 +59,6 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService })
                   )}
                 </li>
               ))}
-              <li><a href={BOOKINGS_HREF}>Bookings</a></li>
               <li className="sws-dropdown">
                 <button type="button" aria-haspopup="true">
                   <span>Other Services</span>
@@ -75,6 +75,9 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService })
 
           <div className="sws-header__actions">
             <DivisionAccountLink className="sws-iconbtn sws-account" />
+            <a className="sws-iconbtn sws-bookings-icon" href={BOOKINGS_HREF} aria-label="Bookings" title="Bookings">
+              <CalendarCheck aria-hidden="true" />
+            </a>
             <button type="button" className="sws-iconbtn sws-cart-icon" onClick={openCart} aria-label={`Open cart, ${totalQuantity} items`}>
               <ShoppingBag aria-hidden="true" />
               {totalQuantity > 0 && <span className="sws-iconbtn__count">{totalQuantity}</span>}

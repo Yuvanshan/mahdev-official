@@ -18,9 +18,11 @@ export function useSwsPage(): SwsPage {
     };
     window.addEventListener('hashchange', onHash);
     window.addEventListener('popstate', onHash);
+    window.addEventListener('mahdev:routechange', onHash);
     return () => {
       window.removeEventListener('hashchange', onHash);
       window.removeEventListener('popstate', onHash);
+      window.removeEventListener('mahdev:routechange', onHash);
     };
   }, []);
   return page;

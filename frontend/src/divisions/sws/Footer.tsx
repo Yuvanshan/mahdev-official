@@ -34,7 +34,13 @@ export const Footer: React.FC = () => {
         <div className="sws-footer__links">
           <h2>Our Top Services</h2>
           <ul>
-            {services.map((service) => <li key={service.id}><a href={pageHref('services')}>{service.name}</a></li>)}
+            {services.map((service) => (
+              <li key={service.id}>
+                <a href={service.pagePath ? swsSiteHref(service.pagePath) : `${pageHref('services')}?search=${encodeURIComponent(service.name)}`}>
+                  {service.name}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 

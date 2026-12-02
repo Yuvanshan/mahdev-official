@@ -37,7 +37,7 @@ export const SWSLocalSection: React.FC = () => {
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Trincomalee &amp; Colombo</p>
           <p className="font-editorial text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Event decoration and styling services</p>
           <Body className="mt-3 hidden max-w-3xl text-slate-600 sm:block">{SWS_SERVICE_AREA_SUMMARY}</Body>
-          <ul className="mt-5 hidden flex-wrap gap-2 sm:flex" aria-label="SWS Event Management services">
+          <ul className="sws-profile-services mt-5 hidden flex-wrap gap-2 sm:flex" aria-label="SWS Event Management services">
             {SWS_PROFILE_SERVICES.map((name) => (
               <li key={name} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-700">{name}</li>
             ))}

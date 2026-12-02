@@ -2,7 +2,7 @@ import React from 'react';
 import { Clock3, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { COMPANY_INFO, getMailtoLink, getMapSearchUrl, getTelLink } from '../../config/company';
 import { getDivisionWhatsAppUrl } from '../../utils/whatsapp';
-import { SWS_SERVICE_AREA_SUMMARY } from '../../data/swsLocalSeo';
+import { SWS_SERVICE_AREA_SUMMARY, SWS_SERVICE_HIGHLIGHTS } from '../../data/swsLocalSeo';
 import { ListingLayout } from './Listing';
 import { PAGE_LABELS } from './nav';
 import { legalPages, siteIdentity } from './site';
@@ -13,6 +13,21 @@ export const AboutPage: React.FC<{ onQuote: () => void }> = ({ onQuote }) => (
     <div className="sws-prose">
       <p>{siteIdentity.description}</p>
       <p>{SWS_SERVICE_AREA_SUMMARY}</p>
+      <section className="sws-about-highlights" aria-labelledby="sws-about-highlights-title">
+        <h2 id="sws-about-highlights-title">Events we plan, style and support</h2>
+        <div className="sws-about-highlights__grid">
+          {SWS_SERVICE_HIGHLIGHTS.map(({ heading, body }) => (
+            <article key={heading}>
+              <h3>{heading}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="sws-about-offices" aria-labelledby="sws-about-offices-title">
+        <h2 id="sws-about-offices-title">Based in Trincomalee and Colombo</h2>
+        <p>Our offices are in {COMPANY_INFO.offices.trincomalee.address} and {COMPANY_INFO.offices.colombo.address}. Share your event date, venue and ideas with the team to discuss a suitable setup.</p>
+      </section>
       <button type="button" className="sws-cta" onClick={onQuote}>Request a Quote</button>
     </div>
   </ListingLayout>
@@ -27,7 +42,8 @@ export const ContactPage: React.FC<{ onQuote: () => void }> = ({ onQuote }) => {
     { icon: MessageCircle, title: 'WhatsApp', lines: [{ label: 'Chat with SWS', href: getDivisionWhatsAppUrl('sws'), external: true }] },
     { icon: MapPin, title: trincomalee.name, lines: [{ label: trincomalee.address, href: getMapSearchUrl(trincomalee.mapQuery), external: true }] },
     { icon: MapPin, title: colombo.name, lines: [{ label: colombo.address, href: getMapSearchUrl(colombo.mapQuery), external: true }] },
-    { icon: Clock3, title: 'Hours', lines: [{ label: COMPANY_INFO.workingHours.weekdays }, { label: COMPANY_INFO.workingHours.weekends }] },
+    { icon: Clock3, title: 'Office hours', lines: [{ label: COMPANY_INFO.workingHours.weekdays }, { label: COMPANY_INFO.workingHours.weekends }] },
+    { icon: Clock3, title: 'Event support', lines: [{ label: COMPANY_INFO.workingHours.support }] },
   ];
   return (
     <ListingLayout title={PAGE_LABELS.contact} crumb="Contact" categories={[]} className="sws-listing--contact">
