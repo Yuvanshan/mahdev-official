@@ -116,11 +116,7 @@ export const SWSLocalSection: React.FC = () => {
                   type="button"
                   aria-pressed={mapOffice === city}
                   onClick={() => setMapOffice(city)}
-                  className={`min-h-10 rounded-lg border px-4 text-sm font-semibold transition-colors ${
-                    mapOffice === city
-                      ? 'border-[#6B0F1A] bg-[#6B0F1A] text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
+                  className="sws-office-map-toggle"
                 >
                   {city === 'trincomalee' ? 'Trincomalee office map' : 'Colombo office map'}
                 </button>

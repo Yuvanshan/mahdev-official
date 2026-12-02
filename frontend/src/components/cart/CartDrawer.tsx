@@ -122,6 +122,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
     100,
     (cartSummary.subtotal / cartSummary.freeShippingThreshold) * 100
   );
+  const showPriceSummary = cartItems.some(
+    (item) => item.bookingKind !== 'gallery' || item.unitPrice > 0
+  );
 
   // The panel slides up from the bottom on phones/tablets and in from the right on desktop (lg = 1024px).
   const slideFrom = window.matchMedia('(min-width: 1024px)').matches ? { x: '100%' } : { y: '100%' };
@@ -305,7 +308,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
                       </span>
                     ))}
                     {item.productType && item.productType !== 'physical' && (
-                      <span className="text-[10px] font-medium text-[#861F31] bg-[#F6E4E5] px-1.5 py-0.5 rounded border border-[#861F31]/20">
+                      <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${
+                        isSwsDivision
+                          ? 'sws-cart-item-kind'
+                          : 'text-[#861F31] bg-[#F6E4E5] border-[#861F31]/20'
+                      }`}>
                         {item.bookingKind === 'gallery'
                           ? 'Gallery booking'
                           : item.bookingKind === 'service'
@@ -345,16 +352,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
                     </div>
 
                     {/* Price and Savings */}
-                    <div className="text-right">
-                      {item.originalPrice && item.originalPrice > item.unitPrice && (
-                        <span className="block text-[10px] text-slate-400 line-through font-mono">
-                          {formatCurrency(item.originalPrice * item.quantity, 'LKR')}
+                    {(item.bookingKind !== 'gallery' || item.unitPrice > 0) && (
+                      <div className="text-right">
+                        {item.originalPrice && item.originalPrice > item.unitPrice && (
+                          <span className="block text-[10px] text-slate-400 line-through font-mono">
+                            {formatCurrency(item.originalPrice * item.quantity, 'LKR')}
+                          </span>
+                        )}
+                        <span className="font-mono text-sm font-bold text-slate-900">
+                          {formatCurrency(item.itemTotal, 'LKR')}
                         </span>
-                      )}
-                      <span className="font-mono text-sm font-bold text-slate-900">
-                        {formatCurrency(item.itemTotal, 'LKR')}
-                      </span>
-                    </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-4 text-[11px]">
@@ -389,7 +398,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
                     <img src={item.imageUrl} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-lg border border-slate-200 bg-slate-100 object-contain" />
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-xs font-semibold text-slate-900">{item.name}</p>
-                      <p className="text-[11px] text-slate-500">{formatCurrency(item.unitPrice, 'LKR')}</p>
+                      {(item.bookingKind !== 'gallery' || item.unitPrice > 0) && (
+                        <p className="text-[11px] text-slate-500">{formatCurrency(item.unitPrice, 'LKR')}</p>
+                      )}
                     </div>
                     <button onClick={() => moveToCart(item.id)} className="text-[10px] font-semibold uppercase tracking-wide text-[#861F31] hover:underline cursor-pointer">
                       Move to cart
@@ -468,52 +479,54 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
             </div>
 
             {/* Calculations Breakdown */}
-            <div className="space-y-1 text-xs pt-1 border-t border-slate-200">
-              <div className="flex justify-between text-slate-600">
-                <span>Subtotal ({cartSummary.totalQuantity} items)</span>
-                <span className="font-mono font-bold text-slate-900">
-                  {formatCurrency(cartSummary.subtotal, 'LKR')}
-                </span>
-              </div>
-
-              {cartSummary.productDiscountTotal > 0 && (
-                <div className="flex justify-between text-[#861F31] text-[11px]">
-                  <span>Product Savings</span>
-                  <span className="font-mono font-bold">
-                    -{formatCurrency(cartSummary.productDiscountTotal, 'LKR')}
-                  </span>
-                </div>
-              )}
-
-              {cartSummary.couponDiscountTotal > 0 && (
-                <div className="flex justify-between text-[#861F31] text-[11px]">
-                  <span>Promo Discount ({appliedCoupon?.code})</span>
-                  <span className="font-mono font-bold">
-                    -{formatCurrency(cartSummary.couponDiscountTotal, 'LKR')}
-                  </span>
-                </div>
-              )}
-
-              {cartSummary.requiresShippingAddress && (
+            {showPriceSummary && (
+              <div className="space-y-1 text-xs pt-1 border-t border-slate-200">
                 <div className="flex justify-between text-slate-600">
-                  <span>Estimated Delivery</span>
-                  <span className="font-mono text-slate-900">
-                    {cartSummary.isFreeShipping ? (
-                      <span className="text-[#861F31] font-bold">FREE</span>
-                    ) : (
-                      formatCurrency(cartSummary.shippingFee, 'LKR')
-                    )}
+                  <span>Subtotal ({cartSummary.totalQuantity} items)</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {formatCurrency(cartSummary.subtotal, 'LKR')}
                   </span>
                 </div>
-              )}
 
-              <div className="flex justify-between text-sm font-bold text-slate-900 pt-2 border-t border-slate-200">
-                <span>Grand Total</span>
-                <span className="font-mono text-base text-[#861F31] font-bold">
-                  {formatCurrency(cartSummary.grandTotal, 'LKR')}
-                </span>
+                {cartSummary.productDiscountTotal > 0 && (
+                  <div className="flex justify-between text-[#861F31] text-[11px]">
+                    <span>Product Savings</span>
+                    <span className="font-mono font-bold">
+                      -{formatCurrency(cartSummary.productDiscountTotal, 'LKR')}
+                    </span>
+                  </div>
+                )}
+
+                {cartSummary.couponDiscountTotal > 0 && (
+                  <div className="flex justify-between text-[#861F31] text-[11px]">
+                    <span>Promo Discount ({appliedCoupon?.code})</span>
+                    <span className="font-mono font-bold">
+                      -{formatCurrency(cartSummary.couponDiscountTotal, 'LKR')}
+                    </span>
+                  </div>
+                )}
+
+                {cartSummary.requiresShippingAddress && (
+                  <div className="flex justify-between text-slate-600">
+                    <span>Estimated Delivery</span>
+                    <span className="font-mono text-slate-900">
+                      {cartSummary.isFreeShipping ? (
+                        <span className="text-[#861F31] font-bold">FREE</span>
+                      ) : (
+                        formatCurrency(cartSummary.shippingFee, 'LKR')
+                      )}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex justify-between text-sm font-bold text-slate-900 pt-2 border-t border-slate-200">
+                  <span>Grand Total</span>
+                  <span className="font-mono text-base text-[#861F31] font-bold">
+                    {formatCurrency(cartSummary.grandTotal, 'LKR')}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Transition Note */}
             <div className="hidden sm:flex p-2.5 rounded-lg bg-[#F6E4E5]/70 border border-[#861F31]/10 text-[10px] text-slate-600 items-start gap-2">

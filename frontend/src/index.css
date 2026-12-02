@@ -3987,6 +3987,19 @@ nav.public-bottom-navigation .public-bottom-navigation__bar button:not([aria-cur
 #root .sws-cart-header-meta { color: #6B0F1A !important; }
 #root .sws-cart-header-meta { opacity: .72; }
 
+#root .sws-cart-backdrop .sws-cart-item-kind {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 3px 8px;
+  border-color: rgba(107, 15, 26, .28) !important;
+  background: #F4E9ED !important;
+  color: #45090F !important;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 #root .sws-cart-header-close {
   border: 1px solid rgba(107, 15, 26, .14);
   background: #fff !important;
@@ -4013,6 +4026,43 @@ nav.public-bottom-navigation .public-bottom-navigation__bar button:not([aria-cur
   background: #F4E9ED !important;
   color: #45101C !important;
 }
+#root .sws2 .sws-office-map-toggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(107, 15, 26, .28) !important;
+  border-radius: .5rem;
+  padding: .625rem 1rem;
+  background-color: #FFFCF7 !important;
+  color: #45090F !important;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+#root .sws2 .sws-office-map-toggle[aria-pressed="true"] {
+  border-color: #6B0F1A !important;
+  background-color: #6B0F1A !important;
+  color: #FFFFFF !important;
+}
+
+#root .sws2 .sws-office-map-toggle:not([aria-pressed="true"]):hover {
+  border-color: #6B0F1A !important;
+  background-color: #F4E9ED !important;
+  color: #45090F !important;
+}
+
+#root .sws2 .sws-office-map-toggle[aria-pressed="true"]:hover {
+  background-color: #54152C !important;
+}
+
+#root .sws2 .sws-office-map-toggle:focus-visible {
+  outline: 3px solid #C6A15B;
+  outline-offset: 2px;
+}
+
 #root .sws2 .sws-map-link { color: #6B0F1A !important; }
 
 #root .whatsapp-widget--sws .whatsapp-launcher {
