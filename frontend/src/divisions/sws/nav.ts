@@ -40,7 +40,7 @@ export function pageFromHash(hash: string): SwsPage {
 
 /** Also supports shareable SWS gallery category paths while keeping legacy hash routes. */
 export function pageFromLocation(pathname: string, hash: string): SwsPage {
-  const cleanPage = /^\/(services|gallery|rentals|about|contact)\/?$/.exec(pathname);
+  const cleanPage = /^\/(?:sws\/)?(services|gallery|rentals|about|contact)\/?$/i.exec(pathname);
   if (cleanPage) return cleanPage[1] as SwsPage;
   const hashMatch = /^#sws\/([a-z]+)$/.exec(hash);
   const hashPage = hashMatch?.[1] as SwsPage | undefined;
