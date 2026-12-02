@@ -73,7 +73,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
   }, []);
 
   useEffect(() => {
-    if (isOpen || (hideOnMobile && isMobileViewport)) return;
+    if (isOpen || isMobileViewport) return;
     try {
       if (sessionStorage.getItem(welcomeShownKey) === '1') return;
     } catch (error) {
@@ -194,7 +194,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
         </section>
       )}
 
-      {showWelcomeNotice && !isOpen && (
+      {showWelcomeNotice && !isOpen && !isMobileViewport && (
         <div className="whatsapp-popup-notification">
           <button type="button" onClick={openChat} className="whatsapp-popup-body" aria-label="Open WhatsApp chat">
             <span className="whatsapp-popup-title">{brandName} WhatsApp Support</span>
