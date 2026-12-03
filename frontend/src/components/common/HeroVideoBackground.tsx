@@ -9,7 +9,7 @@ interface HeroVideoBackgroundProps {
   imageUrl?: string;
   posterImageUrl?: string;
   title?: string;
-  overlayGradient?: 'default' | 'electric' | 'subtle' | 'minimal';
+  overlayGradient?: 'default' | 'electric' | 'subtle' | 'minimal' | 'none';
   className?: string;
   onVideoReady?: () => void;
   enableAutomaticAudio?: boolean;
@@ -102,6 +102,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
   // 'subtle' is the brand-neutral scrim for divisions whose palette is not maroon (U1).
   const neutral = overlayGradient === 'subtle';
   const minimalOverlay = overlayGradient === 'minimal';
+  const noOverlay = overlayGradient === 'none';
 
   useEffect(() => {
     let isMounted = true;
@@ -214,7 +215,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
   }, [effectiveVideoSrc, hasVideo, isEmbedVideo]);
 
   return (
-    <div ref={backgroundRef} className={`absolute inset-0 z-0 overflow-hidden select-none pointer-events-none ${neutral ? 'bg-black' : 'bg-[#2A0810]'} ${className}`}>
+    <div ref={backgroundRef} className={`absolute inset-0 z-0 overflow-hidden select-none pointer-events-none ${neutral ? 'bg-black' : noOverlay ? 'bg-transparent' : 'bg-[#2A0810]'} ${className}`}>
       {/* A poster is present from first paint, so a slow or unavailable video
           never exposes a black box, loader, or recovery panel on the landing page. */}
       {fallbackImage && (
@@ -304,7 +305,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
         <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent pointer-events-none z-10" />
       ) : minimalOverlay ? (
         <div className="absolute inset-0 bg-gradient-to-r from-[#2A0810]/18 via-[#2A0810]/8 to-transparent pointer-events-none z-10" />
-      ) : (
+      ) : noOverlay ? null : (
         <>
           <div className="absolute inset-0 bg-gradient-to-r from-[#2A0810]/40 via-[#2A0810]/30 sm:via-[#2A0810]/24 md:via-[#2A0810]/12 to-transparent pointer-events-none z-10" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#2A0810] via-transparent to-[#861F31]/10 pointer-events-none z-10" />

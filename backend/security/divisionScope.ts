@@ -60,3 +60,17 @@ export function documentMatchesAdminScope(
     .filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
   return values.length > 0 && values.every((value) => scopes.has(normalizeDivisionScope(value) || ''));
 }
+
+export function documentMatchesPublicDivision(
+  collection: string,
+  document: TursoDocument,
+  divisionId: string
+): boolean {
+  if (!DIVISION_SCOPED_ADMIN_COLLECTIONS.has(collection)) return true;
+  if (collection === 'divisions') {
+    return normalizeDivisionScope(document.id) === divisionId;
+  }
+  const values = [document.data.divisionId, document.data.division]
+    .filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
+  return values.length > 0 && values.every((value) => normalizeDivisionScope(value) === divisionId);
+}

@@ -127,7 +127,7 @@ export const ContactPage: React.FC<{ onQuote: () => void }> = ({ onQuote }) => {
     { icon: MapPin, title: 'Trincomalee Office', lines: [{ label: SWS_BUSINESS.trincomalee.full, href: SWS_BUSINESS.trincomalee.mapsUrl, external: true }] },
     { icon: MapPin, title: 'Colombo Office', lines: [{ label: SWS_BUSINESS.colombo.full, href: SWS_BUSINESS.colombo.mapsUrl, external: true }] },
     { icon: Clock3, title: 'Office hours', lines: [{ label: COMPANY_INFO.workingHours.weekdays }, { label: COMPANY_INFO.workingHours.weekends }] },
-    { icon: Clock3, title: 'Event support', lines: [{ label: COMPANY_INFO.workingHours.support }] },
+    { icon: Clock3, title: 'Event enquiries', lines: [{ label: 'Contact SWS to check event-date availability and discuss your requirements.' }] },
   ];
   return (
     <ListingLayout title={PAGE_LABELS.contact} crumb="Contact" categories={[]} className="sws-listing--contact">

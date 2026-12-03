@@ -40,6 +40,7 @@ export const Footer: React.FC = () => {
           <h2>Useful Links</h2>
           <ul>
             {NAV_PAGES.map((page) => <li key={page}><a href={pageHref(page)}>{PAGE_LABELS[page]}</a></li>)}
+            <li><a href={pageHref('rentals')}>Event Rentals</a></li>
           </ul>
         </div>
 

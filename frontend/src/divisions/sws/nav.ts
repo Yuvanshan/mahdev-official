@@ -7,7 +7,7 @@ export const PAGE_LABELS: Record<SwsPage, string> = {
   home: 'Home',
   explore: 'Explore Events',
   services: 'Services',
-  projects: 'Our Projects',
+  projects: 'Projects',
   gallery: 'Gallery',
   reviews: 'Reviews',
   about: 'About SWS',
@@ -17,7 +17,7 @@ export const PAGE_LABELS: Record<SwsPage, string> = {
 };
 
 /** Top-level nav order. */
-export const NAV_PAGES: SwsPage[] = ['home', 'services', 'rentals', 'gallery', 'reviews', 'about', 'faq', 'contact'];
+export const NAV_PAGES: SwsPage[] = ['home', 'services', 'projects', 'gallery', 'reviews', 'about', 'faq', 'contact'];
 
 /** Clean URLs on the SWS host; retain only legacy hash compatibility. */
 export const pageHref = (page: SwsPage) => {

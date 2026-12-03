@@ -1,5 +1,6 @@
 import { openWhatsAppInquiry, deriveLookupSku } from './whatsapp';
 import { CANONICAL_SITE_ORIGIN } from '../config/site';
+import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../config/divisionSites';
 import { galleryPath } from '../config/itemSeo';
 
 export interface MediaAssetSharePayload {
@@ -23,12 +24,33 @@ export interface ShareResult {
   message: string;
 }
 
+const SWS_SITE_ORIGIN = new URL(DIVISION_SITE_BRANDING.sws.domain).origin;
+
+function isSwsAsset(asset: MediaAssetSharePayload): boolean {
+  const division = `${asset.division || ''} ${asset.divisionName || ''}`.toLowerCase();
+  return division.includes('sws');
+}
+
+function getMediaSiteOrigin(asset: MediaAssetSharePayload): string {
+  if (isSwsAsset(asset)) return SWS_SITE_ORIGIN;
+  if (
+    typeof window !== 'undefined' &&
+    getDivisionSiteForHost(window.location.hostname) === 'sws'
+  ) {
+    return SWS_SITE_ORIGIN;
+  }
+  return CANONICAL_SITE_ORIGIN;
+}
+
 /**
  * Resolves a direct canonical share URL for a media asset
  */
 export function getMediaAssetShareUrl(asset: MediaAssetSharePayload): string {
-  const origin = CANONICAL_SITE_ORIGIN;
+  const origin = getMediaSiteOrigin(asset);
   if (asset.id) {
+    if (origin === SWS_SITE_ORIGIN) {
+      return `${origin}/projects/${encodeURIComponent(asset.id)}`;
+    }
     return `${origin}${galleryPath(asset.title, asset.id)}`;
   }
   const effectiveSku = asset.sku || deriveLookupSku(asset.title, asset.division);
@@ -40,10 +62,14 @@ export function getMediaAssetShareUrl(asset: MediaAssetSharePayload): string {
  */
 export async function shareMediaAsset(asset: MediaAssetSharePayload): Promise<ShareResult> {
   const shareUrl = getMediaAssetShareUrl(asset);
-  const shareTitle = `${asset.title} | Mahdev Media Archive`;
+  const isSws = getMediaSiteOrigin(asset) === SWS_SITE_ORIGIN;
+  const brandName = isSws ? 'SWS Event Management' : 'Mahdev Media Archive';
+  const shareTitle = `${asset.title} | ${brandName}`;
   const shareText = asset.description
     ? `${asset.title}: ${asset.description}`
-    : `Check out "${asset.title}" from Mahdev ${asset.division ? asset.division.toUpperCase() : 'Studio'} Archive!`;
+    : isSws
+      ? `Explore "${asset.title}" by SWS Event Management.`
+      : `Check out "${asset.title}" from Mahdev ${asset.division ? asset.division.toUpperCase() : 'Studio'} Archive!`;
 
   // 1. Try Native Web Share API (Mobile phones, modern tablets, supported browsers)
   if (typeof navigator !== 'undefined' && navigator.share) {

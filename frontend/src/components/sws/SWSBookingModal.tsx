@@ -29,6 +29,7 @@ import { Textarea } from '../ui/Textarea';
 import { buildWhatsAppMessage, MAHDEV_WHATSAPP_NUMBER, notifyWhatsAppClick } from '../../utils/whatsapp';
 import { firestoreInquiriesService } from '../../services/firestore/inquiries';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
+import { normaliseInternationalPhone } from '../../../../shared/domain/sriLankaIdentity';
 
 interface SWSBookingModalProps {
   isOpen: boolean;
@@ -184,9 +185,8 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (submissionInFlight.current) return;
-    const digits = clientPhone.replace(/\D/g, '');
-    if (!/^\+?[\d\s().-]+$/.test(clientPhone.trim()) || digits.length < 7 || digits.length > 15) {
-      setPhoneError('Enter a valid phone number with 7-15 digits.');
+    if (!normaliseInternationalPhone(clientPhone)) {
+      setPhoneError('Enter a valid phone number.');
       return;
     }
 
@@ -588,6 +588,8 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
+                    pattern="[0-9+(). -]{7,20}"
+                    maxLength={20}
                     required
                     placeholder="075 092 8078"
                     value={clientPhone}

@@ -29,6 +29,7 @@ import {
   adminDivisionScopes,
   DIVISION_SCOPED_ADMIN_COLLECTIONS,
   documentMatchesAdminScope,
+  documentMatchesPublicDivision,
   normalizeDivisionScope,
 } from '../security/divisionScope.js';
 import { normaliseInternationalPhone, parseNic } from '../../shared/domain/sriLankaIdentity.js';
@@ -41,6 +42,7 @@ export interface DatabaseAccess {
   role: 'admin' | 'customer' | 'public';
   identity?: FirebaseIdentity;
   adminUser?: AdminUser;
+  publicDivision?: string;
 }
 
 function sanitizePublicSettingsValue(value: unknown): unknown {
@@ -1233,7 +1235,10 @@ export async function handleTursoAction(
         ) {
           return { status: 400, body: { success: false, error: 'Read is not allowed in a public batch.' } };
         }
-        return handleTursoAction(read, { role: 'public' });
+        return handleTursoAction(read, {
+          role: 'public',
+          publicDivision: access.publicDivision,
+        });
       }));
       const responseBytes = new TextEncoder().encode(JSON.stringify(results)).byteLength;
       if (responseBytes > MAX_PUBLIC_READ_BATCH_RESPONSE_BYTES) {
@@ -1255,6 +1260,14 @@ export async function handleTursoAction(
       let document = await getTursoDocument(collection, parentPath, id);
       if (scopedAdmin && document && !documentMatchesAdminScope(collection, document, scopes)) {
         throw new AdminSessionAuthError('This record is outside your division access.', 403);
+      }
+      if (
+        access.role === 'public' &&
+        access.publicDivision &&
+        document &&
+        !documentMatchesPublicDivision(collection, document, access.publicDivision)
+      ) {
+        document = null;
       }
       if (
         access.role === 'public' &&
@@ -1339,12 +1352,19 @@ export async function handleTursoAction(
       );
       const scopedDocuments = scopedAdmin
         ? documents.filter((document) => documentMatchesAdminScope(collection, document, scopes))
-        : documents;
+        : access.role === 'public' && access.publicDivision
+          ? documents.filter((document) => documentMatchesPublicDivision(collection, document, access.publicDivision!))
+          : documents;
       return {
         status: 200,
         body: {
           documents: access.role === 'public'
-            ? sanitizePublicListDocuments(collection, documents)
+            ? sanitizePublicListDocuments(
+                collection,
+                access.publicDivision
+                  ? documents.filter((document) => documentMatchesPublicDivision(collection, document, access.publicDivision!))
+                  : documents
+              )
             : access.role === 'customer'
               ? documents.map((document) => hideInternalRecordFields(collection, document))
             : scopedDocuments,

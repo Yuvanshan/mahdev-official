@@ -15,6 +15,7 @@ import {
   PUBLIC_SUBMISSION_LIMITS,
   RateLimitError,
 } from '../../security/rateLimit.js';
+import { getDivisionSiteForHost } from '../../../shared/config/divisionSites.js';
 
 interface TursoApiRequest extends IncomingMessage {
   method?: string;
@@ -81,6 +82,17 @@ export async function handleTursoDatabaseRequest(
         : req.headers.authorization,
       req.headers['x-own-data'] === '1'
     );
+    if (access.role === 'public') {
+      const forwardedHost = req.headers['x-forwarded-host'];
+      const hostHeader = (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) || req.headers.host;
+      if (hostHeader) {
+        try {
+          access.publicDivision = getDivisionSiteForHost(new URL(`https://${hostHeader}`).hostname);
+        } catch {
+          access.publicDivision = undefined;
+        }
+      }
+    }
   } catch (error) {
     const status = error instanceof AdminSessionAuthError || error instanceof FirebaseTokenError
       ? error.statusCode

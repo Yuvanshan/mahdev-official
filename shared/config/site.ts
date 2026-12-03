@@ -3,7 +3,7 @@
  * independently in divisionSites.ts; unset division origins keep their
  * existing paths on this host.
  */
-export const DEFAULT_SITE_ORIGIN = 'https://mahdev-official.vercel.app';
+export const DEFAULT_SITE_ORIGIN = 'https://mahdev.lk';
 
 /** Validates a configured URL and returns its bare origin (no trailing slash). */
 export function resolveSiteOrigin(configured?: string | null): string {

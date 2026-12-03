@@ -121,7 +121,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
     home: divisionSeo.title,
     explore: 'Explore Events | SWS Event Management',
     services: 'Event Services | SWS Event Management',
-    projects: 'Our Projects | SWS Event Management',
+    projects: 'Projects | SWS Event Management',
     gallery: 'Event Gallery | SWS Event Management',
     reviews: 'Customer Reviews | SWS Event Management',
     about: 'About SWS Event Management',

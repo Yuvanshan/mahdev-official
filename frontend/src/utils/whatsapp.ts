@@ -4,6 +4,7 @@
  */
 
 import { CANONICAL_SITE_ORIGIN } from '../config/site';
+import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../config/divisionSites';
 import { galleryPath } from '../config/itemSeo';
 
 export const MAHDEV_WHATSAPP_NUMBER = '94750928078'; // WhatsApp international format
@@ -81,10 +82,32 @@ export interface WhatsAppOrderPayload {
   grandTotal: number;
 }
 
-function addWhatsAppAttribution(rawUrl: string, campaign: string): string {
-  const origin = CANONICAL_SITE_ORIGIN;
+const SWS_SITE_ORIGIN = new URL(DIVISION_SITE_BRANDING.sws.domain).origin;
+
+function getInquirySiteOrigin(options: WhatsAppInquiryOptions): string {
+  const divisionName = (options.divisionName || '').toLowerCase();
+  if (divisionName.includes('sws')) return SWS_SITE_ORIGIN;
+
+  if (
+    typeof window !== 'undefined' &&
+    getDivisionSiteForHost(window.location.hostname) === 'sws'
+  ) {
+    return SWS_SITE_ORIGIN;
+  }
+
+  return CANONICAL_SITE_ORIGIN;
+}
+
+function addWhatsAppAttribution(
+  rawUrl: string,
+  campaign: string,
+  origin = CANONICAL_SITE_ORIGIN
+): string {
   try {
     const url = new URL(rawUrl, origin);
+    if (origin === SWS_SITE_ORIGIN && url.origin === CANONICAL_SITE_ORIGIN) {
+      url.href = `${origin}${url.pathname}${url.search}${url.hash}`;
+    }
     if (url.origin !== origin) return rawUrl;
     url.searchParams.set('utm_source', 'whatsapp');
     url.searchParams.set('utm_medium', 'messaging');
@@ -112,7 +135,8 @@ export function deriveLookupSku(title?: string, divisionName?: string): string {
  * Resolves a direct canonical link for the item so the recipient can click and view it directly
  */
 export function resolveItemDirectUrl(options: WhatsAppInquiryOptions, effectiveSku: string): string {
-  const origin = CANONICAL_SITE_ORIGIN;
+  const origin = getInquirySiteOrigin(options);
+  const isSws = origin === SWS_SITE_ORIGIN;
 
   if (options.type === 'product' && options.productId) {
     return `${origin}/products/${encodeURIComponent(options.productId)}`;
@@ -121,14 +145,26 @@ export function resolveItemDirectUrl(options: WhatsAppInquiryOptions, effectiveS
     return `${origin}/services/${encodeURIComponent(options.serviceId)}`;
   }
   if ((options.type === 'gallery' || options.type === 'media') && options.itemId) {
-    return `${origin}${galleryPath(options.title, options.itemId)}`;
+    return isSws
+      ? `${origin}/projects/${encodeURIComponent(options.itemId)}`
+      : `${origin}${galleryPath(options.title, options.itemId)}`;
   }
   if (options.itemUrl) {
-    if (options.itemUrl.startsWith('http')) return options.itemUrl;
+    if (options.itemUrl.startsWith('http')) {
+      const itemUrl = new URL(options.itemUrl);
+      return isSws && itemUrl.origin === CANONICAL_SITE_ORIGIN
+        ? `${origin}${itemUrl.pathname}${itemUrl.search}${itemUrl.hash}`
+        : options.itemUrl;
+    }
     return `${origin}${options.itemUrl.startsWith('/') ? '' : '/'}${options.itemUrl}`;
   }
   if (options.productUrl) {
-    if (options.productUrl.startsWith('http')) return options.productUrl;
+    if (options.productUrl.startsWith('http')) {
+      const productUrl = new URL(options.productUrl);
+      return isSws && productUrl.origin === CANONICAL_SITE_ORIGIN
+        ? `${origin}${productUrl.pathname}${productUrl.search}${productUrl.hash}`
+        : options.productUrl;
+    }
     return `${origin}${options.productUrl.startsWith('/') ? '' : '/'}${options.productUrl}`;
   }
   if (options.type === 'product') {
@@ -147,13 +183,13 @@ export function resolveItemDirectUrl(options: WhatsAppInquiryOptions, effectiveS
     return `${origin}/gallery?sku=${encodeURIComponent(effectiveSku)}&title=${encodeURIComponent(options.title || '')}`;
   }
   if (options.type === 'booking') {
-    return `${origin}/book`;
+    return isSws ? `${origin}/contact` : `${origin}/book`;
   }
 
   // If general division inquiry
   const targetDivision = (options.divisionName || '').trim().toLowerCase();
   if (targetDivision.includes('sws') || targetDivision.includes('event')) {
-    return `${origin}/sws`;
+    return `${origin}/`;
   }
   if (targetDivision.includes('u1') || targetDivision.includes('cinema') || targetDivision.includes('studio')) {
     return `${origin}/u1`;
@@ -271,7 +307,8 @@ export function buildWhatsAppMessage(options: WhatsAppInquiryOptions): string {
   // Direct Product / Item Web Link
   const directLink = addWhatsAppAttribution(
     resolveItemDirectUrl(options, effectiveSku),
-    'shared_item_inquiry'
+    'shared_item_inquiry',
+    getInquirySiteOrigin(options)
   );
   if (directLink) {
     lines.push('');

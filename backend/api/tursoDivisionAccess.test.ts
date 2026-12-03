@@ -98,4 +98,20 @@ test('division-scoped database access filters reads and rejects cross-division w
     collection: 'admins',
   }, access);
   assert.equal(globalCollectionRead.status, 403);
+
+  const publicSwsList = await handleTursoAction({
+    action: 'list',
+    collection: 'portfolio',
+  }, { role: 'public', publicDivision: 'sws' });
+  assert.deepEqual(
+    (publicSwsList.body.documents as Array<{ id: string }>).map((document) => document.id),
+    ['sws-project']
+  );
+
+  const publicU1Get = await handleTursoAction({
+    action: 'get',
+    collection: 'portfolio',
+    id: 'u1-project',
+  }, { role: 'public', publicDivision: 'sws' });
+  assert.equal(publicU1Get.body.document, null);
 });

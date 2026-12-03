@@ -24,7 +24,7 @@ export const SWS_LANDING_PAGES: readonly SwsLandingPage[] = [
     heading: 'Wedding Decoration in Trincomalee',
     paragraphs: [
       'SWS Event Management decorates weddings across Trincomalee, from Manavarai and Poruwa stages to floral backdrops, entrance arches and reception table settings. Our team is based at Iluppaikkulam, Kanniya Road, so we know the local halls, hotels and homes well.',
-      'Tell us your theme, colours and guest numbers and we design the stage, seating and lighting to match. We can also arrange chairs, tables, sound and photography with our U1 Studio team, so one team looks after the whole day.',
+      'Tell us your theme, colours and guest numbers and we design the stage, seating and lighting to match. Chairs, tables, sound and event photography options can be discussed with SWS, subject to availability.',
       `Book early for weekend and festival dates, because they fill quickly. ${QUOTE}`,
     ],
   },
@@ -123,7 +123,7 @@ export const SWS_LANDING_PAGES: readonly SwsLandingPage[] = [
     heading: 'Corporate Event Planner in Colombo',
     paragraphs: [
       'SWS Event Management plans and decorates corporate events in Colombo and Trincomalee: product launches, annual general meetings, award nights, conferences and school or institutional functions. We provide branded stage builds, digital backdrops, registration desks, seating and VIP lounges.',
-      'We can supply chairs, tables, sound, lighting and LED wall rentals, plus photography and videography with our U1 Studio team, so your event runs with one point of contact.',
+      'We can supply chairs, tables, sound, lighting and LED wall rentals. Photography and videography options can also be discussed with SWS, subject to availability.',
       `Send us your event type, date, venue and expected guests to begin. ${QUOTE}`,
     ],
   },

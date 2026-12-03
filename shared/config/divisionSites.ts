@@ -29,31 +29,31 @@ export const DIVISION_SITE_BRANDING: Record<DivisionSiteId, DivisionSiteIdentity
   sws: {
     id: 'sws', name: 'SWS Event Management', shortName: 'SWS Events', legalName: 'SWS Event Management — A division of MAHDEV (Pvt) Ltd.',
     logoPath: '/assets/images/sws_logo.jpeg', faviconPath: '/assets/images/sws_favicon.png',
-    domain: 'https://sws-events.vercel.app',
+    domain: configuredOrigin('VITE_SWS_SITE_URL', 'https://sws-events.mahdev.lk'),
     description: 'Event planning, wedding decor, stage design and event production in Sri Lanka.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
   u1: {
     id: 'u1', name: 'U1 Studio', shortName: 'U1 Studio', legalName: 'U1 Studio by Mahdev Pvt Ltd',
     logoPath: '/assets/images/u1_logo.jpeg', faviconPath: '/assets/images/u1_logo.jpeg',
-    domain: configuredOrigin('VITE_U1_SITE_URL', 'https://u1-studio.vercel.app'),
+    domain: configuredOrigin('VITE_U1_SITE_URL', 'https://u1.mahdev.lk'),
     description: 'Wedding photography, cinema and studio portraits in Sri Lanka.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
   it: {
     id: 'it', name: 'Mahdev IT Solutions', shortName: 'Mahdev IT', legalName: 'Mahdev IT Solutions by Mahdev Pvt Ltd',
     logoPath: '/assets/images/it_logo.svg', faviconPath: '/assets/images/it_logo.svg',
-    domain: configuredOrigin('VITE_IT_SITE_URL', 'https://mahdev-it.vercel.app'),
+    domain: configuredOrigin('VITE_IT_SITE_URL', 'https://it.mahdev.lk'),
     description: 'Web, software, cloud and digital product services by Mahdev IT Solutions.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
   travels: {
     id: 'travels', name: 'Mahdev Travels', shortName: 'Mahdev Travels', legalName: 'Mahdev Travels by Mahdev Pvt Ltd',
     logoPath: '/assets/images/travels_logo.svg', faviconPath: '/assets/images/travels_logo.svg',
-    domain: configuredOrigin('VITE_TRAVELS_SITE_URL', 'https://mahdev-travels.vercel.app'),
+    domain: configuredOrigin('VITE_TRAVELS_SITE_URL', 'https://travels.mahdev.lk'),
     description: 'Mahdev Travels is preparing curated tours, travel planning and private transfers across Sri Lanka. Contact us for launch updates.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
   mart: {
     id: 'mart', name: 'Mahdev Online Mart', shortName: 'Mahdev Mart', legalName: 'Mahdev Online Mart by Mahdev Pvt Ltd',
     logoPath: '/assets/images/mart_logo.svg', faviconPath: '/assets/images/mart_logo.svg',
-    domain: configuredOrigin('VITE_MART_SITE_URL', 'https://mahdev-mart.vercel.app'),
+    domain: configuredOrigin('VITE_MART_SITE_URL', 'https://mart.mahdev.lk'),
     description: 'Event and home decor, lighting and creator technology with delivery across Sri Lanka.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
 };

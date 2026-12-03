@@ -11,6 +11,28 @@
       "permanent": true
     },
     {
+      "source": "/portfolio",
+      "destination": "/projects",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ]
+    },
+    {
+      "source": "/portfolio/:path*",
+      "destination": "/projects/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ]
+    },
+    {
       "source": "/:alias([sS][wW][sS](?:(?:[-_]|%20)?[a-zA-Z0-9]+)+|SWS|Sws)",
       "destination": "/sws",
       "permanent": true
@@ -127,7 +149,7 @@
           "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
         }
       ],
-      "destination": "/sws"
+      "destination": "/sws/index.html"
     },
     {
       "source": "/",
@@ -334,6 +356,38 @@
     {
       "source": "/:path((?!api/|sitemap\\.xml|robots\\.txt).*)",
       "destination": "/api/page-shell?route=/:path"
+    }
+  ],
+  "routes": [
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ],
+      "dest": "/sws/index.html"
+    },
+    {
+      "src": "^/(services|projects|reviews|faq|rentals|about|contact|privacy-policy|terms-and-conditions)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ],
+      "dest": "/sws/$1/index.html"
+    },
+    {
+      "src": "^/gallery$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ],
+      "dest": "/api/page-shell?route=/gallery"
     }
   ],
   "headers": [

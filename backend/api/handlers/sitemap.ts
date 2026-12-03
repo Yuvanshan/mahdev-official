@@ -118,6 +118,29 @@ function isSwsGalleryRecord({ data }: Pick<TursoDocument, 'data'>): boolean {
     .some((value) => ['sws', 'sws-event-management', 'sws-events', 'div-sws'].includes(value));
 }
 
+function isDivisionRecord({ data }: Pick<TursoDocument, 'data'>, divisionId: string): boolean {
+  const normalize = (value: unknown) =>
+    typeof value === 'string' ? value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') : '';
+  const aliases: Record<string, string> = {
+    'sws-event-management': 'sws',
+    'sws-events': 'sws',
+    'u1-studio': 'u1',
+    'mahdev-it-solutions': 'it',
+    'it-solutions': 'it',
+    'mahdev-travels': 'travels',
+    'mahdev-online-mart': 'mart',
+    'online-mart': 'mart',
+  };
+  const normalizeDivision = (value: unknown) => {
+    const key = normalize(value);
+    return aliases[key] || key;
+  };
+  const values = [data.divisionId, data.division]
+    .map(normalizeDivision)
+    .filter(Boolean);
+  return values.length > 0 && values.every((value) => value === divisionId);
+}
+
 const MAX_IMAGES_PER_URL = 1000;
 const VIDEO_FILE = /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i;
 const IMAGE_FIELDS = new Set([
@@ -304,7 +327,8 @@ export function buildSitemapXml(
         : []
     )
   );
-  const isSwsOrigin = getDivisionSiteForHost(new URL(origin).hostname) === 'sws';
+  const hostDivision = getDivisionSiteForHost(new URL(origin).hostname);
+  const isSwsOrigin = hostDivision === 'sws';
   const staticPaths = [
     ...STATIC_PUBLIC_PATHS,
     ...(isSwsOrigin
@@ -320,8 +344,8 @@ export function buildSitemapXml(
       : []),
   ];
   const galleryDocuments = [...(content.gallery || []), ...(content.mediaAssets || [])];
-  const publicGalleryDocuments = (isSwsOrigin
-    ? galleryDocuments.filter(isSwsGalleryRecord)
+  const publicGalleryDocuments = (hostDivision
+    ? galleryDocuments.filter((document) => isDivisionRecord(document, hostDivision))
     : galleryDocuments
   ).filter(({ data }) =>
     data.isPublished !== false &&
@@ -349,7 +373,9 @@ export function buildSitemapXml(
   );
   const dynamicEntries: Array<[string, string]> = [
     ...recordsToEntries(
-      (isSwsOrigin ? publishedPages.filter(isSwsGalleryRecord) : publishedPages),
+      (hostDivision
+        ? publishedPages.filter((document) => isDivisionRecord(document, hostDivision))
+        : publishedPages),
       ({ data }) => {
         const slug = publicSlug(data.slug);
         if (!slug) return null;
@@ -394,7 +420,7 @@ export function buildSitemapXml(
         data.status !== 'inactive' &&
         data.status !== 'draft' &&
         data.isDeleted !== true &&
-        (!isSwsOrigin || isSwsGalleryRecord({ data }))
+        (!hostDivision || isDivisionRecord({ data }, hostDivision))
       ),
       ({ data, id }) => {
         const slug = publicSlug(data.slug || id);
@@ -417,7 +443,8 @@ export function buildSitemapXml(
         data.status !== 'inactive' &&
         data.status !== 'draft' &&
         data.status !== 'archived' &&
-        data.isDeleted !== true
+        data.isDeleted !== true &&
+        (!hostDivision || isDivisionRecord({ data }, hostDivision))
       ),
       ({ data, id }) => {
         const slug = publicSlug(data.slug || id);
@@ -433,7 +460,7 @@ export function buildSitemapXml(
       true,
     ),
     ...recordsToEntries(
-      (isSwsOrigin ? [] : content.portfolio).filter(({ data }) =>
+      (hostDivision ? content.portfolio.filter((document) => isDivisionRecord(document, hostDivision)) : content.portfolio).filter(({ data }) =>
         data.isPublished === true || data.status === 'published' || data.status === 'active'
       ),
       ({ data, id }) => {
@@ -478,14 +505,15 @@ export function scopeSitemapXmlToOrigin(xml: string, origin: string): string {
     try {
       const originalUrl = new URL(location.replace(/&amp;/g, '&'));
       if (originalUrl.origin !== allowedOrigin) continue;
-      if (hostDivision === 'sws') {
-        const otherDivisionPrefix = /^\/(u1|it|travels|mart|divisions)(?:\/|$)/;
-        if (otherDivisionPrefix.test(originalUrl.pathname)) continue;
-        if (originalUrl.pathname === '/sws') {
+      if (hostDivision) {
+        const divisionPrefix = `/${hostDivision}`;
+        const otherDivisionPrefix = /^\/(sws|u1|it|travels|mart|divisions)(?:\/|$)/;
+        if (otherDivisionPrefix.test(originalUrl.pathname) && !originalUrl.pathname.startsWith(divisionPrefix)) continue;
+        if (originalUrl.pathname === divisionPrefix) {
           location = escapeXml(`${allowedOrigin}/`);
-        } else if (originalUrl.pathname.startsWith('/sws/')) {
-          location = escapeXml(`${allowedOrigin}${originalUrl.pathname.slice('/sws'.length)}`);
-        } else if (/^\/(portfolio|blog|careers|products)(?:\/|$)/.test(originalUrl.pathname)) {
+        } else if (originalUrl.pathname.startsWith(`${divisionPrefix}/`)) {
+          location = escapeXml(`${allowedOrigin}${originalUrl.pathname.slice(divisionPrefix.length)}`);
+        } else if (/^\/(divisions|blog|careers|products|track-order|account|checkout|cart|wishlist)(?:\/|$)/.test(originalUrl.pathname)) {
           continue;
         } else {
           location = escapeXml(originalUrl.href.replace(/\/$/, '') || `${allowedOrigin}/`);

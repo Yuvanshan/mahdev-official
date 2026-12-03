@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { initializeTursoDatabase, listTursoCollections } from '../../db/tursoDatabase.js';
 import { handleTursoAction, MAX_PUBLIC_LIST_ROWS, sanitizePublicListDocuments } from '../tursoRoutes.js';
+import { getDivisionSiteForHost } from '../../../shared/config/divisionSites.js';
+import { documentMatchesPublicDivision } from '../../security/divisionScope.js';
 
 /**
  * GET /api/public/snapshot
@@ -103,7 +105,7 @@ interface PublicSnapshot {
   omitted: string[];
 }
 
-async function buildSnapshot(): Promise<PublicSnapshot> {
+async function buildSnapshot(publicDivision?: string): Promise<PublicSnapshot> {
   await initializeTursoDatabase();
   const omitted: string[] = [];
   const collections: Record<string, SnapshotDocument[]> = {};
@@ -124,13 +126,19 @@ async function buildSnapshot(): Promise<PublicSnapshot> {
         omitted.push(collection);
         continue;
       }
-      collections[collection] = sanitizePublicListDocuments(collection, documents) as SnapshotDocument[];
+      const scoped = publicDivision
+        ? documents.filter((document) => documentMatchesPublicDivision(collection, document, publicDivision))
+        : documents;
+      collections[collection] = sanitizePublicListDocuments(collection, scoped) as SnapshotDocument[];
     }
   } catch (error) {
     console.error('[PublicSnapshot] Batched collection read failed; retrying individual reads:', error);
     await Promise.all(PUBLIC_SNAPSHOT_COLLECTIONS.map(async (collection) => {
       try {
-        const result = await handleTursoAction({ action: 'list', collection, parentPath: '' }, { role: 'public' });
+        const result = await handleTursoAction(
+          { action: 'list', collection, parentPath: '' },
+          { role: 'public', publicDivision }
+        );
         if (result.status === 200 && Array.isArray(result.body.documents)) {
           collections[collection] = result.body.documents as SnapshotDocument[];
         } else {
@@ -185,24 +193,25 @@ async function buildSnapshot(): Promise<PublicSnapshot> {
   return { version, generatedAt: new Date().toISOString(), collections, documents, omitted: omitted.sort() };
 }
 
-let cachedSnapshot: { value: PublicSnapshot; expiresAt: number } | null = null;
-let snapshotBuild: Promise<PublicSnapshot> | null = null;
+const snapshotCache = new Map<string, { value: PublicSnapshot; expiresAt: number }>();
+const snapshotBuilds = new Map<string, Promise<PublicSnapshot>>();
 
-function getPublicSnapshot(): Promise<PublicSnapshot> {
-  if (cachedSnapshot && cachedSnapshot.expiresAt > Date.now()) {
-    return Promise.resolve(cachedSnapshot.value);
-  }
-  if (snapshotBuild) return snapshotBuild;
+function getPublicSnapshot(publicDivision?: string): Promise<PublicSnapshot> {
+  const cacheKey = publicDivision || 'corporate';
+  const cached = snapshotCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return Promise.resolve(cached.value);
+  const existing = snapshotBuilds.get(cacheKey);
+  if (existing) return existing;
 
-  const pending = buildSnapshot()
+  const pending = buildSnapshot(publicDivision)
     .then((snapshot) => {
-      cachedSnapshot = { value: snapshot, expiresAt: Date.now() + SNAPSHOT_CACHE_TTL_MS };
+      snapshotCache.set(cacheKey, { value: snapshot, expiresAt: Date.now() + SNAPSHOT_CACHE_TTL_MS });
       return snapshot;
     })
     .finally(() => {
-      if (snapshotBuild === pending) snapshotBuild = null;
+      snapshotBuilds.delete(cacheKey);
     });
-  snapshotBuild = pending;
+  snapshotBuilds.set(cacheKey, pending);
   return pending;
 }
 
@@ -216,7 +225,17 @@ export default async function publicSnapshotHandler(req: IncomingMessage, res: S
   }
 
   try {
-    const snapshot = await getPublicSnapshot();
+    const forwardedHost = req.headers['x-forwarded-host'];
+    const hostHeader = (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) || req.headers.host;
+    let publicDivision: string | undefined;
+    if (hostHeader) {
+      try {
+        publicDivision = getDivisionSiteForHost(new URL(`https://${hostHeader}`).hostname);
+      } catch {
+        publicDivision = undefined;
+      }
+    }
+    const snapshot = await getPublicSnapshot(publicDivision);
     const etag = `"${snapshot.version}"`;
     res.setHeader('ETag', etag);
     // Browser always revalidates; the CDN serves cached copies and refreshes in the background.

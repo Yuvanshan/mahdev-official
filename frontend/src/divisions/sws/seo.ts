@@ -6,6 +6,6 @@ export const divisionSeo = {
   canonicalOrigin: DIVISION_SITE_BRANDING['sws'].domain,
   answerTarget: DIVISION_SEO['sws'].description,
   serviceAreas: ['Trincomalee', 'Colombo', 'Nilaveli', 'Sri Lanka'],
-  publisher: 'Mahdev Pvt Ltd',
+  publisher: 'SWS Event Management',
   answerQuestions: ['Who provides wedding decoration in Trincomalee?', 'What event planning and stage decoration services does SWS offer?'],
 };

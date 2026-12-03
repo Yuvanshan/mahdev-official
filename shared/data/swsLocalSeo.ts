@@ -206,12 +206,20 @@ export function getFaqStructuredData(): Record<string, unknown> {
 export function getSwsStructuredData(): Array<Record<string, unknown>> {
   const swsOrigin = new URL(SWS_BUSINESS.url).origin;
   const parentOrganization = { '@id': `${CANONICAL_SITE_ORIGIN}/#organization` };
-  const openingHoursSpecification = {
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-    opens: '00:00',
-    closes: '23:59',
-  };
+  const openingHoursSpecification = [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '08:30',
+      closes: '18:00',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: 'Saturday',
+      opens: '09:00',
+      closes: '14:00',
+    },
+  ];
   const makeBranch = (
     id: string,
     name: string,

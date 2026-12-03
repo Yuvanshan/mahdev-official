@@ -11,6 +11,7 @@ import {
   serverTimestamp,
 } from '../../lib/tursoFirestore';
 import { db, sanitizeForFirestore } from '../../lib/firebase';
+import { normaliseInternationalPhone } from '../../../../shared/domain/sriLankaIdentity';
 
 export type EnquiryStatus =
   | 'New'
@@ -87,6 +88,14 @@ export const firestoreInquiriesService = {
   },
 
   async createInquiry(data: Omit<FirestoreInquiry, 'id' | 'createdAt' | 'updatedAt' | 'status'> & { id?: string; status?: FirestoreInquiry['status'] }): Promise<string> {
+    const isSwsInquiry =
+      data.divisionId?.toLowerCase() === 'sws' ||
+      data.division?.toLowerCase().includes('sws') ||
+      data.source === 'sws_booking_modal';
+    if (isSwsInquiry && !normaliseInternationalPhone(data.phone)) {
+      throw new Error('Enter a valid phone number before submitting an SWS enquiry.');
+    }
+
     const id = data.id || `inq-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const docRef = doc(db, COLLECTION_NAME, id);
     const sanitized = sanitizeForFirestore({

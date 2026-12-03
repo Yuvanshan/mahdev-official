@@ -26,7 +26,7 @@ interface HomeProps {
   afterHero?: React.ReactNode;
 }
 
-/** Home: glass hero, why choose us, sticky service stack, fixed-background statement. */
+/** Home: event hero, why choose us, sticky service stack, fixed-background statement. */
 export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, onBookNow, afterHero }) => {
   const birthdayService = services.find((service) => /birthday/i.test(service.name));
   const birthdayImage = birthdayService?.imageUrl || birthdayService?.gallery[0];
@@ -40,7 +40,7 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
       <section className="sws-hero">
         <div className="sws-hero__bg" aria-hidden="true">
           {heroVideo
-            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="" overlayGradient="minimal" disableOnMobile />
+            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="SWS Event Management" overlayGradient="none" disableOnMobile />
             : <OptimizedImage src={heroImage} alt="" fetchPriority="high" loading="eager" decoding="async" sizes="100vw" />}
         </div>
         <div className="sws-container sws-hero__wrap">
