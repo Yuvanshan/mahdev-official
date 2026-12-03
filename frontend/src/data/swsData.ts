@@ -77,6 +77,7 @@ export interface SWSPackage {
 export interface SWSGalleryItem {
   /** Admin-saved image alt text, when set in the editor. */
   imageAlt?: string;
+  listedAt?: string;
   id: string;
   title: string;
   category: 'Wedding' | 'Birthday' | 'Cradle Ceremony' | 'Puberty Ceremony' | 'Engagement' | 'Homecoming' | 'Baby Shower' | 'Corporate' | 'Other Events';

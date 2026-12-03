@@ -48,6 +48,13 @@ const missingFirebaseConfig = [
   ['VITE_FIREBASE_APP_ID', clientEnv.firebase.appId],
 ].filter(([, value]) => !value).map(([name]) => name);
 
+export const isFirebaseAuthConfigured = Boolean(
+  clientEnv.firebase.apiKey &&
+  clientEnv.firebase.authDomain &&
+  clientEnv.firebase.projectId &&
+  clientEnv.firebase.appId,
+);
+
 // Keep the local UI previewable when a developer has not copied .env.example
 // yet. Authentication and storage requests will not work with these local-only
 // placeholders, but the public pages can still render with cached/default data.

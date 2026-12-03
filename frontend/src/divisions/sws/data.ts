@@ -217,6 +217,7 @@ export function useSwsGallery(): SWSGalleryItem[] {
         : single ? [single] : [];
       return {
         id: item.id,
+        listedAt: text(extra.listedAt) || undefined,
         imageAlt: swsCopy(text(extra.imageAlt)) || undefined,
         title: swsCopy(item.title),
         category: galleryCategory(swsCopy(category)),

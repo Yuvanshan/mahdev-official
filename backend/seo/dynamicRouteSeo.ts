@@ -1,6 +1,6 @@
 /**
- * Page head for the single service, product, project and gallery URLs listed in
- * the sitemap (/services/x, /products/x, /projects/x, /gallery/title-id, older /gallery?id=x). The page
+ * Page head for the single service, product and gallery URLs listed in
+ * the sitemap (/services/x, /products/x, /gallery/title-id, older /gallery?id=x). The page
  * shell writes it into the HTML so each URL reaches Google with its own title,
  * description and canonical URL instead of the home page's.
  */
@@ -228,20 +228,6 @@ export async function resolveDynamicRouteSeo(
         return swsCategoryRouteSeo(category.category, canonicalPath);
       }
     }
-  }
-
-  if (hostDivision === 'sws' && !rest.length && key && (segment === 'projects' || segment === 'project')) {
-    const wanted = key.toLowerCase();
-    const [gallery, mediaAssets] = await Promise.all([listCollection('gallery'), listCollection('media_assets')]);
-    const record = [...gallery, ...mediaAssets].find((document) =>
-      isListedGalleryItem(document) &&
-      isSwsGalleryRecord(document) &&
-      (document.id.toLowerCase() === wanted || lower(document.data.slug) === wanted)
-    );
-    if (!record) return null;
-    const seo = swsGalleryRouteSeo(record);
-    if (!seo) return null;
-    return { ...seo, path: `/projects/${encodeURIComponent(record.id)}` };
   }
 
   if (

@@ -529,8 +529,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
             )}
 
             {/* Transition Note */}
-            <div className="hidden sm:flex p-2.5 rounded-lg bg-[#F6E4E5]/70 border border-[#861F31]/10 text-[10px] text-slate-600 items-start gap-2">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#861F31] shrink-0 mt-0.5" />
+            <div className="hidden sm:flex p-2.5 text-[10px] text-black items-start gap-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-black shrink-0 mt-0.5" />
               <span>
                 {onlineBookingEnabled
                   ? 'Book online to choose a delivery date and pay the advance by bank transfer, or order on WhatsApp. Our team confirms every order.'

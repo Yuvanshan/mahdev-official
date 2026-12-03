@@ -21,7 +21,7 @@ import {
   confirmPasswordReset as confirmFirebasePasswordReset,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, setDocWithResult } from '../lib/tursoFirestore';
-import { auth, db } from '../lib/firebase';
+import { auth, db, isFirebaseAuthConfigured } from '../lib/firebase';
 import {
   CustomerUser,
   LoginCredentials,
@@ -150,6 +150,9 @@ function authErrorMessage(error: unknown, fallback: string): string {
       return 'This account has been disabled. Please contact us.';
     case 'auth/operation-not-allowed':
       return 'This sign-in method is not enabled yet. Please contact us.';
+    case 'auth/invalid-api-key':
+    case 'auth/api-key-not-valid':
+      return 'Sign-in is temporarily unavailable due to a configuration issue. Please use another sign-in method or contact support.';
     case 'auth/account-exists-with-different-credential':
     case 'auth/credential-already-in-use':
       return 'This email already has a Mahdev account. Please sign in with your email and password.';
@@ -165,7 +168,13 @@ function authErrorMessage(error: unknown, fallback: string): string {
       console.error('[database Auth] Sign-in setup error:', error);
       return `${fallback} (${code})`;
     default:
-      if (error instanceof Error && !code) return error.message;
+      if (error instanceof Error && !code) {
+        if (/api[\s_-]?key|identitytoolkit|firebase.{0,20}config/i.test(error.message)) {
+          console.error('[database Auth] Firebase sign-in configuration error:', error);
+          return 'Sign-in is temporarily unavailable due to a configuration issue. Please use another sign-in method or contact support.';
+        }
+        return error.message;
+      }
       // Unknown Firebase codes are logged and shown, so a failure can be traced.
       console.error('[database Auth] Unhandled error:', error);
       return code ? `${fallback} (${code})` : fallback;
@@ -403,15 +412,23 @@ class AuthService {
    * with their Google name and are asked for their contact number and NIC afterwards.
    */
   public async signInWithGoogle(): Promise<SocialSignInResult> {
+    if (!isFirebaseAuthConfigured) {
+      console.error('[database Auth] Google sign-in is unavailable because Firebase Auth client configuration is missing.');
+      return {
+        success: false,
+        error: 'Google sign-in is not configured in this build. Please use email sign-in or contact support.',
+      };
+    }
+
     const provider = new GoogleAuthProvider();
     // Always show the account chooser, so people with several Google accounts can pick.
     provider.setCustomParameters({ prompt: 'select_account' });
-    if (prefersRedirect() && isSameSiteAuthDomain()) {
-      safeStorage.setItem(GOOGLE_REDIRECT_FLAG, '1');
-      await signInWithRedirect(auth, provider);
-      return { success: false, redirecting: true };
-    }
     try {
+      if (prefersRedirect() && isSameSiteAuthDomain()) {
+        safeStorage.setItem(GOOGLE_REDIRECT_FLAG, '1');
+        await signInWithRedirect(auth, provider);
+        return { success: false, redirecting: true };
+      }
       const { user: fbUser } = await signInWithPopup(auth, provider);
       this.currentUser = toCustomerUser(fbUser, await this.loadProfile(fbUser));
       this.notifyListeners();

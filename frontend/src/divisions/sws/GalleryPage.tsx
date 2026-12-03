@@ -13,7 +13,8 @@ import { ListingCard, ListingLayout, ListingSkeleton, buildCategories } from './
 export const GalleryPage: React.FC<{
   items: SWSGalleryItem[];
   syncCategoryToUrl?: boolean;
-}> = ({ items, syncCategoryToUrl = true }) => {
+  initialItemId?: string;
+}> = ({ items, syncCategoryToUrl = true, initialItemId }) => {
   const { isDivisionGalleryLoaded, divisionLoadErrors, loadDivisionData } = useFirestoreDataContext();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [shareToast, setShareToast] = useState<string | null>(null);
@@ -40,6 +41,12 @@ export const GalleryPage: React.FC<{
 
   const loading = items.length === 0 && !isDivisionGalleryLoaded('sws');
   const active = openIndex !== null ? filtered[openIndex] : null;
+
+  useEffect(() => {
+    if (!initialItemId) return;
+    const index = filtered.findIndex((item) => item.id === initialItemId);
+    if (index >= 0) setOpenIndex(index);
+  }, [filtered, initialItemId]);
 
   return (
     <>

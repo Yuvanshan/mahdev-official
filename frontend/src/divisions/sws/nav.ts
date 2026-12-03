@@ -1,23 +1,23 @@
 import { getDivisionSiteForHost, getDivisionSiteHref } from '../../config/divisionSites';
+import { galleryPath } from '../../config/itemSeo';
 
 /** In-site pages of the SWS site. Division hosts use clean public routes. */
-export type SwsPage = 'home' | 'explore' | 'services' | 'projects' | 'gallery' | 'reviews' | 'about' | 'faq' | 'contact' | 'rentals';
+export type SwsPage = 'home' | 'explore' | 'services' | 'gallery' | 'reviews' | 'about' | 'faq' | 'contact' | 'rentals';
 
 export const PAGE_LABELS: Record<SwsPage, string> = {
   home: 'Home',
   explore: 'Explore Events',
   services: 'Services',
-  projects: 'Projects',
   gallery: 'Gallery',
   reviews: 'Reviews',
   about: 'About SWS',
   faq: 'FAQ',
   contact: 'Contact',
-  rentals: 'Event Rentals',
+  rentals: 'Rentals',
 };
 
 /** Top-level nav order. */
-export const NAV_PAGES: SwsPage[] = ['home', 'services', 'projects', 'gallery', 'reviews', 'about', 'faq', 'contact'];
+export const NAV_PAGES: SwsPage[] = ['home', 'services', 'gallery', 'rentals', 'reviews', 'about', 'faq', 'contact'];
 
 /** Clean URLs on the SWS host; retain only legacy hash compatibility. */
 export const pageHref = (page: SwsPage) => {
@@ -39,18 +39,21 @@ export const swsSiteHref = (path: string) => {
 /** Reads the page from the current hash; anything else is the home page. */
 export function pageFromHash(hash: string): SwsPage {
   const cleanPathMatch = typeof window !== 'undefined'
-    ? /^\/(services|projects|gallery|reviews|rentals|about|faq|contact)\/?$/.exec(window.location.pathname)
+    ? /^\/(services|gallery|reviews|rentals|about|faq|contact)\/?$/.exec(window.location.pathname)
     : null;
   if (cleanPathMatch) return cleanPathMatch[1] as SwsPage;
   const match = /^#sws\/([a-z]+)$/.exec(hash);
-  const page = match?.[1] as SwsPage | undefined;
+  const hashPage = match?.[1];
+  if (hashPage === 'projects') return 'gallery';
+  const page = hashPage as SwsPage | undefined;
   return page && NAV_PAGES.includes(page) ? page : 'home';
 }
 
 /** Also supports shareable SWS gallery category paths while keeping legacy hash routes. */
 export function pageFromLocation(pathname: string, hash: string): SwsPage {
   if (/^\/(?:sws\/)?explore-events\/?$/i.test(pathname)) return 'explore';
-  const cleanPage = /^\/(?:sws\/)?(services|projects|gallery|reviews|rentals|about|faq|contact)(?:\/[^/]+)?\/?$/i.exec(pathname);
+  if (/^\/(?:sws\/)?projects(?:\/|$)/i.test(pathname)) return 'gallery';
+  const cleanPage = /^\/(?:sws\/)?(services|gallery|reviews|rentals|about|faq|contact)(?:\/[^/]+)?\/?$/i.exec(pathname);
   if (cleanPage) return cleanPage[1] as SwsPage;
   const hashMatch = /^#sws\/([a-z]+)$/.exec(hash);
   const hashPage = hashMatch?.[1] as SwsPage | undefined;
@@ -60,6 +63,7 @@ export function pageFromLocation(pathname: string, hash: string): SwsPage {
 }
 
 export function swsGalleryCategoryFromPath(pathname: string): string {
+  if (swsGalleryItemIdFromPath(pathname)) return '';
   const match = /^\/(?:sws\/)?gallery\/([^/]+)\/?$/i.exec(pathname);
   if (!match) return '';
   try {
@@ -79,11 +83,12 @@ export function swsGalleryCategoryHref(category?: string): string {
   return slug ? `${galleryPath}/${encodeURIComponent(slug)}` : galleryPath;
 }
 
-export function swsProjectHref(id: string): string {
-  return `${pageHref('projects')}/${encodeURIComponent(id)}`;
+export function swsGalleryItemHref(item: { id: string; title: string }): string {
+  const galleryItemPath = galleryPath(item.title, item.id).replace(/^\/gallery/, '');
+  return `${pageHref('gallery')}${galleryItemPath}`;
 }
 
-export function swsProjectIdFromPath(pathname: string): string {
+export function swsGalleryItemIdFromPath(pathname: string): string {
   const projectMatch = /^\/(?:sws\/)?projects\/([^/]+)\/?$/i.exec(pathname);
   const galleryMatch = /^\/(?:sws\/)?gallery\/([^/]+)\/?$/i.exec(pathname);
   const match = projectMatch || galleryMatch;

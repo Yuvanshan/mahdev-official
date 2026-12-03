@@ -256,7 +256,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
       {isOpen && (
     <motion.div
       key="sws-booking"
-      className="fixed inset-0 z-[1100] overflow-y-auto overscroll-contain bg-slate-950/20 backdrop-blur-[3px] flex items-center justify-center p-3 pt-[max(.75rem,env(safe-area-inset-top))] pb-[max(.75rem,env(safe-area-inset-bottom))] sm:p-6"
+      className="fixed inset-0 z-[1100] overflow-y-auto overscroll-contain bg-slate-950/35 backdrop-blur-md flex items-center justify-center p-3 pt-[max(.75rem,env(safe-area-inset-top))] pb-[max(.75rem,env(safe-area-inset-bottom))] sm:p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -398,7 +398,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     id="sws-event-type"
                     value={eventType}
                     onChange={(e) => setEventType(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)] focus:border-[var(--sws-maroon)]"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)] focus:border-[var(--sws-maroon)]"
                   >
                     <option value="Wedding">Wedding & Poruwa / Church Ceremony</option>
                     <option value="Engagement">Engagement & Ring Exchange</option>
@@ -453,7 +453,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                         setSelectedRentalId('');
                       }
                     }}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)] focus:border-[var(--sws-maroon)]"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)] focus:border-[var(--sws-maroon)]"
                   >
                     <optgroup label="Individual Core Services">
                       {services.map((s) => (
@@ -490,7 +490,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     type="date"
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   />
                 </div>
 
@@ -503,7 +503,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     type="date"
                     value={alternateDate}
                     onChange={(e) => setAlternateDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   />
                 </div>
 
@@ -515,7 +515,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     id="sws-guest-count"
                     value={guestCount}
                     onChange={(e) => setGuestCount(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   >
                     <option value="Not sure yet">Not sure yet</option>
                     <option value="Under 50 Guests">Under 50 Guests (Intimate)</option>
@@ -538,7 +538,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     value={venueLocation}
                     onChange={(e) => setVenueLocation(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   >
                     <option value="" disabled>Select an event city</option>
                     <option value="Trincomalee / Eastern Province">Trincomalee / Eastern Province</option>
@@ -569,6 +569,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
               <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Input
                   label="Your Full Name"
+                  className="h-11"
                   required
                   placeholder="Your name"
                   value={clientName}
@@ -577,6 +578,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                 <Input
                   label="Email Address"
                   type="email"
+                  className="h-11"
                   required
                   placeholder="you@example.com"
                   value={clientEmail}
@@ -593,7 +595,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     required
                     placeholder="075 092 8078"
                     value={clientPhone}
-                    className={phoneError ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''}
+                    className={`h-11 ${phoneError ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''}`}
                     aria-invalid={Boolean(phoneError)}
                     aria-describedby={phoneError ? 'sws-phone-error' : undefined}
                     onChange={(e) => {

@@ -7,12 +7,13 @@ import { useSwsHero } from './data';
 import { ServiceStack } from './ServiceStack';
 import { WhySection } from './WhySection';
 import { siteIdentity } from './site';
-import { pageHref, swsProjectHref } from './nav';
+import { pageHref, swsGalleryItemHref } from './nav';
 import { DivisionStatisticsSection } from '../../components/common/DivisionStatisticsSection';
 import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
 import { OptimizedImage } from '../../components/ui/OptimizedImage';
 import { SWSLocalSection } from '../../components/sws/SWSLocalSection';
 import { prefersReducedMotion } from './hooks';
+import { newestListedFirst } from '../../utils/listingOrder';
 
 export const HERO_IMAGE = '/assets/hero_landing_poster.webp';
 const SWS_HERO_VIDEOS = [
@@ -31,6 +32,7 @@ interface HomeProps {
 
 /** Home: event hero, why choose us, sticky service stack, fixed-background statement. */
 export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, onBookNow, afterHero }) => {
+  const recentGallery = newestListedFirst(gallery).slice(0, 3);
   const birthdayService = services.find((service) => /birthday/i.test(service.name));
   const birthdayImage = birthdayService?.imageUrl || birthdayService?.gallery[0];
   const statementImage = birthdayImage || services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
@@ -78,19 +80,19 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
       <DivisionStatisticsSection divisionId="sws" className="sws-container" />
       <WhySection services={services} />
       <ServiceStack services={services} onOpen={onOpenService} />
-      <section className="sws-home-projects">
+      <section className="sws-home-gallery">
         <div className="sws-container">
-          <div className="sws-home-projects__heading">
+          <div className="sws-home-gallery__heading">
             <div>
-              <p className="sws-eyebrow">Selected SWS work</p>
-              <h2 className="sws-h2">Completed Projects</h2>
+              <p className="sws-eyebrow">Recent SWS event photographs</p>
+              <h2 className="sws-h2">Recent Gallery</h2>
             </div>
-            <a href={pageHref('projects')}>View all projects</a>
+            <a href={pageHref('gallery')}>View SWS gallery</a>
           </div>
-          {gallery.length > 0 ? (
-            <div className="sws-home-projects__grid">
-              {gallery.slice(0, 3).map((item) => (
-                <a className="sws-home-project" href={swsProjectHref(item.id)} key={item.id}>
+          {recentGallery.length > 0 ? (
+            <div className="sws-home-gallery__grid">
+              {recentGallery.map((item) => (
+                <a className="sws-home-gallery-item" href={swsGalleryItemHref(item)} key={item.id}>
                   <OptimizedImage
                     src={item.imageUrl}
                     alt={item.imageAlt || `${item.title} — SWS Event Management`}
@@ -98,7 +100,7 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
                     decoding="async"
                     sizes="(max-width: 700px) 100vw, 33vw"
                   />
-                  <span className="sws-home-project__meta">
+                  <span className="sws-home-gallery-item__meta">
                     <strong>{item.title}</strong>
                     <span>{[item.category, item.location].filter(Boolean).join(' · ')}</span>
                   </span>
@@ -106,10 +108,9 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
               ))}
             </div>
           ) : (
-            <p className="sws-empty">SWS project examples will appear here when available.</p>
+            <p className="sws-empty">SWS gallery photographs will appear here when available.</p>
           )}
-          <div className="sws-home-projects__links">
-            <a href={pageHref('gallery')}>Browse the SWS gallery</a>
+          <div className="sws-home-gallery__links">
             <a href={pageHref('reviews')}>Read customer reviews</a>
           </div>
         </div>

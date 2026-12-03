@@ -1,13 +1,13 @@
 import React from 'react';
-import { BriefcaseBusiness, Camera, Home, Phone, Sparkles } from 'lucide-react';
+import { Camera, Home, Package, Phone, Sparkles } from 'lucide-react';
 import { pageHref, type SwsPage } from './nav';
 import { useSwsPage } from './hooks';
 
 const ITEMS: ReadonlyArray<{ page: SwsPage; label: string; icon: typeof Home }> = [
   { page: 'home', label: 'Home', icon: Home },
   { page: 'services', label: 'Services', icon: Sparkles },
-  { page: 'projects', label: 'Projects', icon: BriefcaseBusiness },
   { page: 'gallery', label: 'Gallery', icon: Camera },
+  { page: 'rentals', label: 'Rentals', icon: Package },
   { page: 'contact', label: 'Contact', icon: Phone },
 ];
 

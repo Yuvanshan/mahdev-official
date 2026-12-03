@@ -173,6 +173,26 @@
   background-color: var(--division-accent);
 }
 
+#root .account-page__hero-cta {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color 160ms ease;
+}
+
+#root .account-page__hero-cta:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
 #root .account-page__division-label {
   display: inline-flex;
   align-items: center;
@@ -992,7 +1012,7 @@
 #root .account-page--sws .account-page__hero {
   border: 1px solid rgba(201, 162, 75, 0.45);
   border-radius: 12px;
-  background: linear-gradient(120deg, #45090f, #6b0f1a) !important;
+  background: #6b0f1a !important;
   box-shadow: 0 24px 52px -36px rgba(69, 9, 15, 0.72);
 }
 
@@ -1000,6 +1020,10 @@
   border-color: rgba(201, 162, 75, 0.4);
   background: linear-gradient(120deg, #45090f, #6b0f1a) !important;
   color: #fffcf7 !important;
+}
+
+#root .account-page--sws .account-page__hero.account-page__dark-panel {
+  background: #6b0f1a !important;
 }
 
 #root .account-page--sws .account-page__dark-panel :is(h1, h2, h3, h4, p, li, span, small, a, button, strong, b, svg) {
@@ -1016,6 +1040,31 @@
 
 #root .account-page--sws .account-page__hero .account-page__division-label {
   color: #e4c77e !important;
+}
+
+#root .account-page--sws .account-page__hero .account-page__hero-accent {
+  color: #e4c77e !important;
+}
+
+#root .account-page--sws .account-page__hero-cta {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgba(228, 199, 126, 0.72);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fffcf7 !important;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+#root .account-page--sws .account-page__hero-cta:hover {
+  background: #e4c77e;
+  color: #45090f !important;
 }
 
 #root .account-page .account-page__dark-panel .account-page__explore-button {

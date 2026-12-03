@@ -4,41 +4,24 @@ import {
   Calendar,
   CreditCard,
   FileText,
-  ArrowRight,
-  ShieldCheck,
-  Building,
-  Sparkles,
-  Clock,
-  CheckCircle2,
-  ExternalLink,
   ChevronRight,
-  User,
-  Plus,
 } from 'lucide-react';
-import { CustomerUser } from '../../types/customer';
-import { Avatar } from '../../components/account/Avatar';
 import { Order } from '../../types/order';
 import { Booking } from '../../types/booking';
-import { PaymentTransaction } from '../../types/payment';
-import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { formatCurrency } from '../../utils/currency';
 
 interface AccountOverviewTabProps {
-  user: CustomerUser;
   orders: Order[];
   bookings: Booking[];
-  transactions: PaymentTransaction[];
   isSws?: boolean;
   onNavigate: (path: string) => void;
   onSelectTab: (tab: string) => void;
 }
 
 export const AccountOverviewTab: React.FC<AccountOverviewTabProps> = ({
-  user,
   orders,
   bookings,
-  transactions,
   isSws = false,
   onNavigate,
   onSelectTab,
@@ -55,64 +38,6 @@ export const AccountOverviewTab: React.FC<AccountOverviewTabProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="account-page__dark-panel p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white relative overflow-hidden shadow-xl">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <Avatar
-              name={user.fullName}
-              email={user.email}
-              src={user.avatarUrl}
-              className="w-16 h-16 rounded-2xl border-2 border-white/20 shadow-md"
-              textClassName="font-display text-xl"
-            />
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="font-display text-xl font-bold text-white">
-                  Welcome back, {user.fullName}
-                </h2>
-                {user.corporateTier && (
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                    {user.corporateTier}
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-slate-300">
-                {user.company ? `${user.company} • ` : ''}
-                {user.email} • Customer ID: <span className="font-mono text-blue-300">{user.customerCode || user.id}</span>
-              </p>
-              <p className="text-[11px] text-slate-400">
-                Member since {new Date(user.createdAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2.5 shrink-0">
-            {!isSws && (
-              <Button
-                variant="electric"
-                size="sm"
-                onClick={() => onNavigate('/mart')}
-                leftIcon={<ShoppingBag className="w-3.5 h-3.5" />}
-                className="text-xs font-bold"
-              >
-                Shop Mahdev Mart
-              </Button>
-            )}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => onNavigate(isSws ? '/services' : '/book')}
-              leftIcon={<Plus className="w-3.5 h-3.5" />}
-              className="account-page__explore-button text-xs font-bold"
-            >
-              {isSws ? 'Explore event services' : 'Book Service'}
-            </Button>
-          </div>
-        </div>
-      </div>
-
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <button

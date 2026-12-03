@@ -106,10 +106,12 @@ export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNa
           ].map((tab) => (
             <button
               key={tab.id}
+              type="button"
+              aria-pressed={filterStatus === tab.id}
               onClick={() => setFilterStatus(tab.id)}
               className={`px-3.5 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all cursor-pointer ${
                 filterStatus === tab.id
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-blue-600 !text-white shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >

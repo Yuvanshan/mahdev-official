@@ -7,7 +7,7 @@ import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { DivisionFilterBar, DivisionFilterEmptyState, useDivisionFilteredItems } from '../../components/common/DivisionFilter';
 import { ListingCard, ListingLayout, ListingSkeleton, buildCategories } from './Listing';
 import { getDivisionWhatsAppUrl } from '../../utils/whatsapp';
-import { swsProjectHref } from './nav';
+import { swsGalleryItemHref } from './nav';
 
 interface ServicesPageProps {
   services: SWSService[];
@@ -83,8 +83,8 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ services, gallery, o
                   </ul>
                 )}
                 {relatedProject && (
-                  <a className="sws-service-listing-card__project" href={swsProjectHref(relatedProject.id)}>
-                    Related project: {relatedProject.title}
+                  <a className="sws-service-listing-card__gallery" href={swsGalleryItemHref(relatedProject)}>
+                    Related gallery photo: {relatedProject.title}
                   </a>
                 )}
                 <div className="sws-service-listing-card__actions">

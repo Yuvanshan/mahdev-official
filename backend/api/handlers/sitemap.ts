@@ -84,7 +84,6 @@ const SWS_STATIC_PUBLIC_PATHS = new Set([
   '/services',
   '/gallery',
   '/explore-events',
-  '/projects',
   '/reviews',
   '/rentals',
   '/about',
@@ -274,7 +273,7 @@ function isSwsPublicSitemapUrl(url: URL): boolean {
     if (path !== '/gallery' || !url.searchParams.has('category')) return true;
     return Boolean(getSwsGalleryCategory(url.searchParams.get('category') || ''));
   }
-  return /^\/(?:services|projects|gallery)\/[^/]+$/.test(path);
+  return /^\/(?:services|gallery)\/[^/]+$/.test(path);
 }
 
 function recordsToEntries(
@@ -486,7 +485,7 @@ export function buildSitemapXml(
       origin,
       true,
     ),
-    ...recordsToEntries(
+    ...(hostDivision === 'sws' ? [] : recordsToEntries(
       (hostDivision ? content.portfolio.filter((document) => isDivisionRecord(document, hostDivision)) : content.portfolio).filter(({ data }) =>
         data.isPublished === true || data.status === 'published' || data.status === 'active'
       ),
@@ -496,15 +495,7 @@ export function buildSitemapXml(
       },
       origin,
       true,
-    ),
-    ...(isSwsOrigin
-      ? recordsToEntries(
-          publicGalleryDocuments,
-          ({ id }) => `/projects/${encodeURIComponent(id)}`,
-          origin,
-          true,
-        )
-      : []),
+    )),
   ];
 
   for (const [path, item] of dynamicEntries) {

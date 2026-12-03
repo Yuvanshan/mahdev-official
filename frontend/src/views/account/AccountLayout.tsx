@@ -279,57 +279,89 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
             animate={reduceMotion ? undefined : { scale: [1, 1.08, 1] }}
             transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
           />
-          <div className="relative flex items-center gap-4">
-            <Avatar
-              name={user.fullName}
-              email={user.email}
-              src={user.avatarUrl}
-              className="h-14 w-14 rounded-2xl ring-4 ring-white/15 sm:h-16 sm:w-16"
-              textClassName="font-display text-xl"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-blue-200">{greeting}{firstName ? ',' : ''}</p>
-              <h1 className="truncate font-display text-xl font-bold sm:text-2xl">{firstName || 'Welcome'}</h1>
-              {divisionBrand && (
-                <span className="account-page__division-label">
-                  <img src={divisionBrand.logoPath} alt="" />
-                  {divisionBrand.shortName} account
-                </span>
-              )}
-              <p className="truncate text-xs text-blue-100/80">{user.email}</p>
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              <Avatar
+                name={user.fullName}
+                email={user.email}
+                src={user.avatarUrl}
+                className="h-14 w-14 rounded-2xl ring-4 ring-white/15 sm:h-16 sm:w-16"
+                textClassName="font-display text-xl"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="account-page__hero-accent text-xs font-medium">{greeting}{firstName ? ',' : ''}</p>
+                <div className="flex min-w-0 items-center gap-2">
+                  <h1 className="truncate font-display text-xl font-bold sm:text-2xl">{firstName || 'Welcome'}</h1>
+                  {user.corporateTier && (
+                    <span className="account-page__hero-accent shrink-0 rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] font-mono font-bold">
+                      {user.corporateTier}
+                    </span>
+                  )}
+                </div>
+                {divisionBrand && (
+                  <span className="account-page__division-label">
+                    <img src={divisionBrand.logoPath} alt="" />
+                    {divisionBrand.shortName} account
+                  </span>
+                )}
+                <p className="truncate text-xs text-white/85">
+                  {user.company ? `${user.company} · ` : ''}{user.email}
+                </p>
+                <p className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-white/80">
+                  <span><span className="account-page__hero-accent">Customer ID:</span> {user.customerCode || user.id}</span>
+                  <span><span className="account-page__hero-accent">Member since:</span> {new Date(user.createdAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</span>
+                </p>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => handleTabChange('profile')}
-              className="hidden items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 text-left text-white ring-1 ring-white/15 transition hover:bg-white/15 sm:flex"
-            >
-              <ProgressRing percent={completion.percent} size={48} stroke={5} />
-              <span className="text-xs">
-                <span className="block font-semibold">Profile</span>
-                <span className="block text-blue-100/80">{completion.percent === 100 ? 'Complete' : 'Complete it'}</span>
+
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+              {divisionId !== 'sws' && (
+                <button type="button" onClick={() => onNavigate('/mart')} className="account-page__hero-cta">
+                  <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+                  Shop Mahdev Mart
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onNavigate(divisionId === 'sws' ? '/services' : '/book')}
+                className="account-page__hero-cta"
+              >
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                {divisionId === 'sws' ? 'Explore event services' : 'Book Service'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTabChange('profile')}
+                className="hidden items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 text-left text-white ring-1 ring-white/15 transition hover:bg-white/15 sm:flex"
+              >
+                <ProgressRing percent={completion.percent} size={42} stroke={5} className="account-page__hero-accent" />
+                <span className="account-page__hero-accent text-xs">
+                  <span className="block font-semibold">Profile</span>
+                  <span className="block">{completion.percent === 100 ? 'Complete' : 'Complete it'}</span>
+                </span>
+              </button>
+              <span className="hidden text-right text-[11px] leading-tight text-white/80 md:block" aria-live="polite">
+                {isRefreshing ? 'Updating…' : loadedAt ? `Updated ${formatAge(loadedAt)}` : ''}
               </span>
-            </button>
-            <span className="hidden text-right text-[11px] leading-tight text-blue-100/80 md:block" aria-live="polite">
-              {isRefreshing ? 'Updating…' : loadedAt ? `Updated ${formatAge(loadedAt)}` : ''}
-            </span>
-            <button
-              type="button"
-              onClick={() => void refreshAccountData(true)}
-              disabled={isRefreshing}
-              className="rounded-xl p-2.5 text-blue-100 ring-1 ring-white/15 transition hover:bg-white/10 disabled:opacity-60"
-              aria-label="Refresh orders and bookings"
-              title="Refresh"
-            >
-              <RefreshCw className={`h-5 w-5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-xl p-2.5 text-blue-100 ring-1 ring-white/15 transition hover:bg-white/10 lg:hidden"
-              aria-label="Sign out"
-            >
-              <LogOut className="h-5 w-5" />
-            </button>
+              <button
+                type="button"
+                onClick={() => void refreshAccountData(true)}
+                disabled={isRefreshing}
+                className="rounded-xl p-2.5 text-[#E4C77E] ring-1 ring-white/15 transition hover:bg-white/10 disabled:opacity-60"
+                aria-label="Refresh orders and bookings"
+                title="Refresh"
+              >
+                <RefreshCw className={`h-5 w-5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-xl p-2.5 text-[#E4C77E] ring-1 ring-white/15 transition hover:bg-white/10 lg:hidden"
+                aria-label="Sign out"
+              >
+                <LogOut className="h-5 w-5" />
+              </button>
+            </div>
           </div>
         </motion.header>
 
@@ -352,7 +384,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                   onClick={() => handleTabChange(item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold transition-colors ${
-                    isActive ? 'text-white' : 'text-slate-600 active:bg-slate-100'
+                    isActive ? '!text-white' : 'text-slate-600 active:bg-slate-100'
                   }`}
                 >
                   {isActive && (
@@ -362,7 +394,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                     />
                   )}
-                  <span className="relative flex items-center gap-1.5">
+                  <span className="relative z-10 flex items-center gap-1.5">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     {item.label}
                     {badge(item, isActive)}
@@ -387,7 +419,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                     onClick={() => handleTabChange(item.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className={`relative flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
-                      isActive ? 'text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      isActive ? '!text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }`}
                   >
                     {isActive && (
@@ -397,11 +429,11 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                         transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       />
                     )}
-                    <span className="relative flex items-center gap-2.5">
+                    <span className="relative z-10 flex items-center gap-2.5">
                       <Icon className={`h-4 w-4 ${isActive ? 'text-white' : 'text-slate-400'}`} aria-hidden="true" />
                       {item.label}
                     </span>
-                    <span className="relative">{badge(item, isActive)}</span>
+                    <span className="relative z-10">{badge(item, isActive)}</span>
                   </button>
                 );
               })}
@@ -453,10 +485,8 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                 <>
                 {activeTab === 'overview' && (
                   <AccountOverviewTab
-                    user={user}
                     orders={orders}
                     bookings={bookings}
-                    transactions={transactions}
                     isSws={divisionId === 'sws'}
                     onNavigate={onNavigate}
                     onSelectTab={handleTabChange}
