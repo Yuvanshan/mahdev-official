@@ -6,6 +6,28 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/sws",
+      "destination": "/",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ]
+    },
+    {
+      "source": "/sws/:path*",
+      "destination": "/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ]
+    },
+    {
       "source": "/:alias(sws-event-management|sws-events|sws-event|event-management|events-management|events|decorations|decor)",
       "destination": "/sws",
       "permanent": true

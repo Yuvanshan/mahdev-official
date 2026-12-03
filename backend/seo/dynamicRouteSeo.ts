@@ -101,7 +101,13 @@ function imageStructuredData(
   }];
 }
 
-function toRouteSeo(seo: ItemSeo, intro: string, record: Record<string, unknown>): RouteSeo {
+function toRouteSeo(
+  seo: ItemSeo,
+  intro: string,
+  record: Record<string, unknown>,
+  credit = SITE_NAME,
+  origin = CANONICAL_SITE_ORIGIN,
+): RouteSeo {
   return {
     path: seo.path,
     title: seo.title,
@@ -109,7 +115,7 @@ function toRouteSeo(seo: ItemSeo, intro: string, record: Record<string, unknown>
     heading: seo.heading,
     intro,
     ogImage: seo.image,
-    structuredData: imageStructuredData(seo, record),
+    structuredData: imageStructuredData(seo, record, credit, origin),
   };
 }
 
@@ -261,7 +267,36 @@ export async function resolveDynamicRouteSeo(
       heading: name,
       image: typeof record.data.imageUrl === 'string' ? record.data.imageUrl : undefined,
     };
-    return toRouteSeo(seo, seo.description, record.data);
+    const serviceUrl = new URL(seo.path, SWS_BUSINESS.url).href;
+    const swsOrigin = new URL(SWS_BUSINESS.url).origin;
+    return {
+      ...toRouteSeo(seo, seo.description, record.data, SWS_BUSINESS.name, swsOrigin),
+      structuredData: [
+        ...imageStructuredData(seo, record.data, SWS_BUSINESS.name, swsOrigin),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name,
+          description: seo.description,
+          url: serviceUrl,
+          provider: { '@id': `${swsOrigin}/#organization` },
+          areaServed: [
+            { '@type': 'City', name: 'Trincomalee' },
+            { '@type': 'City', name: 'Colombo' },
+            { '@type': 'Country', name: 'Sri Lanka' },
+          ],
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: SWS_BUSINESS.name, item: swsOrigin },
+            { '@type': 'ListItem', position: 2, name: 'Services', item: `${swsOrigin}/services` },
+            { '@type': 'ListItem', position: 3, name, item: serviceUrl },
+          ],
+        },
+      ],
+    };
   }
 
   if (!rest.length && key && (segment === 'services' || segment === 'service') && key !== 'category') {

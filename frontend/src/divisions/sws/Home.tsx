@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { SWSGalleryItem, SWSService } from '../../data/swsData';
 import { SWS_PRIMARY_HEADING, SWS_SERVICE_AREA_SUMMARY } from '../../data/swsLocalSeo';
 import { HeroVideoBackground } from '../../components/common/HeroVideoBackground';
@@ -15,7 +15,10 @@ import { SWSLocalSection } from '../../components/sws/SWSLocalSection';
 import { prefersReducedMotion } from './hooks';
 
 export const HERO_IMAGE = '/assets/hero_landing_poster.webp';
-const DEFAULT_HERO_VIDEO = '/assets/hero_landing.mp4?v=4';
+const SWS_HERO_VIDEOS = [
+  { src: '/assets/hero_main.mp4?v=3', poster: '/assets/hero_main_poster.webp' },
+  { src: '/assets/hero_landing.mp4?v=4', poster: '/assets/hero_landing_poster.webp' },
+] as const;
 
 interface HomeProps {
   services: SWSService[];
@@ -33,15 +36,23 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
   const statementImage = birthdayImage || services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
   const hero = useSwsHero();
   const heroImage = birthdayImage || hero.imageUrl || HERO_IMAGE;
-  const heroVideo = DEFAULT_HERO_VIDEO;
+  const [heroVideoIndex, setHeroVideoIndex] = useState(0);
+  const heroVideo = SWS_HERO_VIDEOS[heroVideoIndex];
 
   return (
     <>
       <section className="sws-hero">
         <div className="sws-hero__bg" aria-hidden="true">
-          {heroVideo
-            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="SWS Event Management" overlayGradient="none" disableOnMobile />
-            : <OptimizedImage src={heroImage} alt="" fetchPriority="high" loading="eager" decoding="async" sizes="100vw" />}
+          <HeroVideoBackground
+            key={heroVideo.src}
+            videoUrl={heroVideo.src}
+            posterImageUrl={heroVideo.poster || heroImage}
+            title="SWS Event Management"
+            overlayGradient="none"
+            disableOnMobile
+            loop={false}
+            onVideoEnded={() => setHeroVideoIndex((current) => (current + 1) % SWS_HERO_VIDEOS.length)}
+          />
         </div>
         <div className="sws-container sws-hero__wrap">
           <Aos variant="fade-down" duration={450} className="sws-hero__text">

@@ -15,7 +15,7 @@ import {
   getDivisionSiteForHost,
 } from '../../../shared/config/divisionSites.js';
 import { SWS_LANDING_PAGES } from '../../../shared/data/swsLandingPages.js';
-import { SWS_GALLERY_CATEGORIES } from '../../../shared/data/swsGalleryCategories.js';
+import { getSwsGalleryCategory, SWS_GALLERY_CATEGORIES } from '../../../shared/data/swsGalleryCategories.js';
 import { getRequestSiteOrigin } from '../../seo/requestOrigin.js';
 
 const STATIC_PUBLIC_PATHS = [
@@ -79,6 +79,24 @@ const PRIVATE_PATH_PREFIXES = [
   '/api',
 ];
 const MAX_PUBLIC_CONTENT_ROWS = 10000;
+const SWS_STATIC_PUBLIC_PATHS = new Set([
+  '/',
+  '/services',
+  '/gallery',
+  '/explore-events',
+  '/projects',
+  '/reviews',
+  '/rentals',
+  '/about',
+  '/contact',
+  '/faq',
+  '/privacy-policy',
+  '/terms-and-conditions',
+  '/refund-policy',
+  '/shipping-policy',
+  '/cookie-policy',
+  ...SWS_LANDING_PAGES.map(({ slug }) => `/${slug}`),
+]);
 
 function isPublicPath(path: string): boolean {
   return !PRIVATE_PATH_PREFIXES.some(
@@ -250,6 +268,15 @@ function entry(
   return `  <url><loc>${location}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${imageTags}</url>`;
 }
 
+function isSwsPublicSitemapUrl(url: URL): boolean {
+  const path = url.pathname;
+  if (SWS_STATIC_PUBLIC_PATHS.has(path)) {
+    if (path !== '/gallery' || !url.searchParams.has('category')) return true;
+    return Boolean(getSwsGalleryCategory(url.searchParams.get('category') || ''));
+  }
+  return /^\/(?:services|projects|gallery)\/[^/]+$/.test(path);
+}
+
 function recordsToEntries(
   documents: TursoDocument[],
   pathForDocument: (document: TursoDocument) => string | null,
@@ -364,7 +391,7 @@ export function buildSitemapXml(
       .map((path) => [
         path,
         entry(path, origin, null, [
-          ...(path === '/' ? sharedImages : []),
+          ...(path === '/' && !isSwsOrigin ? sharedImages : []),
           ...(defaultDivisionImages.get(path) || []),
           // The /sws city pages share the SWS share image, so it is listed for image search.
           ...(path.startsWith('/sws/') ? [`${origin}/assets/og/og-sws.jpg`] : []),
@@ -509,15 +536,16 @@ export function scopeSitemapXmlToOrigin(xml: string, origin: string): string {
         const divisionPrefix = `/${hostDivision}`;
         const otherDivisionPrefix = /^\/(sws|u1|it|travels|mart|divisions)(?:\/|$)/;
         if (otherDivisionPrefix.test(originalUrl.pathname) && !originalUrl.pathname.startsWith(divisionPrefix)) continue;
+        const scopedUrl = new URL(originalUrl);
         if (originalUrl.pathname === divisionPrefix) {
-          location = escapeXml(`${allowedOrigin}/`);
+          scopedUrl.pathname = '/';
         } else if (originalUrl.pathname.startsWith(`${divisionPrefix}/`)) {
-          location = escapeXml(`${allowedOrigin}${originalUrl.pathname.slice(divisionPrefix.length)}`);
+          scopedUrl.pathname = originalUrl.pathname.slice(divisionPrefix.length);
         } else if (/^\/(divisions|blog|careers|products|track-order|account|checkout|cart|wishlist)(?:\/|$)/.test(originalUrl.pathname)) {
           continue;
-        } else {
-          location = escapeXml(originalUrl.href.replace(/\/$/, '') || `${allowedOrigin}/`);
         }
+        if (hostDivision === 'sws' && !isSwsPublicSitemapUrl(scopedUrl)) continue;
+        location = escapeXml(scopedUrl.href.replace(/\/$/, '') || `${allowedOrigin}/`);
         scopedEntry = urlEntry.replace(/<loc>.*?<\/loc>/, `<loc>${location}</loc>`);
       }
     } catch {

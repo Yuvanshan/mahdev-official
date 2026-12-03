@@ -69,12 +69,19 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
     return `<a href="${escapeHtml(url)}" rel="me noopener">${label}</a>`;
   }).join(' · ');
   const url = escapeHtml(getCanonicalPublicUrl(canonicalPath, canonicalOrigin));
+  const canonicalPageUrl = getCanonicalPublicUrl(canonicalPath, canonicalOrigin);
   const title = escapeHtml(route.title);
   const description = escapeHtml(route.preserveDescription ? route.description : withServiceArea(route.description));
   let html = baseHtml;
   if (divisionId) {
     const divisionFavicon = escapeHtml(DIVISION_SITE_BRANDING[divisionId].faviconPath);
     html = html.replace(/(rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*href=")[^"]+("[^>]*\/>)/g, `$1${divisionFavicon}$2`);
+    html = replaceTag(
+      html,
+      /<meta name="author" content="[^"]*" \/>/,
+      `<meta name="author" content="${escapeHtml(DIVISION_SITE_BRANDING[divisionId].name)}" />`,
+      'author'
+    );
     html = html.replace(
       /(<link rel="alternate" hreflang="(?:en-LK|x-default)" href=")[^"]+(" \/>)/g,
       `$1${url}$2`,
@@ -105,8 +112,12 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
       '@id': `${canonicalOrigin}/#website`,
       url: `${canonicalOrigin}/`,
       name: DIVISION_SITE_BRANDING[divisionId].name,
-      alternateName: [DIVISION_SITE_BRANDING[divisionId].legalName],
-      publisher: { '@id': `${CANONICAL_SITE_ORIGIN}/#organization` },
+      alternateName: divisionId === 'sws'
+        ? ['SWS Events']
+        : [DIVISION_SITE_BRANDING[divisionId].legalName],
+      publisher: {
+        '@id': `${divisionId === 'sws' ? canonicalOrigin : CANONICAL_SITE_ORIGIN}/#organization`,
+      },
       inLanguage: 'en-LK',
     };
     const graph = divisionId === 'sws'
@@ -115,9 +126,15 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
           {
             '@context': 'https://schema.org',
             '@type': 'Organization',
-            '@id': `${CANONICAL_SITE_ORIGIN}/#organization`,
-            name: SWS_BUSINESS.parentName,
-            url: CANONICAL_SITE_ORIGIN,
+            '@id': `${canonicalOrigin}/#organization`,
+            name: SWS_BUSINESS.name,
+            alternateName: ['SWS Events'],
+            url: canonicalOrigin,
+            logo: `${canonicalOrigin}/assets/images/sws_logo.jpeg`,
+            description: DIVISION_SITE_BRANDING.sws.description,
+            telephone: SWS_BUSINESS.phoneInternational,
+            sameAs: [...SWS_BUSINESS.sameAs],
+            parentOrganization: { '@id': `${CANONICAL_SITE_ORIGIN}/#organization` },
             department: [
               { '@id': `${SWS_BUSINESS.url}#trincomalee` },
               { '@id': `${SWS_BUSINESS.url}#colombo` },
@@ -161,7 +178,20 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
   );
   if (route.structuredData?.length) {
     // JSON-LD is data, not script code: escape "<" so content can never close the tag.
-    const pageData = JSON.stringify(route.structuredData).replace(/</g, '\\u003c');
+    const pageStructuredData = divisionId === 'sws'
+      ? route.structuredData.map((schema) => schema['@type'] === 'BreadcrumbList'
+        ? {
+            ...schema,
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: SWS_BUSINESS.name, item: `${canonicalOrigin}/` },
+              ...(canonicalPath === '/'
+                ? []
+                : [{ '@type': 'ListItem', position: 2, name: route.heading, item: canonicalPageUrl }]),
+            ],
+          }
+        : schema)
+      : route.structuredData;
+    const pageData = JSON.stringify(pageStructuredData).replace(/</g, '\\u003c');
     const pageScript = `    <script id="mahdev-page-json-ld" data-canonical="${url}" type="application/ld+json">${pageData}</script>`;
     html = replaceTag(html, /<\/head>/, `${pageScript}\n  </head>`, '</head>');
   }

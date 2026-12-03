@@ -17,6 +17,7 @@ import { withServiceArea } from '../../config/itemSeo';
 import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
 import { getDivisionFavicon, setFavicon } from '../../utils/divisionFavicon';
 import { getSwsGalleryCategory } from '../../../../shared/data/swsGalleryCategories';
+import { SWS_BUSINESS } from '../../../../shared/data/swsLocalSeo';
 
 const SEO_CACHE_KEY = 'mahdev_cached_seo_configs';
 const SEO_ORIGIN = CANONICAL_SITE_ORIGIN;
@@ -360,7 +361,25 @@ export const SEOHead: React.FC<SEOMetaData> = ({
       document.head.appendChild(scriptTag);
     }
 
-    const organizationSchema = {
+    const organizationSchema = pathDivision === 'sws'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          '@id': `${activeSiteOrigin}/#organization`,
+          name: SWS_BUSINESS.name,
+          alternateName: ['SWS Events'],
+          url: activeSiteOrigin,
+          logo: `${activeSiteOrigin}/assets/images/sws_logo.jpeg`,
+          description: DIVISION_SITE_BRANDING.sws.description,
+          telephone: SWS_BUSINESS.phoneInternational,
+          sameAs: [...SWS_BUSINESS.sameAs],
+          parentOrganization: { '@id': `${SEO_ORIGIN}/#organization` },
+          department: [
+            { '@id': `${SWS_BUSINESS.url}#trincomalee` },
+            { '@id': `${SWS_BUSINESS.url}#colombo` },
+          ],
+        }
+      : {
       '@context': 'https://schema.org',
       // Same type as the static Organization data in index.html (same @id).
       '@type': 'Organization',
@@ -409,7 +428,9 @@ export const SEOHead: React.FC<SEOMetaData> = ({
       url: `${activeSiteOrigin}/`,
       name: pathDivision ? DIVISION_SITE_BRANDING[pathDivision].name : SITE_NAME,
       alternateName: pathDivision ? [DIVISION_SITE_BRANDING[pathDivision].legalName] : SITE_ALTERNATE_NAMES,
-      publisher: { '@id': `${SEO_ORIGIN}/#organization` },
+      publisher: {
+        '@id': `${pathDivision === 'sws' ? activeSiteOrigin : SEO_ORIGIN}/#organization`,
+      },
       inLanguage: 'en-LK',
     };
 

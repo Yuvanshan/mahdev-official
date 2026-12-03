@@ -12,8 +12,10 @@ interface HeroVideoBackgroundProps {
   overlayGradient?: 'default' | 'electric' | 'subtle' | 'minimal' | 'none';
   className?: string;
   onVideoReady?: () => void;
+  onVideoEnded?: () => void;
   enableAutomaticAudio?: boolean;
   disableOnMobile?: boolean;
+  loop?: boolean;
 }
 
 // Global safety guard ensuring onVideoReady identifier is never undefined across browser contexts or iframe messages
@@ -47,8 +49,10 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
   overlayGradient = 'default',
   className = '',
   onVideoReady,
+  onVideoEnded,
   enableAutomaticAudio = false,
   disableOnMobile = true,
+  loop = true,
 }) => {
   const [videoFailed, setVideoFailed] = useState(false);
   const [isVideoReady, setIsVideoReady] = useState(false);
@@ -266,7 +270,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
           // enableAutomaticAudio is on, HeroVideoControls adds sound afterwards.
           autoPlay
           poster={fallbackImage || undefined}
-          loop
+          loop={loop}
           muted
           playsInline
           // Background loop: stops Safari offering "Video Viewer" / AirPlay for it.
@@ -280,6 +284,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
           onPlaying={() => {
             handleVideoReady();
           }}
+          onEnded={onVideoEnded}
           onLoadedData={handleVideoReady}
           onTimeUpdate={(e) => {
             if (e.currentTarget.currentTime > 0) {
