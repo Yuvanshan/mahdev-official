@@ -1,6 +1,7 @@
 import React from 'react';
 import type { SWSService } from '../../data/swsData';
 import { getSwsImageAlt } from '../../data/swsLocalSeo';
+import { optimizedImageSrcSet, optimizedImageUrl } from '../../utils/optimizedImage';
 
 const FEATURES = [
   { title: 'Made for your moment', text: 'Every setup is shaped around your style, traditions, and venue.' },
@@ -29,6 +30,11 @@ const GoldDots: React.FC = () => (
 );
 
 const imageOf = (service: SWSService) => service.imageUrl || service.gallery[0] || '';
+// Photos are uploaded at full size; serve resized AVIF/WebP instead (2-3 MB each otherwise).
+const imageProps = (service: SWSService, width: 640 | 1080) => {
+  const src = imageOf(service);
+  return { src: optimizedImageUrl(src, width), srcSet: optimizedImageSrcSet(src) };
+};
 
 /** "Why choose us": lead copy and a square photo on the left, wide photo and four points on the right. */
 export const WhySection: React.FC<{ services: SWSService[] }> = ({ services }) => {
@@ -41,14 +47,14 @@ export const WhySection: React.FC<{ services: SWSService[] }> = ({ services }) =
             <h2 className="sws-h2 sws-gradient-text">Thoughtful details. Beautifully brought together.</h2>
             <p><strong>Because your celebration deserves more than just decoration — it deserves perfection.</strong> {INTRO}</p>
             {second && (
-              <img className="sws-why__square" src={imageOf(second)} alt={getSwsImageAlt(second.name, second.tagline)} loading="lazy" decoding="async" width={400} height={400} />
+              <img className="sws-why__square" {...imageProps(second, 640)} sizes="(max-width: 640px) 90vw, 400px" alt={getSwsImageAlt(second.name, second.tagline)} loading="lazy" decoding="async" width={400} height={400} />
             )}
             <GoldDots />
           </div>
           <div className="sws-why__right">
             <SwirlArrow />
             {first && (
-              <img className="sws-why__wide" src={imageOf(first)} alt={getSwsImageAlt(first.name, first.tagline)} loading="lazy" decoding="async" width={746} height={280} />
+              <img className="sws-why__wide" {...imageProps(first, 1080)} sizes="(max-width: 1024px) 90vw, 746px" alt={getSwsImageAlt(first.name, first.tagline)} loading="lazy" decoding="async" width={746} height={280} />
             )}
             <div className="sws-why__feature-panel">
               <ul className="sws-why__features">

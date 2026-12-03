@@ -5,6 +5,7 @@ import { SEOHead } from '../components/layout/SEOHead';
 import { SectionContainer } from '../components/ui/SectionContainer';
 import { useFirestoreDataContext } from '../context/FirestoreDataContext';
 import { DIVISIONS } from '../config/divisions';
+import { getDivisionSiteForHost } from '../config/divisionSites';
 import { firestoreServicesService } from '../services/firestore/services';
 import { analyticsService } from '../services/analyticsService';
 import { FirestoreService } from '../types/firestore';
@@ -220,7 +221,7 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({ slug, onNa
             {division?.route && (
               <p className="mt-6 border-t border-slate-100 pt-5 text-sm text-slate-600">
                 Part of{' '}
-                <a className="font-semibold text-blue-700 hover:underline" href={division.route}>
+                <a className="font-semibold text-blue-700 hover:underline" href={getDivisionSiteForHost(window.location.hostname) === divisionId ? '/' : division.route}>
                   {divisionName}
                 </a>
                 {' '}services in Sri Lanka.

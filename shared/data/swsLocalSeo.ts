@@ -185,7 +185,7 @@ export const SWS_FAQS = [
   },
   {
     question: 'How do I book or get a quotation from SWS Event Management?',
-    answer: 'Call or WhatsApp 075 092 8078 or 076 898 8970. Share your event type, date, venue and reference images so our team can discuss availability and a tailored quotation.',
+    answer: 'Call or WhatsApp 075 092 8078. Share your event type, date, venue and reference images so our team can discuss availability and a tailored quotation.',
   },
 ] as const;
 

@@ -5,7 +5,8 @@ import { preferSavedAlt } from '../../config/imageAlt';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { ServiceDetailsModal, wrapIndex } from '../../components/services/ServiceDetailsModal';
 import { getStartingPriceDetails } from '../../components/common/StartingPriceTag';
-import { DivisionFilterBar, DivisionFilterEmptyState, useDivisionFilteredItems } from '../../components/common/DivisionFilter';
+import { DivisionFilterBar, DivisionFilterEmptyState, useDivisionFilter, useDivisionFilteredItems } from '../../components/common/DivisionFilter';
+import { getSwsGalleryCategory } from '../../../../shared/data/swsGalleryCategories';
 import { shareMediaAsset } from '../../utils/mediaShare';
 import { ListingCard, ListingLayout, ListingSkeleton, buildCategories } from './Listing';
 
@@ -37,6 +38,10 @@ export const GalleryPage: React.FC<{
     text: [item.location, item.year, item.description, ...item.tags].join(' '),
   }));
 
+  // H1 matches the crawlable heading: "SWS Event Gallery", or the category's own heading.
+  const activeCategory = useDivisionFilter()?.filter.category;
+  const heading = (activeCategory && activeCategory !== 'all' && getSwsGalleryCategory(activeCategory)?.title.replace(/ \| SWS Event Management$/, '')) || 'SWS Event Gallery';
+
   const categories = useMemo(() => buildCategories(items.map((i) => ({ category: i.category, image: i.imageUrl }))), [items]);
 
   const loading = items.length === 0 && !isDivisionGalleryLoaded('sws');
@@ -51,7 +56,7 @@ export const GalleryPage: React.FC<{
   return (
     <>
       <ListingLayout
-        title="Gallery"
+        title={heading}
         crumb="Gallery"
         categories={categories}
         syncGalleryCategoryUrl={syncCategoryToUrl}

@@ -45,6 +45,8 @@ import { DivisionUtilityChrome } from './components/common/DivisionUtilityChrome
 import { SWSBottomNavigation } from './divisions/sws/SWSBottomNavigation';
 import { SWSUtilityChrome } from './divisions/sws/SWSUtilityChrome';
 import { getSwsLandingPage } from './data/swsLandingPages';
+import { isSwsHostRoute } from './config/divisionRoutes';
+import { SWSNotFound } from './divisions/sws/NotFound';
 
 const CHUNK_RECOVERY_KEY = 'mahdev:chunk-load-recovery';
 
@@ -826,6 +828,10 @@ function AppContent() {
       }
     }
 
+    if (hostDivisionSite === 'sws' && !isSwsHostRoute(normalizedPath)) {
+      return <SWSNotFound />;
+    }
+
     if (hostDivisionSite === 'sws') {
       const swsUtilityRoutes = ['/services', '/projects', '/gallery', '/reviews', '/rentals', '/about', '/faq', '/contact', '/explore-events'];
       const swsLandingSlug = normalizedPath.split('/').filter(Boolean).pop() || '';
@@ -1570,10 +1576,12 @@ function AppContent() {
       : undefined);
 
   // SWS owns its chrome on clean division-host routes as well as /sws routes on the group domain.
+  const isSwsLandingRoute = hostDivisionSite === 'sws' && /^\/[^/]+$/.test(normalizedPath) && Boolean(getSwsLandingPage(normalizedPath.slice(1)));
   const ownsSwsChrome = activeDivisionSite === 'sws' && (
     (hostDivisionSite === 'sws' && (
       normalizedPath === '/' ||
-      /^\/(services|projects|gallery|reviews|rentals|about|faq|contact|explore-events)(?:\/|$)/.test(normalizedPath)
+      isSwsLandingRoute ||
+      /^\/(?:services\/?$|(?:projects|gallery|reviews|rentals|about|faq|contact|explore-events)(?:\/|$))/.test(normalizedPath)
     )) ||
     /^\/sws(?:\/(?:services|projects|gallery|reviews|rentals|about|faq|contact|explore-events)(?:\/.*)?)?\/?$/.test(normalizedPath) ||
     ['/sws-events', '/sws-event-management', '/event-management', '/events', '/divisions/sws', '/division/sws'].includes(normalizedPath)
@@ -1598,7 +1606,9 @@ function AppContent() {
     normalizedPath === '/terms-and-conditions' ||
     normalizedPath === '/refund-policy' ||
     normalizedPath === '/shipping-policy' ||
-    normalizedPath === '/cookie-policy'
+    normalizedPath === '/cookie-policy' ||
+    // SWS service pages and its 404 sit inside the SWS header and footer.
+    (hostDivisionSite === 'sws' && (/^\/services\/[^/]+$/.test(normalizedPath) || !isSwsHostRoute(normalizedPath)))
   );
   const ownsDivisionUtilityChrome = isDivisionUtilityRoute && Boolean(activeDivisionSite);
   const isSwsRoute = ownsSwsChrome || (activeDivisionSite === 'sws' && ownsDivisionUtilityChrome);

@@ -145,7 +145,8 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     // it keeps its own title and is not overridden by the fixed page's SEO settings.
     const hostDivision = getDivisionSiteForHost(window.location.hostname);
     const currentPath = window.location.pathname || '/';
-    const pathDivision = (currentPath.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] || hostDivision) as keyof typeof DIVISION_SITE_BRANDING | undefined;
+    // A division host owns every URL on it, so /u1 on the SWS host is still SWS.
+    const pathDivision = (hostDivision || currentPath.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1]) as keyof typeof DIVISION_SITE_BRANDING | undefined;
     const isItemUrl = Boolean(canonicalUrl && new URL(canonicalUrl, window.location.origin).search);
     const routeTitle = isItemUrl || pathDivision ? null : getPageTitle(currentPath);
     const dynamicFullTitle = routeTitle

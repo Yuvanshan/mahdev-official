@@ -411,15 +411,16 @@ export const AccountProfileTab: React.FC<AccountProfileTabProps> = ({ user }) =>
           <label className="block space-y-1.5 sm:max-w-sm">
             <span className="block text-xs font-semibold text-slate-700">Preferred way to contact you</span>
             <select
-              className={`${inputClass} h-[46px]`}
+              className={`${inputClass} h-[46px] text-slate-900`}
+              style={{ colorScheme: 'light' }}
               value={formData.preferences.preferredContactMethod}
               onChange={(e) =>
                 setFormData({ ...formData, preferences: { ...formData.preferences, preferredContactMethod: e.target.value as 'email' | 'phone' | 'whatsapp' } })
               }
             >
-              <option value="whatsapp">WhatsApp</option>
-              <option value="email">Email</option>
-              <option value="phone">Phone call</option>
+              <option className="bg-white text-slate-900" value="whatsapp">WhatsApp</option>
+              <option className="bg-white text-slate-900" value="email">Email</option>
+              <option className="bg-white text-slate-900" value="phone">Phone call</option>
             </select>
           </label>
           {[

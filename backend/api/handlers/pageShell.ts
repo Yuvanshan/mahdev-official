@@ -6,6 +6,8 @@ import { resolveDynamicRouteSeo } from '../../seo/dynamicRouteSeo.js';
 import { renderSeoHtml } from '../../seo/renderSeoHtml.js';
 import { getDivisionSiteForHost } from '../../../shared/config/divisionSites.js';
 import { SWS_LANDING_PAGES } from '../../../shared/data/swsLandingPages.js';
+import { isSwsHostRoute } from '../../../shared/config/divisionRoutes.js';
+import type { RouteSeo } from '../../seo/publicRoutes.js';
 
 /**
  * GET /api/page-shell?route=/some/route (or the original page URL via a rewrite)
@@ -61,11 +63,21 @@ const SWS_CLEAN_SEO_SEGMENTS = new Set([
 // /book/service/{id}, /book/gallery/{id}, /book/product/{id}: personal booking forms.
 const ONLINE_BOOKING_PATTERN = /^\/?book\/(service|gallery|product)\//i;
 
+// Head and crawlable copy for 404s on the SWS host, so they never show group (Mahdev) content.
+const SWS_NOT_FOUND_SEO: RouteSeo = {
+  path: '/sws',
+  title: 'Page not found | SWS Event Management',
+  description: 'This page could not be found. Visit SWS Event Management for wedding, birthday and event decoration in Trincomalee and Colombo.',
+  heading: 'Page not found',
+  intro: 'The page you are looking for does not exist. Go back to the SWS Event Management home page, or browse our services and gallery.',
+};
+
 async function resolveStatus(path: string, hostDivision?: 'sws' | 'u1' | 'it' | 'travels' | 'mart'): Promise<200 | 404> {
   const normalised = path.replace(/^\/+|\/+$/g, '').toLowerCase();
   // "%" also ends the segment so legacy "/services%{slug}" category links resolve as /services.
   const firstSegment = normalised.split('/')[0].split('%')[0] || '';
   if (RETIRED_ADMIN_SEGMENTS.has(firstSegment) || firstSegment === '__denied') return 404;
+  if (hostDivision === 'sws' && !isSwsHostRoute(path)) return 404;
   if (normalised === 'sws' || normalised.startsWith('sws/')) {
     const swsSubPath = normalised.replace(/^sws\/?/, '');
     const knownLanding = SWS_LANDING_PAGES.some((page) => page.slug === swsSubPath);
@@ -131,6 +143,13 @@ async function serveShell(req: IncomingMessage, res: ServerResponse, forcedStatu
   }
 
   let isItemPage = false;
+  if (status === 404 && hostDivision === 'sws') {
+    try {
+      html = renderSeoHtml(html, SWS_NOT_FOUND_SEO, origin);
+    } catch (error) {
+      console.error('[PageShell] Could not brand the SWS 404 page:', error);
+    }
+  }
   if (status === 200) {
     // Single service/product/project/gallery URLs get their own title, description and canonical.
     try {

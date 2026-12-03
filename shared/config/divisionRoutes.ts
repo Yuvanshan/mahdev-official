@@ -1,3 +1,5 @@
+import { SWS_LANDING_PAGES } from '../data/swsLandingPages.js';
+
 /**
  * Alternative URLs for each division page (e.g. /sws-event-management -> /sws).
  * The app canonicalises these in the browser, vercel.json answers them with a
@@ -48,4 +50,19 @@ export function canonicalizeDivisionRoute(path: string): string {
   return alias
     ? `${alias[1]}${normalizedPath.slice(alias[0].length)}`
     : normalizedPath || '/';
+}
+
+// Pages that exist on the standalone SWS host. Everything else (group pages such as
+// /milestones or /u1, and unknown URLs) answers with the SWS 404 page, never group content.
+const SWS_HOST_PATH = new RegExp(
+  '^/(?:sws(?:/.*)?|services(?:/[^/]+)?|gallery(?:/[^/]+)?|media(?:/[^/]+)?|projects(?:/.+)?|reviews|rentals|about|faq|contact' +
+  '|explore-events|privacy-policy|terms-and-conditions|login|register|forgot-password|auth/.+|account(?:/.*)?' +
+  '|confirm-order/.+|book/(?:service|gallery|product|sws)/.+|checkout|cart|orders?(?:/.*)?|track-order(?:/.*)?|bookings' +
+  '|admin-yuvan1709(?:/.*)?)?/?$',
+  'i'
+);
+
+export function isSwsHostRoute(path: string): boolean {
+  const clean = `/${(path || '').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')}`.toLowerCase();
+  return SWS_HOST_PATH.test(clean) || SWS_LANDING_PAGES.some((page) => clean === `/${page.slug}`);
 }

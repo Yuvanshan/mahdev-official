@@ -25,6 +25,8 @@ import { SEOHead } from '../components/layout/SEOHead';
 import { DIVISION_LIST } from '../config/divisions';
 import { useFirestoreDataContext } from '../context/FirestoreDataContext';
 import { getMailtoLink, getTelLink } from '../config/company';
+import { getDivisionSiteForHost } from '../config/divisionSites';
+import { SWSNotFound } from '../divisions/sws/NotFound';
 
 export interface NotFoundViewProps {
   onNavigate: (path: string) => void;
@@ -32,7 +34,7 @@ export interface NotFoundViewProps {
   attemptedSlug?: string;
 }
 
-export const NotFoundView: React.FC<NotFoundViewProps> = ({
+const GroupNotFoundView: React.FC<NotFoundViewProps> = ({
   onNavigate,
   resourceType = 'page',
   attemptedSlug,
@@ -333,3 +335,9 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({
     </div>
   );
 };
+
+/** The standalone SWS site shows its own 404, never the group one. */
+export const NotFoundView: React.FC<NotFoundViewProps> = (props) =>
+  typeof window !== 'undefined' && getDivisionSiteForHost(window.location.hostname) === 'sws'
+    ? <SWSNotFound />
+    : <GroupNotFoundView {...props} />;

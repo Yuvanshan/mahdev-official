@@ -3,7 +3,6 @@ import type { SWSGalleryItem, SWSService } from '../../data/swsData';
 import { SWS_PRIMARY_HEADING, SWS_SERVICE_AREA_SUMMARY } from '../../data/swsLocalSeo';
 import { HeroVideoBackground } from '../../components/common/HeroVideoBackground';
 import { Aos } from './Aos';
-import { useSwsHero } from './data';
 import { ServiceStack } from './ServiceStack';
 import { WhySection } from './WhySection';
 import { siteIdentity } from './site';
@@ -14,11 +13,14 @@ import { OptimizedImage } from '../../components/ui/OptimizedImage';
 import { SWSLocalSection } from '../../components/sws/SWSLocalSection';
 import { prefersReducedMotion } from './hooks';
 import { newestListedFirst } from '../../utils/listingOrder';
+import { optimizedImageUrl } from '../../utils/optimizedImage';
 
 export const HERO_IMAGE = '/assets/hero_landing_poster.webp';
+// Played in order, looping back to the first; files are served untouched (no re-encode).
 const SWS_HERO_VIDEOS = [
-  { src: '/assets/hero_main.mp4?v=3', poster: '/assets/hero_main_poster.webp' },
-  { src: '/assets/hero_landing.mp4?v=4', poster: '/assets/hero_landing_poster.webp' },
+  { src: '/assets/birthday.mp4', poster: '/assets/sws_hero_birthday_poster.webp' },
+  { src: '/assets/baby%20shower.mp4', poster: '/assets/sws_hero_baby_shower_poster.webp' },
+  { src: '/assets/big%20girl.mp4', poster: '/assets/sws_hero_big_girl_poster.webp' },
 ] as const;
 
 interface HomeProps {
@@ -36,8 +38,6 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
   const birthdayService = services.find((service) => /birthday/i.test(service.name));
   const birthdayImage = birthdayService?.imageUrl || birthdayService?.gallery[0];
   const statementImage = birthdayImage || services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
-  const hero = useSwsHero();
-  const heroImage = birthdayImage || hero.imageUrl || HERO_IMAGE;
   const [heroVideoIndex, setHeroVideoIndex] = useState(0);
   const heroVideo = SWS_HERO_VIDEOS[heroVideoIndex];
 
@@ -48,7 +48,7 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
           <HeroVideoBackground
             key={heroVideo.src}
             videoUrl={heroVideo.src}
-            posterImageUrl={heroVideo.poster || heroImage}
+            posterImageUrl={heroVideo.poster}
             title="SWS Event Management"
             overlayGradient="none"
             disableOnMobile
@@ -127,7 +127,7 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
       <SWSLocalSection />
 
       {/* background-attachment: fixed gives the parallax; the text zooms in over 2.5s. */}
-      <section className="sws-statement" style={{ '--sws-statement-img': `url("${statementImage}")` } as React.CSSProperties}>
+      <section className="sws-statement" style={{ '--sws-statement-img': `url("${optimizedImageUrl(statementImage, 1080)}")` } as React.CSSProperties}>
         <Aos variant="zoom-in" duration={2500} className="sws-container sws-statement__text">
           <span>We Create Moments.</span>
           <div>You Make Memories.</div>

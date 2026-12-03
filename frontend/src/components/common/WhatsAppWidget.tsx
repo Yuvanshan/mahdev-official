@@ -34,10 +34,10 @@ const playNotificationSound = () => {
       oscillator.stop(start + 0.24);
     });
     // Autoplay is usually blocked on landing: the context stays suspended, so the chime plays on the first tap, click or key press.
-    const closeLater = () => window.setTimeout(() => void context.close(), 600);
+    const closeLater = () => window.setTimeout(() => context.close().catch(() => undefined), 600);
     if (context.state === 'suspended') {
       const resume = () => {
-        void context.resume();
+        context.resume().catch(() => undefined); // rejects if the context was already closed
         closeLater();
         ['pointerdown', 'keydown', 'touchstart'].forEach((name) => window.removeEventListener(name, resume));
       };

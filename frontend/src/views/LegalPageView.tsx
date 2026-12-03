@@ -108,7 +108,8 @@ function scopeSwsLegalSection(section: LegalSection, policyType: LegalPolicyType
   let skipNonSwsPaymentTerms = false;
   let skipOtherServiceTerms = false;
   const content = section.content.flatMap((originalLine) => {
-    let line = originalLine;
+    // SWS pages publish one phone number only (075 092 8078).
+    let line = originalLine.replace(' / 076 898 8970', '');
     if (policyType === 'privacy' && section.heading === 'Introduction' && line.startsWith('These policies apply to the MAHDEV Pvt Ltd website')) {
       return ['This policy applies to SWS Event Management, a division of MAHDEV Pvt Ltd, and personal information processed in connection with SWS event, decoration, rental and related services.'];
     }
@@ -245,6 +246,32 @@ function scopeSwsLegalDocument(doc: LegalDocument, policyType: LegalPolicyType):
   };
 }
 
+/**
+ * Puts the division's own name in the policy text ("SWS Event Management ("we", "us")")
+ * instead of the bare company short name. The legal entity stays named in the contact block.
+ */
+function nameDivisionInText(text: string, name: string): string {
+  return text
+    .replace(/MAHDEV Pvt Ltd \("MAHDEV", "we", "us" or "our"\)/g, `${name} ("we", "us" or "our"), a division of MAHDEV Pvt Ltd,`)
+    .replace(/^MAHDEV Pvt Ltd\n(Email:)/, `${name}\nA division of MAHDEV Pvt Ltd\n$1`)
+    // Bare "MAHDEV" only: product names (MAHDEV IT, Travels, Online Mart) and the company name stay.
+    .replace(/\bMAHDEV(?! Pvt| IT| Travels| Online|\w)/g, name);
+}
+
+function nameDivisionInDocument(doc: LegalDocument, name: string): LegalDocument {
+  const rename = (value: string) => nameDivisionInText(value, name);
+  return {
+    ...doc,
+    sections: doc.sections.map((section) => ({
+      ...section,
+      content: section.content.map(rename),
+      ...(section.subsections
+        ? { subsections: section.subsections.map((sub) => ({ ...sub, title: rename(sub.title), text: rename(sub.text) })) }
+        : {}),
+    })),
+  };
+}
+
 export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavigate }) => {
   const [legalDoc, setLegalDoc] = useState<LegalDocument | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -282,7 +309,8 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
       .getLegalDocument(docId, false, navigation?.type === 'reload')
       .then((doc) => {
         if (isMounted) {
-          setLegalDoc(divisionId === 'sws' ? scopeSwsLegalDocument(doc, policyType) : doc);
+          const scoped = divisionId === 'sws' ? scopeSwsLegalDocument(doc, policyType) : doc;
+          setLegalDoc(divisionBrand ? nameDivisionInDocument(scoped, divisionBrand.name) : scoped);
           setIsLoading(false);
           setHasError(false);
         }
@@ -297,7 +325,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
     return () => {
       isMounted = false;
     };
-  }, [docId, divisionId, policyType]);
+  }, [docId, divisionId, divisionBrand, policyType]);
 
   // Scroll spy for active section highlight
   useEffect(() => {
@@ -704,10 +732,10 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ policyType, onNavi
               <div className="p-6 bg-slate-100/80 rounded-2xl border border-slate-200 text-xs text-slate-600 space-y-2">
                 <div className="flex items-center gap-2 text-slate-900 font-bold">
                   <ShieldCheck className="w-4 h-4 text-blue-600" />
-                  <span>{divisionId === 'sws' ? 'SWS Event Management — policies by MAHDEV Pvt Ltd' : 'MAHDEV Pvt Ltd — Website Policies and Customer Terms'}</span>
+                  <span>{divisionBrand ? `${divisionBrand.name} — policies by MAHDEV Pvt Ltd` : 'MAHDEV Pvt Ltd — Website Policies and Customer Terms'}</span>
                 </div>
                 <p>
-                  Questions about this document can be sent to info.mahdev.lk@gmail.com or 075 092 8078 / 076 898 8970. Document Ref: {policyRefCode}
+                  Questions about this document can be sent to info.mahdev.lk@gmail.com or 075 092 8078{divisionId === 'sws' ? '' : ' / 076 898 8970'}. Document Ref: {policyRefCode}
                 </p>
               </div>
             </section>
