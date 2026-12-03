@@ -29,7 +29,10 @@ export function usePageFaqs(page: string): PageFaq[] {
         const pageFaqs = page === 'all'
           ? all
           : all.filter((faq) => (faq.pages || []).includes(page));
-        const publishedFaqs = pageFaqs
+        const relevantFaqs = page === 'sws'
+          ? pageFaqs.filter((faq) => !/\b(?:U1 Studio|Mahdev IT|Mahdev Travels|Mahdev Online Mart|other Mahdev divisions?)\b/i.test(`${faq.question} ${faq.answer}`))
+          : pageFaqs;
+        const publishedFaqs = relevantFaqs
           .filter((faq) => faq.isActive !== false)
           .map((faq) => {
             // Stored Tamil or Sinhala text for the admin-managed FAQ (English when none).
@@ -37,7 +40,7 @@ export function usePageFaqs(page: string): PageFaq[] {
             return { question: shown.question, answer: shown.answer };
           });
         const normalizeQuestion = (question: string) => question.trim().toLocaleLowerCase();
-        const configuredQuestions = new Set(pageFaqs.map((faq) => normalizeQuestion(faq.question)));
+        const configuredQuestions = new Set(relevantFaqs.map((faq) => normalizeQuestion(faq.question)));
         const visibleQuestions = new Set(publishedFaqs.map((faq) => normalizeQuestion(faq.question)));
         const fallbackFaqs = page === 'sws' ? SWS_FAQS : SITE_FAQS;
         const combined = page === 'all'

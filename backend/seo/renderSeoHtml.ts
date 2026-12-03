@@ -10,6 +10,8 @@ import type { RouteSeo } from './publicRoutes.js';
 import { SOCIAL_PROFILES } from '../../shared/config/company.js';
 import { withServiceArea } from '../../shared/config/itemSeo.js';
 import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getCanonicalPublicUrl, getDivisionSiteForHost } from '../../shared/config/divisionSites.js';
+import { SWS_BUSINESS } from '../../shared/data/swsLocalSeo.js';
+import { CANONICAL_SITE_ORIGIN } from '../../shared/config/site.js';
 
 // Official profiles as plain links, so crawlers that do not run JavaScript still find them.
 const SOCIAL_LINKS_HTML = SOCIAL_PROFILES
@@ -44,13 +46,42 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
     ? route.path.slice(divisionRoutePrefix.length) || '/'
     : route.path;
   const canonicalOrigin = divisionId ? DIVISION_SITE_BRANDING[divisionId].domain : origin;
+  const swsSiteNav = [
+    ['Home', '/'],
+    ['Services', '/services'],
+    ['Event Rentals', '/rentals'],
+    ['Gallery', '/gallery'],
+    ['Reviews', '/reviews'],
+    ['About SWS', '/about'],
+    ['FAQ', '/faq'],
+    ['Contact', '/contact'],
+    ['Privacy Policy', '/privacy-policy'],
+    ['Terms and Conditions', '/terms-and-conditions'],
+  ].map(([label, path]) => `<a href="${escapeHtml(`${canonicalOrigin}${path === '/' ? '' : path}`)}">${label}</a>`).join(' · ');
+  const swsSocialLinks = SWS_BUSINESS.sameAs.map((url) => {
+    const host = new URL(url).hostname;
+    const label = host.includes('maps') ? 'Google Maps'
+      : host.includes('facebook') ? 'Facebook'
+        : host.includes('instagram') ? 'Instagram'
+          : host.includes('youtube') ? 'YouTube'
+            : host.includes('tiktok') ? 'TikTok'
+              : 'SWS Event Management';
+    return `<a href="${escapeHtml(url)}" rel="me noopener">${label}</a>`;
+  }).join(' · ');
   const url = escapeHtml(getCanonicalPublicUrl(canonicalPath, canonicalOrigin));
   const title = escapeHtml(route.title);
-  const description = escapeHtml(withServiceArea(route.description));
+  const description = escapeHtml(route.preserveDescription ? route.description : withServiceArea(route.description));
   let html = baseHtml;
   if (divisionId) {
     const divisionFavicon = escapeHtml(DIVISION_SITE_BRANDING[divisionId].faviconPath);
     html = html.replace(/(rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*href=")[^"]+("[^>]*\/>)/g, `$1${divisionFavicon}$2`);
+    html = html.replace(
+      /(<link rel="alternate" hreflang="(?:en-LK|x-default)" href=")[^"]+(" \/>)/g,
+      `$1${url}$2`,
+    );
+    if (divisionId === 'sws') {
+      html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '');
+    }
   }
   html = replaceTag(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`, '<title>');
   html = replaceTag(html, /<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`, 'meta description');
@@ -75,10 +106,29 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
       url: `${canonicalOrigin}/`,
       name: DIVISION_SITE_BRANDING[divisionId].name,
       alternateName: [DIVISION_SITE_BRANDING[divisionId].legalName],
-      publisher: { '@id': `${getCanonicalPublicUrl('/', origin)}/#organization` },
+      publisher: { '@id': `${CANONICAL_SITE_ORIGIN}/#organization` },
       inLanguage: 'en-LK',
     };
-    const websiteScript = `    <script id="mahdev-json-ld" type="application/ld+json">${JSON.stringify(websiteSchema).replace(/</g, '\\u003c')}</script>`;
+    const graph = divisionId === 'sws'
+      ? [
+          websiteSchema,
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            '@id': `${CANONICAL_SITE_ORIGIN}/#organization`,
+            name: SWS_BUSINESS.parentName,
+            url: CANONICAL_SITE_ORIGIN,
+            department: [
+              { '@id': `${SWS_BUSINESS.url}#trincomalee` },
+              { '@id': `${SWS_BUSINESS.url}#colombo` },
+            ],
+          },
+        ]
+      : [websiteSchema];
+    const websiteScript = `    <script id="mahdev-json-ld" type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': graph,
+    }).replace(/</g, '\\u003c')}</script>`;
     html = replaceTag(html, /<\/head>/, `${websiteScript}\n  </head>`, '</head>');
   }
   html = replaceTag(html, /<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${title}" />`, 'twitter:title');
@@ -87,6 +137,10 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
     const image = escapeHtml(absoluteUrl(route.ogImage, canonicalOrigin));
     html = replaceTag(html, /<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${image}" />`, 'og:image');
     html = replaceTag(html, /<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${image}" />`, 'twitter:image');
+  } else if (divisionId === 'sws') {
+    const image = `${canonicalOrigin}/assets/og/og-sws.jpg`;
+    html = replaceTag(html, /<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${escapeHtml(image)}" />`, 'og:image');
+    html = replaceTag(html, /<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${escapeHtml(image)}" />`, 'twitter:image');
   }
   // Route-specific crawlable copy inside the (visually hidden) fallback block.
   const subheadings = (route.subheadings ?? []).map((heading) => `\n        <h2>${escapeHtml(heading)}</h2>`).join('');
@@ -96,10 +150,13 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
   const articleContent = (route.articleContent ?? []).map(({ heading: sectionHeading, text, imageUrl }) =>
     `${sectionHeading ? `\n        <h2>${escapeHtml(sectionHeading)}</h2>` : ''}${text ? `\n        <p>${escapeHtml(text)}</p>` : ''}${imageUrl ? `\n        <img src="${escapeHtml(absoluteUrl(imageUrl, canonicalOrigin))}" alt="${escapeHtml(sectionHeading || route.heading)}" />` : ''}`
   ).join('');
+  const siteNavigation = divisionId === 'sws'
+    ? `<nav aria-label="SWS Event Management">${swsSiteNav}</nav>\n        <p>Follow SWS Event Management: ${swsSocialLinks}</p>\n        <p>SWS Event Management — A division of MAHDEV (Pvt) Ltd.</p>`
+    : `<nav aria-label="Mahdev sites"><a href="/">Mahdev home</a> · <a href="/sws">SWS Event Management</a> · <a href="/u1">U1 Studio</a> · <a href="/it">Mahdev IT</a> · <a href="/travels">Mahdev Travels</a> · <a href="/mart">Mahdev Mart</a> · <a href="/services">Services</a> · <a href="/portfolio">Portfolio</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/faq">FAQs</a></nav>\n        <p>Follow Mahdev: ${SOCIAL_LINKS_HTML}</p>`;
   html = replaceTag(
     html,
     /(<main id="seo-fallback"[^>]*>)[\s\S]*?(<\/main>)/,
-    (_match, open, close) => `${open}\n        <h1>${escapeHtml(route.heading)}</h1>\n        <p>${escapeHtml(route.intro)}</p>${subheadings}${articleImage}${articleContent}\n        <nav aria-label="Mahdev sites"><a href="/">Mahdev home</a> · <a href="/sws">SWS Event Management</a> · <a href="/u1">U1 Studio</a> · <a href="/it">Mahdev IT</a> · <a href="/travels">Mahdev Travels</a> · <a href="/mart">Mahdev Mart</a> · <a href="/services">Services</a> · <a href="/portfolio">Portfolio</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/faq">FAQs</a></nav>\n        <p>Follow Mahdev: ${SOCIAL_LINKS_HTML}</p>\n      ${close}`,
+    (_match, open, close) => `${open}\n        <h1>${escapeHtml(route.heading)}</h1>\n        <p>${escapeHtml(route.intro)}</p>${subheadings}${articleImage}${articleContent}\n        ${siteNavigation}\n      ${close}`,
     'seo-fallback block'
   );
   if (route.structuredData?.length) {

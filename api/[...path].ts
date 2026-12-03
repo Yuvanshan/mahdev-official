@@ -17,6 +17,7 @@ import adminCustomersHandler from '../backend/api/handlers/admin/customers.js';
 import notificationHandler from '../backend/api/handlers/notifications.js';
 import publicEmailHandler from '../backend/api/handlers/publicEmail.js';
 import sitemapHandler from '../backend/api/handlers/sitemap.js';
+import llmsHandler from '../backend/api/handlers/llms.js';
 import publicSnapshotHandler, { publicInlineMediaHandler } from '../backend/api/handlers/publicSnapshot.js';
 import analyticsHandler from '../backend/api/handlers/analytics.js';
 import whatsappWebhookHandler from '../backend/api/handlers/whatsappWebhook.js';
@@ -99,6 +100,7 @@ export const config = {
 // website's 404 page instead of raw JSON.
 const BROWSER_VISIBLE_API_PATHS = new Set([
   '/api/sitemap',
+  '/api/llms',
   '/api/public/snapshot',
   '/api/health',
   '/api/careers/cv',
@@ -153,6 +155,10 @@ export default async function handler(req: ApiRequest, res: ServerResponse): Pro
   }
   if (pathname === '/api/sitemap') {
     await sitemapHandler(req, res);
+    return;
+  }
+  if (pathname === '/api/llms') {
+    llmsHandler(req, res);
     return;
   }
   if (pathname === '/api/notifications/dispatch') {

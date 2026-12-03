@@ -164,7 +164,7 @@ body.sws-own-chrome .image-shimmer {
 .sws-logo span { display: none; font-family: var(--sws-heading); font-size: 16px; font-weight: 700; letter-spacing: 0.02em; }
 .sws-nav { display: none; }
 .sws-header__actions { display: flex; align-items: center; gap: 4px; }
-.sws-iconbtn { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--sws-maroon); cursor: pointer; transition: background-color 0.3s; }
+.sws-iconbtn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--sws-maroon); cursor: pointer; transition: background-color 0.3s; }
 .sws-iconbtn:hover { background: rgba(107, 15, 26, 0.08); }
 .sws-iconbtn.sws-cart-icon { border: 1px solid rgba(107, 15, 26, 0.12); background: #fff; color: var(--sws-maroon); }
 .sws-iconbtn.sws-cart-icon:hover { background: #fff; }
@@ -173,6 +173,10 @@ body.sws-own-chrome .image-shimmer {
 .sws-account { display: inline-flex; gap: 6px; width: auto; padding-inline: 9px; text-decoration: none; }
 .sws-account span { display: none; font-size: 13px; font-weight: 700; }
 .sws-bookings-icon { display: none; text-decoration: none; }
+.sws-nav__book { display: none; min-height: 42px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--sws-maroon); color: #FFFCF7; font: 700 13px var(--sws-heading); cursor: pointer; }
+.sws-nav__book:hover { background: var(--sws-maroon-soft); }
+.sws-drawer__book { width: 100%; border: 0; background: var(--sws-maroon); color: #FFFCF7; font: inherit; text-align: left; cursor: pointer; }
+.sws-drawer__book:hover { background: var(--sws-maroon-soft); }
 
 @media (min-width: 576px) { .sws-logo span { display: inline; } }
 @media (min-width: 981px) { .sws-logo img { height: 60px; width: 60px; } }
@@ -186,8 +190,9 @@ body.sws-own-chrome .image-shimmer {
   .sws-nav li { position: relative; }
   .sws-nav > ul > li > :is(a, button) {
     position: relative; display: flex; align-items: center; justify-content: space-between; padding: 20px 18px; border: 0; background: none;
-    color: var(--sws-maroon); font-family: var(--sws-heading); font-size: 15px; font-weight: 700; line-height: 1.7; white-space: nowrap; cursor: pointer; transition: 0.3s;
+    color: var(--sws-maroon); font-family: var(--sws-heading); font-size: 13px; font-weight: 700; line-height: 1.7; white-space: nowrap; cursor: pointer; transition: 0.3s;
   }
+  .sws-nav > ul > li > :is(a, button) { padding-inline: 9px; }
   /* Dot that pops in under the hovered or current link, with a springy overshoot. */
   .sws-nav > ul > li > :is(a, button)::after {
     content: ''; position: absolute; bottom: 10px; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--sws-maroon);
@@ -216,6 +221,7 @@ body.sws-own-chrome .image-shimmer {
   .sws-account { padding-inline: 11px; border: 1px solid var(--sws-line); border-radius: 999px; }
   .sws-account span { display: inline; }
   .sws-bookings-icon { display: inline-grid; }
+  .sws-nav__book { display: inline-block; }
 }
 @media (min-width: 1400px) { .sws-header__pill { width: 1320px; } }
 
@@ -259,6 +265,7 @@ body.sws-own-chrome .image-shimmer {
 .sws-footer__logo img { height: 40px; width: 40px; margin-right: 6px; border-radius: 50%; object-fit: cover; }
 .sws-footer__logo span { color: var(--sws-gold-text); font-family: var(--sws-heading); font-size: 30px; font-weight: 700; letter-spacing: 1px; }
 .sws-footer__about p { font-family: var(--sws-heading); font-size: 14px; }
+.sws-footer__about .sws-footer__parent { margin-top: 8px; color: var(--sws-gold-text); font-size: 12px; font-weight: 700; }
 .sws-footer__social { display: flex; margin-top: 24px; }
 .sws-footer__social a { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: 10px; border: 1px solid var(--sws-gold); border-radius: 50%; color: var(--sws-gold-text); transition: 0.3s; }
 .sws-footer__social a:hover { border-color: var(--sws-maroon); color: var(--sws-maroon); }

@@ -27,9 +27,9 @@ const configuredOrigin = (key: string, fallback: string) => {
 
 export const DIVISION_SITE_BRANDING: Record<DivisionSiteId, DivisionSiteIdentity> = {
   sws: {
-    id: 'sws', name: 'SWS Event Management', shortName: 'SWS Events', legalName: 'SWS Event Management by Mahdev Pvt Ltd',
+    id: 'sws', name: 'SWS Event Management', shortName: 'SWS Events', legalName: 'SWS Event Management — A division of MAHDEV (Pvt) Ltd.',
     logoPath: '/assets/images/sws_logo.jpeg', faviconPath: '/assets/images/sws_favicon.png',
-    domain: configuredOrigin('VITE_SWS_SITE_URL', 'https://sws-events.vercel.app'),
+    domain: 'https://sws-events.vercel.app',
     description: 'Event planning, wedding decor, stage design and event production in Sri Lanka.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
   u1: {
@@ -65,6 +65,7 @@ export function getDivisionSiteUrl(id: DivisionSiteId, path = '/') {
 
 export function getDivisionSiteForHost(hostname: string): DivisionSiteId | undefined {
   const host = hostname.toLowerCase().replace(/^www\./, '');
+  if (host === 'sws-events.mahdev.lk') return 'sws';
   const configured = DIVISION_SITE_IDS.find((id) =>
     new URL(DIVISION_SITE_BRANDING[id].domain).hostname.toLowerCase().replace(/^www\./, '') === host
   );

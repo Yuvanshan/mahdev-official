@@ -19,7 +19,12 @@ import { RentalsPage } from './RentalsPage';
 import { ExplorePage } from './ExplorePage';
 import { AboutPage, ContactPage } from './InfoPages';
 import { useSwsPage } from './hooks';
-import { swsGalleryCategoryFromPath } from './nav';
+import { swsGalleryCategoryFromPath, swsProjectIdFromPath } from './nav';
+import { ProjectsPage } from './ProjectsPage';
+import { isSameDivision } from '../../services/firestore/divisions';
+import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
+import { FaqSection } from '../../components/common/FaqSection';
+import { usePageFaqs } from '../../hooks/usePageFaqs';
 import { divisionSeo } from './seo';
 import './sws.css';
 import './sws-home.css';
@@ -42,15 +47,18 @@ interface BookingTarget {
 export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
   // /sws/<slug> is a service-and-city landing page: same page, its own title, canonical and intro.
   const galleryCategory = swsGalleryCategoryFromPath(window.location.pathname);
-  const landing = galleryCategory ? null : getSwsLandingPage(window.location.pathname.replace(/\/+$/, '').split('/').pop() || '');
-  const { divisionLoadErrors, loadDivisionData } = useFirestoreDataContext();
+  const projectId = swsProjectIdFromPath(window.location.pathname);
+  const landing = galleryCategory || projectId ? null : getSwsLandingPage(window.location.pathname.replace(/\/+$/, '').split('/').pop() || '');
+  const { divisionLoadErrors, loadDivisionData, testimonials } = useFirestoreDataContext();
   const onlineBookingEnabled = useOnlineBookingEnabled();
 
   const services = useSwsServices();
   const rentals = useSwsRentals();
   const gallery = useSwsGallery();
+  const project = projectId ? gallery.find((item) => item.id === projectId) : undefined;
 
   const page = useSwsPage();
+  const faqs = usePageFaqs('sws');
   const [booking, setBooking] = useState<BookingTarget | null>(null);
   const [detailService, setDetailService] = useState<SWSService | null>(null);
 
@@ -108,20 +116,44 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
   const handleRequestRentalQuote = (rental?: SWSRentalItem) => openBooking({ rental: rental || null, quote: true });
 
   const quote = () => handleRequestQuote();
-  const canonicalPath = landing ? `/${landing.slug}` : page === 'explore' ? '/explore-events' : '/';
-  const pageTitle = landing?.title ?? (
-    page === 'explore' ? `Explore Events | ${divisionSeo.title}` : divisionSeo.title
-  );
+  const canonicalPath = landing ? `/${landing.slug}` : window.location.pathname || '/';
+  const pageTitles = {
+    home: divisionSeo.title,
+    explore: 'Explore Events | SWS Event Management',
+    services: 'Event Services | SWS Event Management',
+    projects: 'Our Projects | SWS Event Management',
+    gallery: 'Event Gallery | SWS Event Management',
+    reviews: 'Customer Reviews | SWS Event Management',
+    about: 'About SWS Event Management',
+    faq: 'FAQs | SWS Event Management',
+    contact: 'Contact SWS Event Management',
+    rentals: 'Event Rentals | SWS Event Management',
+  } satisfies Record<typeof page, string>;
+  const pageTitle = landing?.title ?? (project ? `${project.title} | SWS Event Management` : pageTitles[page]);
+  const hasPublicReviews = (testimonials || []).some((item) => {
+    const assigned = item.divisionId || item.division;
+    const authorName = String(item.customerName || item.authorName || item.author || '')
+      .toLowerCase().replace(/[^a-z0-9]/g, '');
+    const publicReview = item.source === 'google' ? item.isHidden !== true : item.isPublished === true;
+    return (
+      isSameDivision(assigned, 'sws') &&
+      !(item.source === 'google' && authorName === 'mahdevpvtltd') &&
+      publicReview &&
+      item.status !== 'archived' &&
+      Boolean(item.message || item.quote || item.text)
+    );
+  });
 
   return (
     <div className={`sws2 sws-site min-h-screen w-full flex flex-col${divisionLoadErrors.sws ? ' sws2--load-error' : ''}`} data-page={page}>
       <SEOHead
         title={pageTitle}
-        description={landing?.description ?? divisionSeo.description}
+        description={project?.description || landing?.description || divisionSeo.description}
         canonicalUrl={`${divisionSeo.canonicalOrigin}${canonicalPath}`}
+        ogImage={project?.imageUrl}
         keywords={[...SWS_TARGET_KEYWORDS]}
       />
-      <Header page={page} services={services} onOpenService={setDetailService} />
+      <Header page={page} services={services} onOpenService={setDetailService} onBookNow={() => openBooking()} />
 
       <section id="sws-main" className="flex-1">
         {divisionLoadErrors.sws && (
@@ -133,7 +165,9 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
           </div>
         )}
 
-        {page === 'explore' ? (
+        {projectId ? (
+          <ProjectsPage items={gallery} projectId={projectId} />
+        ) : page === 'explore' ? (
           <ExplorePage
             services={services}
             gallery={gallery}
@@ -151,7 +185,9 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
               {page === 'home' && (
                 <Home
                   services={services}
+                  gallery={gallery}
                   onOpenService={setDetailService}
+                  onBookNow={() => openBooking()}
                   afterHero={landing && (
                     <section className="sws-landing">
                       <div className="sws-container">
@@ -162,9 +198,27 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
                   )}
                 />
               )}
-              {page === 'services' && <ServicesPage services={services} onOpenService={setDetailService} />}
+              {page === 'services' && <ServicesPage services={services} gallery={gallery} onOpenService={setDetailService} />}
+              {page === 'projects' && <ProjectsPage items={gallery} services={services} />}
               {page === 'gallery' && <GalleryPage items={gallery} />}
               {page === 'rentals' && <RentalsPage items={rentals} onBookRental={handleBookRental} onRequestQuote={handleRequestRentalQuote} />}
+              {page === 'reviews' && (
+                <div className="sws-listing">
+                  <div className="sws-container">
+                    <h1 className="sws-listing__title">SWS Customer Reviews</h1>
+                    <DivisionTestimonialsSection divisionId="sws" title="What SWS clients say" />
+                    {!hasPublicReviews && <p className="sws-empty">No public SWS customer reviews are available yet.</p>}
+                  </div>
+                </div>
+              )}
+              {page === 'faq' && (
+                <div className="sws-listing">
+                  <div className="sws-container">
+                    <h1 className="sws-listing__title">Frequently Asked Questions</h1>
+                    <FaqSection items={faqs} title="SWS Event Management FAQs" />
+                  </div>
+                </div>
+              )}
               {page === 'about' && <AboutPage onQuote={quote} />}
               {page === 'contact' && <ContactPage onQuote={quote} />}
           </DivisionFilterProvider>
@@ -187,6 +241,8 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
         initialService={booking?.service ?? null}
         initialPackage={booking?.pkg ?? null}
         initialRentalItem={booking?.rental ?? null}
+        services={services}
+        rentals={rentals}
         isQuoteMode={booking?.quote ?? false}
       />
     </div>

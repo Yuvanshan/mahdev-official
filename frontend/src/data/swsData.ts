@@ -46,7 +46,7 @@ export interface SWSRentalItem {
   dailyRate: string;
   unit: string;
   minOrderQuantity: number;
-  availableStock: number;
+  availableStock: number | null;
   imageUrl: string;
   gallery?: string[];
   specs: { label: string; value: string }[];
@@ -79,7 +79,7 @@ export interface SWSGalleryItem {
   imageAlt?: string;
   id: string;
   title: string;
-  category: 'Weddings' | 'Conferences' | 'Corporate' | 'Birthdays & Socials' | 'Stage & Lighting' | 'Dining & Decor';
+  category: 'Wedding' | 'Birthday' | 'Cradle Ceremony' | 'Puberty Ceremony' | 'Engagement' | 'Homecoming' | 'Baby Shower' | 'Corporate' | 'Other Events';
   imageUrl: string;
   images?: string[];
   location: string;

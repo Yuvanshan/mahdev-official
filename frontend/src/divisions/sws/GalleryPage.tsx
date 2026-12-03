@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { SWSGalleryItem } from '../../data/swsData';
 import { getSwsImageAlt } from '../../data/swsLocalSeo';
 import { preferSavedAlt } from '../../config/imageAlt';
@@ -17,6 +17,17 @@ export const GalleryPage: React.FC<{
   const { isDivisionGalleryLoaded, divisionLoadErrors, loadDivisionData } = useFirestoreDataContext();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [shareToast, setShareToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (openIndex === null) return;
+    const closeOnHistoryNavigation = () => setOpenIndex(null);
+    window.addEventListener('popstate', closeOnHistoryNavigation);
+    window.addEventListener('hashchange', closeOnHistoryNavigation);
+    return () => {
+      window.removeEventListener('popstate', closeOnHistoryNavigation);
+      window.removeEventListener('hashchange', closeOnHistoryNavigation);
+    };
+  }, [openIndex]);
 
   const filtered = useDivisionFilteredItems('sws-gallery', items, (item) => ({
     title: item.title,
@@ -61,6 +72,8 @@ export const GalleryPage: React.FC<{
               fallbackSources={item.images}
               alt={preferSavedAlt(item.imageAlt, getSwsImageAlt(item.title, item.category))}
               onOpen={() => setOpenIndex(index)}
+              loading={index < 2 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : undefined}
               watermark
             />
           ))}

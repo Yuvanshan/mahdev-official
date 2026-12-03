@@ -1,6 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { existsSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
 import { DEFAULT_SITE_ORIGIN, resolveSiteOrigin } from './src/config/site';
@@ -46,19 +45,6 @@ export default defineConfig(({ mode }) => {
           return missingVerificationTags
             ? htmlWithCurrentOrigin.replace('</head>', `${missingVerificationTags}\n  </head>`)
             : htmlWithCurrentOrigin;
-        },
-      },
-      {
-        // public/ files are copied as-is, so point their links at the configured domain.
-        name: 'site-origin-public-files',
-        apply: 'build',
-        closeBundle() {
-          if (siteOrigin === DEFAULT_SITE_ORIGIN) return;
-          for (const file of ['llms.txt']) {
-            const target = path.resolve(projectRoot, 'dist', file);
-            if (!existsSync(target)) continue;
-            writeFileSync(target, readFileSync(target, 'utf8').replaceAll(DEFAULT_SITE_ORIGIN, siteOrigin));
-          }
         },
       },
     ],

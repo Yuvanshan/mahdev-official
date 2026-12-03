@@ -49,7 +49,7 @@ This document outlines the environment configuration architecture for the **Mahd
 | `VITE_FIREBASE_FIRESTORE_DATABASE_ID` | Client | Public | Firestore database ID used by legacy maintenance scripts | Firebase Console value |
 | `FIREBASE_PROJECT_ID` | Server | Standard | Project ID used to validate customer ID tokens and admin customer actions | Same Firebase project as the client config |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Server | **Confidential** | Firebase service-account JSON used by Firebase Admin services and to sign short-lived cross-site SSO custom tokens; never expose with a `VITE_` prefix | Existing Firebase service account for the configured project |
-| `SSO_ALLOWED_ORIGINS` | Server | Standard | Optional comma-separated HTTPS origins to add to the cross-site sign-in allowlist when custom corporate or division domains are introduced | `https://mahdev.lk,https://sws.mahdev.lk,https://u1.mahdev.lk` |
+| `SSO_ALLOWED_ORIGINS` | Server | Standard | Optional comma-separated HTTPS origins to add to the cross-site sign-in allowlist when custom corporate or division domains are introduced | `https://mahdev.lk,https://sws-events.mahdev.lk,https://u1.mahdev.lk` |
 | `FIREBASE_AUTH_DOMAIN` | Server | Standard | Firebase Auth host used by the same-origin auth proxy | Same domain as `VITE_FIREBASE_AUTH_DOMAIN` |
 | `FIREBASE_STORAGE_BUCKET` | Server | Standard | Firebase Admin SDK storage bucket | Same bucket as the client config |
 | `FIRESTORE_DATABASE_ID` | Maintenance scripts | Standard | Firestore database ID for legacy export/maintenance tooling | Same database configured in Firebase |

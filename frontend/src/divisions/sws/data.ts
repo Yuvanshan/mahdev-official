@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { servicePagePath } from '../../config/itemSeo';
-import { SWS_SERVICES, type RentalCategory, type SWSGalleryItem, type SWSRentalItem, type SWSService } from '../../data/swsData';
+import type { RentalCategory, SWSGalleryItem, SWSRentalItem, SWSService } from '../../data/swsData';
+import { SWS_SERVICE_HIGHLIGHTS } from '../../data/swsLocalSeo';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { isSameDivision } from '../../services/firestore/divisions';
 import { getDefaultGallery } from '../../services/firestore/gallery';
-import { branchLocationTag } from '../../config/imageAlt';
 import { formatCurrency } from '../../utils/currency';
 import { getImageSourceCandidates } from '../../utils/imageSources';
 import { newestListedFirst } from '../../utils/listingOrder';
@@ -14,6 +14,19 @@ import { getServiceStartingPrice } from '../../components/common/StartingPriceTa
 type Loose = Record<string, unknown>;
 const loose = (value: unknown): Loose => (value && typeof value === 'object' ? value : {}) as Loose;
 const text = (value: unknown, fallback = ''): string => (typeof value === 'string' && value ? value : fallback);
+
+const galleryCategory = (value: string): SWSGalleryItem['category'] => {
+  const category = value.toLowerCase();
+  if (/wedding|marriage|bridal/.test(category)) return 'Wedding';
+  if (/birthday|kids|children/.test(category)) return 'Birthday';
+  if (/cradle|naming/.test(category)) return 'Cradle Ceremony';
+  if (/puberty|big girl|manjal|ponnurukku|saree ceremony/.test(category)) return 'Puberty Ceremony';
+  if (/engagement|registration/.test(category)) return 'Engagement';
+  if (/homecoming/.test(category)) return 'Homecoming';
+  if (/baby shower|gender reveal/.test(category)) return 'Baby Shower';
+  if (/corporate|conference|business/.test(category)) return 'Corporate';
+  return 'Other Events';
+};
 
 const swsCopy = (value: string): string => value.trim()
   .replace(/\benterence\b/gi, (word) => word[0] === word[0].toUpperCase() ? 'Entrance' : 'entrance')
@@ -28,16 +41,54 @@ const swsCopy = (value: string): string => value.trim()
 
 const FALLBACK_SERVICE_FEATURES = ['Professional Consultation', 'Dedicated Stage Crew'];
 
-/** Live SWS services from the admin portal (admin order, newest first), else the saved examples. */
+const FALLBACK_SERVICE_GALLERY: Array<{
+  category: SWSGalleryItem['category'];
+  serviceCategory: SWSService['category'];
+  name: string;
+  highlightIndex: number;
+}> = [
+  { category: 'Wedding', serviceCategory: 'decor', name: 'Wedding Decoration', highlightIndex: 0 },
+  { category: 'Birthday', serviceCategory: 'decor', name: 'Birthday Decoration', highlightIndex: 1 },
+  { category: 'Cradle Ceremony', serviceCategory: 'decor', name: 'Cradle Ceremony Decoration', highlightIndex: 2 },
+  { category: 'Puberty Ceremony', serviceCategory: 'decor', name: 'Puberty Ceremony Decoration', highlightIndex: 3 },
+  { category: 'Engagement', serviceCategory: 'decor', name: 'Engagement Decoration', highlightIndex: 4 },
+  { category: 'Baby Shower', serviceCategory: 'decor', name: 'Baby Shower Decoration', highlightIndex: 5 },
+  { category: 'Corporate', serviceCategory: 'production', name: 'Corporate Event Decoration', highlightIndex: 6 },
+];
+
+function getGalleryBackedServices(gallery: SWSGalleryItem[]): SWSService[] {
+  return FALLBACK_SERVICE_GALLERY.flatMap(({ category, serviceCategory, name, highlightIndex }) => {
+    const example = gallery.find((item) => item.category === category && item.imageUrl);
+    if (!example) return [];
+    const highlight = SWS_SERVICE_HIGHLIGHTS[highlightIndex];
+    return [{
+      id: `sws-gallery-service-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      name,
+      category: serviceCategory,
+      tagline: highlight.heading,
+      description: highlight.body,
+      detailedDescription: highlight.body,
+      startingPrice: '',
+      price: null,
+      imageAlt: example.imageAlt,
+      imageUrl: example.imageUrl,
+      gallery: example.images?.length ? example.images : [example.imageUrl],
+      features: [],
+    }];
+  });
+}
+
+/** Live SWS services from the admin portal; fallback cards use only published SWS gallery work. */
 export function useSwsServices(): SWSService[] {
   const { services: raw } = useFirestoreDataContext();
+  const gallery = useSwsGallery();
   return useMemo<SWSService[]>(() => {
     const live = newestListedFirst(
       (raw || [])
         .filter((s) => isSameDivision(s.division, 'sws') || isSameDivision(loose(s).divisionId as string, 'sws'))
         .sort((a, b) => Number(loose(a).order ?? loose(a).sortOrder ?? 0) - Number(loose(b).order ?? loose(b).sortOrder ?? 0)),
     );
-    if (live.length === 0) return SWS_SERVICES;
+    if (live.length === 0) return getGalleryBackedServices(gallery);
     return live.map((s) => {
       const extra = loose(s);
       const price = getServiceStartingPrice(extra);
@@ -62,7 +113,7 @@ export function useSwsServices(): SWSService[] {
         badge: swsCopy(s.badge || 'Featured Service'),
       };
     });
-  }, [raw]);
+  }, [gallery, raw]);
 }
 
 export interface SwsHero {
@@ -134,10 +185,10 @@ export function useSwsRentals(): SWSRentalItem[] {
           description: swsCopy(p.description || ''),
           dailyRate: typeof p.price === 'number'
             ? `${formatCurrency(p.price, 'LKR')}/day`
-            : String(p.price || 'Rs. 50/day').replace(/\bUSD\b|\$/gi, 'Rs.'),
+            : 'Price on request',
           unit: 'Day',
           price: typeof p.price === 'number' ? p.price : null,
-          availableStock: typeof p.stock === 'number' ? p.stock : 10,
+          availableStock: typeof p.stock === 'number' ? p.stock : null,
           minOrderQuantity: 1,
           imageUrl: images[0] || '',
           gallery: images,
@@ -168,11 +219,11 @@ export function useSwsGallery(): SWSGalleryItem[] {
         id: item.id,
         imageAlt: swsCopy(text(extra.imageAlt)) || undefined,
         title: swsCopy(item.title),
-        category: swsCopy(category) as SWSGalleryItem['category'],
+        category: galleryCategory(swsCopy(category)),
         imageUrl: images[0] || single,
         images,
-        location: branchLocationTag(swsCopy(text(extra.location))),
-        year: !year || year === '2024' ? '2026' : year,
+        location: swsCopy(text(extra.location)),
+        year,
         description: swsCopy(text(extra.description || extra.caption)),
         tags: Array.isArray(extra.tags)
           ? extra.tags.filter((tag): tag is string => typeof tag === 'string').map(swsCopy)

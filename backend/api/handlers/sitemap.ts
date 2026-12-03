@@ -15,6 +15,7 @@ import {
   getDivisionSiteForHost,
 } from '../../../shared/config/divisionSites.js';
 import { SWS_LANDING_PAGES } from '../../../shared/data/swsLandingPages.js';
+import { SWS_GALLERY_CATEGORIES } from '../../../shared/data/swsGalleryCategories.js';
 import { getRequestSiteOrigin } from '../../seo/requestOrigin.js';
 
 const STATIC_PUBLIC_PATHS = [
@@ -107,6 +108,14 @@ function isValidDate(value: unknown): string | null {
   if (typeof value !== 'string' && typeof value !== 'number') return null;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+}
+
+function isSwsGalleryRecord({ data }: Pick<TursoDocument, 'data'>): boolean {
+  const normalize = (value: unknown) =>
+    typeof value === 'string' ? value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') : '';
+  return [data.division, data.divisionId]
+    .map(normalize)
+    .some((value) => ['sws', 'sws-event-management', 'sws-events', 'div-sws'].includes(value));
 }
 
 const MAX_IMAGES_PER_URL = 1000;
@@ -295,8 +304,34 @@ export function buildSitemapXml(
         : []
     )
   );
+  const isSwsOrigin = getDivisionSiteForHost(new URL(origin).hostname) === 'sws';
+  const staticPaths = [
+    ...STATIC_PUBLIC_PATHS,
+    ...(isSwsOrigin
+      ? [
+          '/explore-events',
+          '/projects',
+          '/reviews',
+          '/rentals',
+          ...SWS_GALLERY_CATEGORIES.map(
+            ({ category }) => `/gallery?category=${encodeURIComponent(category.toLowerCase())}`,
+          ),
+        ]
+      : []),
+  ];
+  const galleryDocuments = [...(content.gallery || []), ...(content.mediaAssets || [])];
+  const publicGalleryDocuments = (isSwsOrigin
+    ? galleryDocuments.filter(isSwsGalleryRecord)
+    : galleryDocuments
+  ).filter(({ data }) =>
+    data.isPublished !== false &&
+    data.status !== 'hidden' &&
+    data.status !== 'inactive' &&
+    data.status !== 'draft' &&
+    data.status !== 'archived'
+  );
   const entries = new Map<string, string>(
-    STATIC_PUBLIC_PATHS
+    staticPaths
       .filter((path) =>
         (!inactiveDivisionPaths.has(path) ||
             DIVISION_SITE_IDS.some((id) => path === `/${id}`)) &&
@@ -314,7 +349,7 @@ export function buildSitemapXml(
   );
   const dynamicEntries: Array<[string, string]> = [
     ...recordsToEntries(
-      publishedPages,
+      (isSwsOrigin ? publishedPages.filter(isSwsGalleryRecord) : publishedPages),
       ({ data }) => {
         const slug = publicSlug(data.slug);
         if (!slug) return null;
@@ -358,7 +393,8 @@ export function buildSitemapXml(
         data.isPublished !== false &&
         data.status !== 'inactive' &&
         data.status !== 'draft' &&
-        data.isDeleted !== true
+        data.isDeleted !== true &&
+        (!isSwsOrigin || isSwsGalleryRecord({ data }))
       ),
       ({ data, id }) => {
         const slug = publicSlug(data.slug || id);
@@ -368,7 +404,7 @@ export function buildSitemapXml(
       true,
     ),
     ...recordsToEntries(
-      (content.categories || []).filter(({ data }) => data.isPublished !== false && data.status !== 'inactive' && data.isDeleted !== true),
+      (isSwsOrigin ? [] : content.categories || []).filter(({ data }) => data.isPublished !== false && data.status !== 'inactive' && data.isDeleted !== true),
       ({ data }) => {
         const slug = publicSlug(data.slug);
         return slug && !slug.includes('/') ? `/services/category/${slug}` : null;
@@ -391,19 +427,13 @@ export function buildSitemapXml(
       true,
     ),
     ...recordsToEntries(
-      [...(content.gallery || []), ...(content.mediaAssets || [])].filter(({ data }) =>
-        data.isPublished !== false &&
-        data.status !== 'hidden' &&
-        data.status !== 'inactive' &&
-        data.status !== 'draft' &&
-        data.status !== 'archived'
-      ),
+      publicGalleryDocuments,
       ({ data, id }) => gallerySeo(data, id).path,
       origin,
       true,
     ),
     ...recordsToEntries(
-      content.portfolio.filter(({ data }) =>
+      (isSwsOrigin ? [] : content.portfolio).filter(({ data }) =>
         data.isPublished === true || data.status === 'published' || data.status === 'active'
       ),
       ({ data, id }) => {
@@ -413,6 +443,14 @@ export function buildSitemapXml(
       origin,
       true,
     ),
+    ...(isSwsOrigin
+      ? recordsToEntries(
+          publicGalleryDocuments,
+          ({ id }) => `/projects/${encodeURIComponent(id)}`,
+          origin,
+          true,
+        )
+      : []),
   ];
 
   for (const [path, item] of dynamicEntries) {
@@ -447,7 +485,7 @@ export function scopeSitemapXmlToOrigin(xml: string, origin: string): string {
           location = escapeXml(`${allowedOrigin}/`);
         } else if (originalUrl.pathname.startsWith('/sws/')) {
           location = escapeXml(`${allowedOrigin}${originalUrl.pathname.slice('/sws'.length)}`);
-        } else if (/^\/(projects|portfolio|blog|careers|products)(?:\/|$)/.test(originalUrl.pathname)) {
+        } else if (/^\/(portfolio|blog|careers|products)(?:\/|$)/.test(originalUrl.pathname)) {
           continue;
         } else {
           location = escapeXml(originalUrl.href.replace(/\/$/, '') || `${allowedOrigin}/`);

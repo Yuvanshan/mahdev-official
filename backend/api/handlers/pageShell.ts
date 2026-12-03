@@ -134,7 +134,7 @@ async function serveShell(req: IncomingMessage, res: ServerResponse, forcedStatu
   if (status === 200) {
     // Single service/product/project/gallery URLs get their own title, description and canonical.
     try {
-      const seo = await resolveDynamicRouteSeo(seoPath, url.searchParams);
+      const seo = await resolveDynamicRouteSeo(seoPath, url.searchParams, hostDivision);
       if (seo) {
         html = renderSeoHtml(html, seo, origin);
         isItemPage = !seo.path.toLowerCase().startsWith('/blog/');

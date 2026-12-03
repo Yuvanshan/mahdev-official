@@ -58,8 +58,17 @@ export function useDrawerLock(open: boolean, onClose: () => void) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
+    const onHistoryNavigation = () => onClose();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('popstate', onHistoryNavigation);
+    window.addEventListener('hashchange', onHistoryNavigation);
+    window.addEventListener('mahdev:routechange', onHistoryNavigation);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('popstate', onHistoryNavigation);
+      window.removeEventListener('hashchange', onHistoryNavigation);
+      window.removeEventListener('mahdev:routechange', onHistoryNavigation);
+    };
   }, [open, onClose]);
   useBodyScrollLock(open);
 }

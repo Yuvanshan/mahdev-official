@@ -62,6 +62,39 @@ export const SWS_LANDING_PAGES: readonly SwsLandingPage[] = [
     ],
   },
   {
+    slug: 'engagement-decoration',
+    title: 'Engagement Decoration in Sri Lanka | SWS Event Management',
+    description: 'Engagement stage and venue decoration with floral backdrops and styling by SWS Event Management in Trincomalee and Colombo.',
+    heading: 'Engagement Decoration in Trincomalee & Colombo',
+    paragraphs: [
+      'SWS Event Management decorates engagement celebrations with ring-ceremony stages, floral backdrops, walkways and table styling in Trincomalee and Colombo.',
+      'Share your venue, colours and event date so our team can discuss a setup that suits your celebration and space.',
+      `Contact SWS to check availability and discuss your design. ${QUOTE}`,
+    ],
+  },
+  {
+    slug: 'homecoming-decoration',
+    title: 'Homecoming Decoration in Sri Lanka | SWS Event Management',
+    description: 'Homecoming decoration and styling for stages, floral backdrops and celebrations by SWS Event Management in Trincomalee and Colombo.',
+    heading: 'Homecoming Decoration in Trincomalee & Colombo',
+    paragraphs: [
+      'SWS Event Management styles homecoming celebrations with decorated stages, floral backdrops and venue details in Trincomalee and Colombo.',
+      'Tell us about your venue, preferred colours and event date to discuss a suitable setup for your celebration.',
+      `Contact SWS to check availability and discuss your design. ${QUOTE}`,
+    ],
+  },
+  {
+    slug: 'baby-shower-decoration',
+    title: 'Baby Shower Decoration in Sri Lanka | SWS Event Management',
+    description: 'Baby shower decoration with flowers, drapes, balloons and lighting by SWS Event Management in Trincomalee and Colombo.',
+    heading: 'Baby Shower Decoration in Trincomalee & Colombo',
+    paragraphs: [
+      'SWS Event Management decorates baby showers with flowers, drapes, balloons and lighting in Trincomalee and Colombo.',
+      'Share your theme, venue and event date so the team can discuss a design suited to your gathering.',
+      `Contact SWS to check availability and discuss your design. ${QUOTE}`,
+    ],
+  },
+  {
     slug: 'puberty-ceremony-decoration',
     title: 'Puberty Ceremony Decoration | SWS Event Management',
     description: 'Traditional puberty ceremony (Manjal Neerattu Vizha) stage and floral decoration in Trincomalee and Colombo. Call 075 092 8078.',

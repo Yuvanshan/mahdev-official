@@ -1,6 +1,7 @@
 import React from 'react';
 import { COMPANY_INFO, getMailtoLink, getTelLink } from '../../config/company';
 import { SWS_BUSINESS } from '../../data/swsLocalSeo';
+import { getDivisionWhatsAppUrl } from '../../utils/whatsapp';
 import { DivisionSocialLinks } from '../../components/common/DivisionSocialLinks';
 import { useSwsServices } from './data';
 import { NAV_PAGES, PAGE_LABELS, pageHref, swsSiteHref } from './nav';
@@ -20,13 +21,24 @@ export const Footer: React.FC = () => {
             <span>{siteIdentity.name}</span>
           </a>
           <p>{siteIdentity.description}</p>
-          <DivisionSocialLinks divisionId="sws" brandName="SWS Events" navClassName="sws-footer__social" linkClassName="" />
+          <p className="sws-footer__parent">A division of MAHDEV (Pvt) Ltd.</p>
+          <DivisionSocialLinks
+            divisionId="sws"
+            brandName="SWS Event Management"
+            fallbackSocials={{
+              facebook: 'https://www.facebook.com/SWSEventsManagement/',
+              instagram: 'https://www.instagram.com/sws_event_management/',
+              youtube: 'https://www.youtube.com/@sws_event_management',
+              tiktok: 'https://www.tiktok.com/@sws_event_management',
+            }}
+            navClassName="sws-footer__social"
+            linkClassName=""
+          />
         </div>
 
         <div className="sws-footer__links">
           <h2>Useful Links</h2>
           <ul>
-            {/* The six site pages only: cross-site links live in the header's "Other Services" menu. */}
             {NAV_PAGES.map((page) => <li key={page}><a href={pageHref(page)}>{PAGE_LABELS[page]}</a></li>)}
           </ul>
         </div>
@@ -49,6 +61,7 @@ export const Footer: React.FC = () => {
           <p><strong>Trincomalee:</strong> {SWS_BUSINESS.trincomalee.full}</p>
           <p><strong>Colombo:</strong> {SWS_BUSINESS.colombo.full}</p>
           <p><strong>Phone:</strong> <a href={getTelLink(COMPANY_INFO.primaryPhone)}>{COMPANY_INFO.primaryPhone}</a></p>
+          <p><strong>WhatsApp:</strong> <a href={getDivisionWhatsAppUrl('sws', 'I would like to enquire about your event decoration services.')} target="_blank" rel="noopener noreferrer">Chat with SWS Event Management</a></p>
           <p><strong>Email:</strong> <a href={getMailtoLink()}>{COMPANY_INFO.email}</a></p>
         </div>
       </div>

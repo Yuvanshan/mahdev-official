@@ -64,7 +64,9 @@ export const RentalsPage: React.FC<RentalsPageProps> = ({ items, onBookRental, o
                     />
                     <div className="sws-rental__body">
                       <p className="sws-rental__price">{item.dailyRate}</p>
-                      <p className="sws-rental__meta">{item.availableStock} in stock</p>
+                      <p className="sws-rental__meta">
+                        {item.availableStock === null ? 'Check availability' : `${item.availableStock} in stock`}
+                      </p>
                       <p className="sws-rental__meta"><Truck aria-hidden="true" />{TRANSPORT_NOTE}</p>
                       <RentalEstimator item={item} />
                       <button type="button" className="sws-stack__btn sws-rental__book" onClick={() => onBookRental(item)}>Book Rental</button>

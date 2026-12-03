@@ -48,7 +48,13 @@
     {
       "source": "/:alias(projects|work)",
       "destination": "/portfolio",
-      "permanent": true
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:mahdev-official\\.vercel\\.app|(?:www\\.)?mahdev\\.lk)$"
+        }
+      ]
     },
     {
       "source": "/journey",
@@ -58,7 +64,13 @@
     {
       "source": "/reviews",
       "destination": "/testimonials",
-      "permanent": true
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:mahdev-official\\.vercel\\.app|(?:www\\.)?mahdev\\.lk)$"
+        }
+      ]
     },
     {
       "source": "/privacy",
@@ -112,7 +124,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^sws[-a-z0-9]*\\.vercel\\.app$"
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
         }
       ],
       "destination": "/sws"
@@ -158,11 +170,11 @@
       "destination": "/mart"
     },
     {
-      "source": "/:route(services|rentals|about|contact|explore-events|privacy-policy|terms-and-conditions)",
+      "source": "/:route(services|projects|reviews|faq|rentals|about|contact|explore-events|privacy-policy|terms-and-conditions)",
       "has": [
         {
           "type": "host",
-          "value": "^sws[-a-z0-9]*\\.vercel\\.app$"
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
         }
       ],
       "destination": "/sws/:route/index.html"
@@ -172,7 +184,22 @@
       "has": [
         {
           "type": "host",
-          "value": "^sws[-a-z0-9]*\\.vercel\\.app$"
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        },
+        {
+          "type": "query",
+          "key": "category",
+          "value": "(?<swsCategory>.+)"
+        }
+      ],
+      "destination": "/api/page-shell?route=/gallery&category=:swsCategory"
+    },
+    {
+      "source": "/gallery",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
         }
       ],
       "missing": [
@@ -182,6 +209,24 @@
         }
       ],
       "destination": "/sws/gallery/index.html"
+    },
+    {
+      "source": "/gallery/:category",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ],
+      "destination": "/api/page-shell?route=/gallery/:category"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/robots"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/api/llms"
     },
     {
       "source": "/sitemap.xml",

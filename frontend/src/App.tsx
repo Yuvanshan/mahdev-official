@@ -382,14 +382,11 @@ function AppContent() {
     const events = ['pointerdown', 'keydown'] as const;
     const start = () => {
       events.forEach((name) => window.removeEventListener(name, start));
-      window.clearTimeout(timer);
       initAppCheck();
     };
-    const timer = window.setTimeout(start, 20000);
     events.forEach((name) => window.addEventListener(name, start, { once: true, passive: true }));
     return () => {
       events.forEach((name) => window.removeEventListener(name, start));
-      window.clearTimeout(timer);
     };
   }, []);
 
@@ -829,8 +826,8 @@ function AppContent() {
     }
 
     if (hostDivisionSite === 'sws') {
-      const swsUtilityRoutes = ['/services', '/gallery', '/rentals', '/about', '/contact', '/explore-events'];
-      if (swsUtilityRoutes.includes(normalizedPath)) {
+      const swsUtilityRoutes = ['/services', '/projects', '/gallery', '/reviews', '/rentals', '/about', '/faq', '/contact', '/explore-events'];
+      if (swsUtilityRoutes.includes(normalizedPath) || normalizedPath.startsWith('/projects/') || normalizedPath.startsWith('/gallery/')) {
         return <SWSView onNavigate={navigate} />;
       }
     }
@@ -1569,9 +1566,9 @@ function AppContent() {
   const ownsSwsChrome = activeDivisionSite === 'sws' && (
     (hostDivisionSite === 'sws' && (
       normalizedPath === '/' ||
-      /^\/(services|gallery|rentals|about|contact|explore-events)(?:\/|$)/.test(normalizedPath)
+      /^\/(services|projects|gallery|reviews|rentals|about|faq|contact|explore-events)(?:\/|$)/.test(normalizedPath)
     )) ||
-    /^\/sws(?:\/(?:services|gallery|rentals|about|contact|explore-events)(?:\/.*)?)?\/?$/.test(normalizedPath) ||
+    /^\/sws(?:\/(?:services|projects|gallery|reviews|rentals|about|faq|contact|explore-events)(?:\/.*)?)?\/?$/.test(normalizedPath) ||
     ['/sws-events', '/sws-event-management', '/event-management', '/events', '/divisions/sws', '/division/sws'].includes(normalizedPath)
   );
   // Division home views draw their own header and footer; utility pages use DivisionUtilityChrome below.
@@ -1606,7 +1603,7 @@ function AppContent() {
       <MainSiteScope active={!isAdminRoute && !activeDivisionSite && isMainSiteRoute(normalizedPath) && !/[?&](sku|mediaSku)=/.test(window.location.search)} />
       {/* Top Document Scroll Progress Bar */}
       {!isStandaloneComingSoon && <DocumentScrollProgress />}
-      {!isAdminRoute && <SeasonalOverlay />}
+      {!isAdminRoute && !isSwsRoute && <SeasonalOverlay />}
       {!isAdminRoute && <SeasonalWishesPopup onNavigate={navigate} />}
 
       {/* Interactive Magnetic Custom Cursor for Desktop */}

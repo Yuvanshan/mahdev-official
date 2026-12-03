@@ -210,7 +210,7 @@ export const HeroVideoBackground: React.FC<HeroVideoBackgroundProps> = ({
     const video = videoRef.current;
     if (!video || !hasVideo || isEmbedVideo) return;
     video.preload = 'metadata';
-    video.setAttribute('fetchpriority', 'high');
+    video.setAttribute('fetchpriority', 'low');
   }, [effectiveVideoSrc, hasVideo, isEmbedVideo]);
 
   return (

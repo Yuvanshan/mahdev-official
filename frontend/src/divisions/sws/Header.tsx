@@ -1,43 +1,78 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CalendarCheck, ChevronDown, Menu, ShoppingBag, X } from 'lucide-react';
 import type { SWSService } from '../../data/swsData';
 import { useCart } from '../../context/CartContext';
 import { DivisionAccountLink } from '../../components/common/DivisionAccountLink';
 import { useDrawerLock } from './hooks';
-import { NAV_PAGES, PAGE_LABELS, SISTER_SITES, pageHref, type SwsPage } from './nav';
+import { NAV_PAGES, PAGE_LABELS, pageHref, type SwsPage } from './nav';
 import { siteIdentity } from './site';
 
 interface HeaderProps {
   page: SwsPage | null;
   services: SWSService[];
   onOpenService: (service: SWSService) => void;
+  onBookNow: () => void;
 }
 
 const MENU_SERVICE_COUNT = 8;
 const BOOKINGS_HREF = '/account/bookings?division=sws';
 
 /** Floating white pill header: logo, centred nav with hover dropdowns and account/cart actions. */
-export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService }) => {
+export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, onBookNow }) => {
   const { totalQuantity, openCart } = useCart();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeDrawer = useCallback((restoreFocus = true) => {
+    setDrawerOpen(false);
+    if (restoreFocus) window.requestAnimationFrame(() => menuButtonRef.current?.focus());
+  }, []);
   useDrawerLock(drawerOpen, closeDrawer);
 
   const menuServices = services.slice(0, MENU_SERVICE_COUNT);
   const openService = (service: SWSService) => {
-    closeDrawer();
+    closeDrawer(false);
     onOpenService(service);
   };
   const current = (target: SwsPage): 'page' | undefined => (page === target ? 'page' : undefined);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const drawer = drawerRef.current;
+    if (!drawer) return;
+    const getFocusable = () => Array.from(
+      drawer.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden');
+    getFocusable()[0]?.focus();
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !drawer.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', trapFocus);
+    return () => document.removeEventListener('keydown', trapFocus);
+  }, [drawerOpen]);
 
   return (
     <>
       <header className="sws-header">
         <div className="sws-header__pill">
-          <a className="sws-logo" href={pageHref('home')} aria-label={`${siteIdentity.name} home`}>
+          <a className="sws-logo" href={pageHref('home')} aria-label={siteIdentity.name}>
             <img src={siteIdentity.logoPath} alt="" width={60} height={60} />
-            <span>{siteIdentity.shortName}</span>
+            <span>{siteIdentity.name}</span>
           </a>
 
           <nav className="sws-nav" aria-label="Primary">
@@ -59,21 +94,11 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService })
                   )}
                 </li>
               ))}
-              <li className="sws-dropdown">
-                <button type="button" aria-haspopup="true">
-                  <span>Other Services</span>
-                  <ChevronDown aria-hidden="true" />
-                </button>
-                <ul>
-                  {SISTER_SITES.map((site) => (
-                    <li key={site.href}><a href={site.href}>{site.label}</a></li>
-                  ))}
-                </ul>
-              </li>
             </ul>
           </nav>
 
           <div className="sws-header__actions">
+            <button type="button" className="sws-nav__book" onClick={onBookNow}>Book Now</button>
             <DivisionAccountLink className="sws-iconbtn sws-account" />
             <a className="sws-iconbtn sws-bookings-icon" href={BOOKINGS_HREF} aria-label="Bookings" title="Bookings">
               <CalendarCheck aria-hidden="true" />
@@ -84,6 +109,7 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService })
             </button>
             <button
               type="button"
+              ref={menuButtonRef}
               className="sws-iconbtn sws-burger"
               onClick={() => setDrawerOpen((open) => !open)}
               aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
@@ -96,19 +122,30 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService })
         </div>
       </header>
 
-      <div className={`sws-overlay ${drawerOpen ? 'is-open' : ''}`} onClick={closeDrawer} aria-hidden="true" />
-      <aside id="sws-drawer" className={`sws-drawer ${drawerOpen ? 'is-open' : ''}`} aria-label="Menu">
+      <div className={`sws-overlay ${drawerOpen ? 'is-open' : ''}`} onClick={() => closeDrawer()} aria-hidden="true" />
+      <aside
+        ref={drawerRef}
+        id="sws-drawer"
+        className={`sws-drawer ${drawerOpen ? 'is-open' : ''}`}
+        role="dialog"
+        aria-modal={drawerOpen}
+        aria-hidden={!drawerOpen}
+        aria-label="Menu"
+      >
         <div className="sws-drawer__head">
           <img src={siteIdentity.logoPath} alt="" width={40} height={40} />
-          <button type="button" className="sws-iconbtn" onClick={closeDrawer} aria-label="Close menu"><X aria-hidden="true" /></button>
+          <button type="button" className="sws-iconbtn" onClick={() => closeDrawer()} aria-label="Close menu"><X aria-hidden="true" /></button>
         </div>
         <nav className="sws-drawer__body" aria-label="Mobile">
           {NAV_PAGES.map((target) => (
-            <a key={target} className="sws-drawer__link" href={pageHref(target)} aria-current={current(target)} onClick={closeDrawer}>
+            <a key={target} className="sws-drawer__link" href={pageHref(target)} aria-current={current(target)} onClick={() => closeDrawer(false)}>
               {PAGE_LABELS[target]}
             </a>
           ))}
-          <a className="sws-drawer__link sws-drawer__bookings" href={BOOKINGS_HREF} onClick={closeDrawer}>
+          <button type="button" className="sws-drawer__link sws-drawer__book" onClick={() => { closeDrawer(false); onBookNow(); }}>
+            Book Now
+          </button>
+          <a className="sws-drawer__link sws-drawer__bookings" href={BOOKINGS_HREF} onClick={() => closeDrawer(false)}>
             <CalendarCheck aria-hidden="true" />
             <span>Bookings</span>
           </a>
@@ -119,9 +156,6 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService })
               ))}
             </DrawerGroup>
           )}
-          <DrawerGroup id="sites" label="Other Services" open={openGroup === 'sites'} onToggle={setOpenGroup}>
-            {SISTER_SITES.map((site) => <a key={site.href} href={site.href}>{site.label}</a>)}
-          </DrawerGroup>
         </nav>
         <div className="sws-drawer__foot">
           <DivisionAccountLink className="sws-drawer__account" />

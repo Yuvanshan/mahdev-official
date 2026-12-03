@@ -5,6 +5,7 @@ import { runMigrations } from './db/index.js';
 import { createTursoRouter } from './api/tursoRoutes.js';
 import sitemapHandler from './api/handlers/sitemap.js';
 import robotsHandler from './api/handlers/robots.js';
+import llmsHandler from './api/handlers/llms.js';
 
 const app = express();
 const port = Number(process.env.BACKEND_PORT || process.env.PORT || 4000);
@@ -30,6 +31,9 @@ app.get('/sitemap.xml', (req, res) => {
 });
 app.get('/robots.txt', (req, res) => {
   robotsHandler(req, res);
+});
+app.get('/llms.txt', (req, res) => {
+  llmsHandler(req, res);
 });
 app.use('/api/database', createTursoRouter());
 app.use('/api', apiRouter);

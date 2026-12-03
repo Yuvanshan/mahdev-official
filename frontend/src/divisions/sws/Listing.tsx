@@ -111,12 +111,14 @@ interface ListingCardProps {
   fallbackSources?: string[];
   alt: string;
   onOpen: () => void;
+  loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
   watermark?: boolean;
   badge?: string;
 }
 
 /** Photo card: image eases from 1.05 to 1 on hover, white glass pill with the title and a turning arrow. */
-export const ListingCard: React.FC<ListingCardProps> = ({ title, src, fallbackSources, alt, onOpen, watermark, badge }) => (
+export const ListingCard: React.FC<ListingCardProps> = ({ title, src, fallbackSources, alt, onOpen, loading = 'lazy', fetchPriority, watermark, badge }) => (
   <button type="button" className="sws-lcard" onClick={onOpen} aria-label={`Open ${title}`}>
     <span className="sws-lcard__img">
       <span className="sws-lcard__zoom">
@@ -125,7 +127,8 @@ export const ListingCard: React.FC<ListingCardProps> = ({ title, src, fallbackSo
           fallbackSources={fallbackSources}
           alt={alt}
           className="absolute inset-0"
-          imageWidth={640}
+          loading={loading}
+          fetchPriority={fetchPriority}
           fallbackClassName="bg-[#FFFCF7]"
           watermarkLabel={watermark ? 'SWS EVENT MANAGEMENT' : undefined}
         />

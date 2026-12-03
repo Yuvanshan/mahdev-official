@@ -156,7 +156,7 @@ Each division host also uses its own division logo for browser favicons, Apple t
 
 All division hosts are attached to this same Vercel project. Keep the division URL variables **unset for Preview** so preview builds cannot send users or crawlers to production hosts. The values are public build-time origins and saving them requires a production redeployment.
 
-Search indexing is enabled only when Vercel sets `VERCEL_ENV=production`; Vercel preview deployments and local builds remain `noindex`. `VITE_SITE_URL` is the canonical corporate origin. The `VITE_*_SITE_URL` division origins are used for each division's canonical URLs and host-specific sitemap. `llms.txt` lists the corporate and division sites. `VITE_APP_URL` is not used to override canonical URLs.
+Search indexing is enabled only when Vercel sets `VERCEL_ENV=production`; Vercel preview deployments and local builds remain `noindex`. `VITE_SITE_URL` is the canonical corporate origin. The `VITE_*_SITE_URL` division origins are used for each division's canonical URLs and host-specific sitemap. `/llms.txt` is generated per host: the SWS host lists SWS pages and facts, while the corporate host lists the parent company and its divisions. `VITE_APP_URL` is not used to override canonical URLs.
 
 After deploying SEO changes:
 
@@ -176,7 +176,7 @@ Until the division custom domains are configured, this shared Vercel project can
 
 The project currently has Vercel SSO deployment protection for non-custom domains. Temporary `*.vercel.app` aliases may therefore prompt visitors to sign in to Vercel. Do not disable SSO protection project-wide without explicit approval; use the owned `mahdev.lk` custom subdomains for public access if that protection must remain enabled.
 
-After purchase, add `mahdev.lk`, `www.mahdev.lk`, `sws.mahdev.lk`, `u1.mahdev.lk`, `it.mahdev.lk`, `travels.mahdev.lk`, and `mart.mahdev.lk` to this **same project** under **Settings → Domains**. Follow the DNS targets Vercel displays for each hostname; do not assume a copied A/CNAME value is valid for this project. Configure `VITE_SITE_URL` and the division origin variables above in the Production environment, then redeploy. The app maps each division host to its division homepage while using this project's shared `/api` functions, database, storage, and admin portal. See [DOMAIN_CONFIGURATION.md](./DOMAIN_CONFIGURATION.md) for the full rollout and verification checklist.
+Add `sws-events.mahdev.lk` (the requested SWS custom host) and any other owned custom hostnames to this **same project** under **Settings → Domains**. Follow the DNS targets Vercel displays for each hostname; do not assume a copied A/CNAME value is valid for this project. Keep SWS canonical URLs on `https://sws-events.vercel.app` until the custom host's DNS, HTTPS, and production routes have been verified; then update the SWS canonical origin and redeploy. The app maps each division host to its division homepage while using this project's shared `/api` functions, database, storage, and admin portal. On the existing `sws-events.vercel.app` alias, SWS links use clean public paths such as `/services` and `/rentals`; `/sws/...` is only an internal rewrite target. See [DOMAIN_CONFIGURATION.md](./DOMAIN_CONFIGURATION.md) for the full rollout and verification checklist.
 
 ---
 

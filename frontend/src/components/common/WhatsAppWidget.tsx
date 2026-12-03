@@ -196,7 +196,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
 
       {showWelcomeNotice && !isOpen && !isMobileViewport && (
         <div className="whatsapp-popup-notification">
-          <button type="button" onClick={openChat} className="whatsapp-popup-body" aria-label="Open WhatsApp chat">
+          <button type="button" onClick={openChat} className="whatsapp-popup-body">
             <span className="whatsapp-popup-title">{brandName} WhatsApp Support</span>
             <span className="whatsapp-popup-text">Need help with {brandName}? Chat with us on WhatsApp.</span>
           </button>
@@ -209,7 +209,7 @@ export const WhatsAppWidget: React.FC<{ hideOnMobile?: boolean; divisionId?: Div
       <button
         type="button"
         onClick={isOpen ? () => setIsOpen(false) : openChat}
-        aria-label={isOpen ? 'Close WhatsApp support' : `Chat with ${brandName} on WhatsApp`}
+        aria-label={isOpen ? 'Close WhatsApp support' : `Chat with ${brandName} on WhatsApp${hasUnreadNotice ? ', 1 new message' : ''}`}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         className="whatsapp-launcher flex h-14 w-14 items-center justify-center rounded-full text-white transition duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-4"

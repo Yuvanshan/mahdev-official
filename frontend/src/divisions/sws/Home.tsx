@@ -1,30 +1,33 @@
 import React from 'react';
-import type { SWSService } from '../../data/swsData';
-import { SWS_PRIMARY_HEADING } from '../../data/swsLocalSeo';
+import type { SWSGalleryItem, SWSService } from '../../data/swsData';
+import { SWS_PRIMARY_HEADING, SWS_SERVICE_AREA_SUMMARY } from '../../data/swsLocalSeo';
 import { HeroVideoBackground } from '../../components/common/HeroVideoBackground';
 import { Aos } from './Aos';
 import { useSwsHero } from './data';
 import { ServiceStack } from './ServiceStack';
 import { WhySection } from './WhySection';
 import { siteIdentity } from './site';
-import { pageHref } from './nav';
+import { pageHref, swsProjectHref } from './nav';
 import { DivisionStatisticsSection } from '../../components/common/DivisionStatisticsSection';
 import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
 import { OptimizedImage } from '../../components/ui/OptimizedImage';
 import { SWSLocalSection } from '../../components/sws/SWSLocalSection';
+import { prefersReducedMotion } from './hooks';
 
 export const HERO_IMAGE = '/assets/hero_landing_poster.webp';
 const DEFAULT_HERO_VIDEO = '/assets/hero_landing.mp4?v=4';
 
 interface HomeProps {
   services: SWSService[];
+  gallery: SWSGalleryItem[];
   onOpenService: (service: SWSService) => void;
+  onBookNow: () => void;
   /** Optional block rendered straight after the hero (the /sws/<slug> landing intro). */
   afterHero?: React.ReactNode;
 }
 
 /** Home: glass hero, why choose us, sticky service stack, fixed-background statement. */
-export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }) => {
+export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, onBookNow, afterHero }) => {
   const birthdayService = services.find((service) => /birthday/i.test(service.name));
   const birthdayImage = birthdayService?.imageUrl || birthdayService?.gallery[0];
   const statementImage = birthdayImage || services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
@@ -37,21 +40,24 @@ export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }
       <section className="sws-hero">
         <div className="sws-hero__bg" aria-hidden="true">
           {heroVideo
-            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="" overlayGradient="minimal" disableOnMobile={false} />
+            ? <HeroVideoBackground videoUrl={heroVideo} posterImageUrl={heroImage} title="" overlayGradient="minimal" disableOnMobile />
             : <OptimizedImage src={heroImage} alt="" fetchPriority="high" loading="eager" decoding="async" sizes="100vw" />}
         </div>
         <div className="sws-container sws-hero__wrap">
-          <Aos variant="fade-down" duration={1500} className="sws-hero__text">
+          <Aos variant="fade-down" duration={450} className="sws-hero__text">
             <h1 className="sws-hero__title" aria-label={SWS_PRIMARY_HEADING}>
               <span className="sws-shine">We Create Moments.</span>
               <br />
               <span className="sws-highlight">You Make Memories.</span>
             </h1>
             <p className="sws-hero__sub">{siteIdentity.description}</p>
-            <a className="sws-cta" href={pageHref('explore')}>Explore Events</a>
+            <div className="sws-hero__actions">
+              <a className="sws-cta" href={pageHref('explore')}>Explore Events</a>
+              <button type="button" className="sws-cta sws-cta--secondary" onClick={onBookNow}>Book Now</button>
+            </div>
           </Aos>
         </div>
-        <a className="sws-scrolldown" href="#sws-why" aria-label="Scroll to content" onClick={(e) => { e.preventDefault(); document.getElementById('sws-why')?.scrollIntoView({ behavior: 'smooth' }); }}>
+        <a className="sws-scrolldown" href="#sws-why" aria-label="Scroll to content" onClick={(e) => { e.preventDefault(); document.getElementById('sws-why')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth' }); }}>
           <span>Scroll</span>
           <span className="sws-scrolldown__arrow" aria-hidden="true">↓</span>
         </a>
@@ -61,7 +67,51 @@ export const Home: React.FC<HomeProps> = ({ services, onOpenService, afterHero }
       <DivisionStatisticsSection divisionId="sws" className="sws-container" />
       <WhySection services={services} />
       <ServiceStack services={services} onOpen={onOpenService} />
+      <section className="sws-home-projects">
+        <div className="sws-container">
+          <div className="sws-home-projects__heading">
+            <div>
+              <p className="sws-eyebrow">Selected SWS work</p>
+              <h2 className="sws-h2">Completed Projects</h2>
+            </div>
+            <a href={pageHref('projects')}>View all projects</a>
+          </div>
+          {gallery.length > 0 ? (
+            <div className="sws-home-projects__grid">
+              {gallery.slice(0, 3).map((item) => (
+                <a className="sws-home-project" href={swsProjectHref(item.id)} key={item.id}>
+                  <OptimizedImage
+                    src={item.imageUrl}
+                    alt={item.imageAlt || `${item.title} — SWS Event Management`}
+                    loading="lazy"
+                    decoding="async"
+                    sizes="(max-width: 700px) 100vw, 33vw"
+                  />
+                  <span className="sws-home-project__meta">
+                    <strong>{item.title}</strong>
+                    <span>{[item.category, item.location].filter(Boolean).join(' · ')}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <p className="sws-empty">SWS project examples will appear here when available.</p>
+          )}
+          <div className="sws-home-projects__links">
+            <a href={pageHref('gallery')}>Browse the SWS gallery</a>
+            <a href={pageHref('reviews')}>Read customer reviews</a>
+          </div>
+        </div>
+      </section>
       <DivisionTestimonialsSection divisionId="sws" title="What SWS clients say" />
+      <section className="sws-home-areas">
+        <div className="sws-container">
+          <p className="sws-eyebrow">Where we work</p>
+          <h2 className="sws-h2">Trincomalee, Colombo and nearby areas</h2>
+          <p>{SWS_SERVICE_AREA_SUMMARY}</p>
+          <a className="sws-cta" href={pageHref('contact')}>Contact SWS Event Management</a>
+        </div>
+      </section>
       <SWSLocalSection />
 
       {/* background-attachment: fixed gives the parallax; the text zooms in over 2.5s. */}

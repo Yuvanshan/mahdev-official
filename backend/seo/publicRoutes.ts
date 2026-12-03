@@ -12,7 +12,7 @@ import { DIVISION_SEO } from '../../shared/config/divisionSeo.js';
 import { getPageTitle } from '../../shared/config/pageTitles.js';
 import { withServiceArea } from '../../shared/config/itemSeo.js';
 import { CAREERS_PAGE_SEO } from '../../shared/config/careerSeo.js';
-import { getFaqStructuredData, getSwsStructuredData, SWS_BUSINESS, SWS_PRIMARY_HEADING, SWS_SERVICE_AREA_SUMMARY, SWS_SERVICE_HIGHLIGHTS } from '../../shared/data/swsLocalSeo.js';
+import { getFaqStructuredData, getSwsStructuredData, SWS_BUSINESS, SWS_FAQS, SWS_PRIMARY_HEADING, SWS_SERVICE_AREA_SUMMARY, SWS_SERVICE_HIGHLIGHTS } from '../../shared/data/swsLocalSeo.js';
 import { getSiteFaqStructuredData, SITE_FAQS } from '../../shared/data/siteFaqs.js';
 import { U1_PRIMARY_HEADING, U1_SERVICE_AREA_SUMMARY, U1_SERVICE_HIGHLIGHTS } from '../../shared/data/u1LocalSeo.js';
 import { getCanonicalPublicUrl, getDivisionSiteUrl } from '../../shared/config/divisionSites.js';
@@ -33,6 +33,8 @@ export interface RouteSeo {
   ogImage?: string;
   /** Optional brand for social previews on a distinct division landing page. */
   siteName?: string;
+  /** Keep a deliberately exact social description without adding the default service-area suffix. */
+  preserveDescription?: boolean;
   /** Extra JSON-LD blocks added to this page's prerendered <head>. */
   structuredData?: Array<Record<string, unknown>>;
   keywords?: readonly string[];
@@ -112,7 +114,7 @@ const ROUTES: RouteSeo[] = [
     path: '/sws/services',
     siteName: 'SWS Event Management',
     ogImage: '/assets/og/og-sws.jpg',
-    title: 'Event Services | SWS Event Management',
+    title: 'Event Decoration Services | SWS Event Management',
     description: 'Explore event decoration, planning and production services from SWS Event Management in Trincomalee, Nilaveli, Uppuveli and Colombo, Sri Lanka.',
     heading: 'SWS Event Services',
     intro: SWS_SERVICE_AREA_SUMMARY,
@@ -123,11 +125,42 @@ const ROUTES: RouteSeo[] = [
     path: '/sws/gallery',
     siteName: 'SWS Event Management',
     ogImage: '/assets/og/og-sws.jpg',
-    title: 'Event Gallery | SWS Event Management',
-    description: 'Explore wedding, corporate and social event work by SWS Event Management in Sri Lanka.',
+    title: 'Event Decoration Gallery | SWS Event Management',
+    description: 'Explore completed wedding, birthday, cradle ceremony and special event decoration projects by SWS Event Management.',
     heading: 'SWS Event Gallery',
     intro: 'Browse event styling, decoration and production work by SWS Event Management.',
     structuredData: [divisionBreadcrumb('sws')],
+  },
+  {
+    path: '/sws/projects',
+    siteName: 'SWS Event Management',
+    ogImage: '/assets/og/og-sws.jpg',
+    title: 'Our Projects | SWS Event Management',
+    description: 'View published event decoration and styling projects from SWS Event Management in Trincomalee, Colombo and nearby areas.',
+    heading: 'SWS Event Management Projects',
+    intro: 'Browse published examples of SWS event decoration and styling work. Project details are shown only when available in the SWS gallery.',
+    structuredData: [divisionBreadcrumb('sws')],
+  },
+  {
+    path: '/sws/reviews',
+    siteName: 'SWS Event Management',
+    ogImage: '/assets/og/og-sws.jpg',
+    title: 'Customer Reviews | SWS Event Management',
+    description: 'Read published customer reviews for SWS Event Management.',
+    heading: 'SWS Customer Reviews',
+    intro: 'Customer reviews displayed here are drawn from public review and testimonial records published for SWS Event Management.',
+    structuredData: [divisionBreadcrumb('sws')],
+  },
+  {
+    path: '/sws/faq',
+    siteName: 'SWS Event Management',
+    ogImage: '/assets/og/og-sws.jpg',
+    title: 'FAQs | SWS Event Management',
+    description: 'Answers about SWS event decoration services, quotations, booking, locations, photography and event rentals.',
+    heading: 'SWS Event Management FAQs',
+    intro: 'Find answers to common questions about planning and booking event decoration and related services with SWS.',
+    articleContent: SWS_FAQS.map((faq) => ({ heading: faq.question, text: faq.answer })),
+    structuredData: [getFaqStructuredData(), divisionBreadcrumb('sws')],
   },
   {
     path: '/sws/rentals',
@@ -168,6 +201,7 @@ const ROUTES: RouteSeo[] = [
   {
     path: '/sws/privacy-policy',
     siteName: 'SWS Event Management',
+    ogImage: '/assets/og/og-sws.jpg',
     title: 'Privacy Policy | SWS Event Management',
     description: 'Privacy information for customers and visitors using SWS Event Management services and website.',
     heading: 'SWS Event Management Privacy Policy',
@@ -176,6 +210,7 @@ const ROUTES: RouteSeo[] = [
   {
     path: '/sws/terms-and-conditions',
     siteName: 'SWS Event Management',
+    ogImage: '/assets/og/og-sws.jpg',
     title: 'Terms & Conditions | SWS Event Management',
     description: 'Terms and conditions for using the SWS Event Management website and event services.',
     heading: 'SWS Event Management Terms and Conditions',
@@ -190,15 +225,30 @@ const ROUTES: RouteSeo[] = [
     heading: page.heading,
     intro: page.paragraphs[0],
     articleContent: page.paragraphs.slice(1).map((text) => ({ text })),
-    structuredData: [{
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_ORIGIN}/` },
-        { '@type': 'ListItem', position: 2, name: DIVISION_SEO.sws.name, item: getDivisionSiteUrl('sws') },
-        { '@type': 'ListItem', position: 3, name: page.heading, item: getDivisionSiteUrl('sws', `/${page.slug}`) },
-      ],
-    }],
+    structuredData: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: page.heading,
+        description: page.description,
+        url: getDivisionSiteUrl('sws', `/${page.slug}`),
+        provider: { '@id': `${SWS_BUSINESS.url}#trincomalee` },
+        areaServed: [
+          { '@type': 'City', name: 'Trincomalee' },
+          { '@type': 'City', name: 'Colombo' },
+          { '@type': 'Country', name: 'Sri Lanka' },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: DIVISION_SEO.sws.name, item: getDivisionSiteUrl('sws') },
+          { '@type': 'ListItem', position: 3, name: page.heading, item: getDivisionSiteUrl('sws', `/${page.slug}`) },
+        ],
+      },
+    ],
   })),
   {
     path: '/u1',

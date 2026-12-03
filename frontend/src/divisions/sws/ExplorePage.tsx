@@ -134,7 +134,7 @@ const InterleavedExplorePage: React.FC<ExplorePageProps> = ({
       imageAlt: preferSavedAlt(item.imageAlt, getSwsImageAlt(item.name, item.categoryLabel)),
       price: item.price,
       searchText: [item.tagline, item.description, item.categoryLabel, ...item.features].join(' '),
-      meta: `${item.dailyRate} · ${item.availableStock} in stock`,
+      meta: `${item.dailyRate} · ${item.availableStock === null ? 'Check availability' : `${item.availableStock} in stock`}`,
       source: item,
     }));
 

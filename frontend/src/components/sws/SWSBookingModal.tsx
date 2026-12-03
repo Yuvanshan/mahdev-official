@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   X,
@@ -17,9 +17,7 @@ import {
   Layers,
 } from 'lucide-react';
 import {
-  SWS_SERVICES,
   SWS_PACKAGES,
-  SWS_RENTAL_INVENTORY,
   SWSService,
   SWSPackage,
   SWSRentalItem,
@@ -38,6 +36,8 @@ interface SWSBookingModalProps {
   initialService?: SWSService | null;
   initialPackage?: SWSPackage | null;
   initialRentalItem?: SWSRentalItem | null;
+  services: SWSService[];
+  rentals: SWSRentalItem[];
   isQuoteMode?: boolean;
 }
 
@@ -47,6 +47,8 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
   initialService,
   initialPackage,
   initialRentalItem,
+  services,
+  rentals,
   isQuoteMode = false,
 }) => {
   const [eventType, setEventType] = useState('Wedding');
@@ -56,25 +58,37 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
   const [eventDate, setEventDate] = useState('');
   const [alternateDate, setAlternateDate] = useState('');
   const [venueLocation, setVenueLocation] = useState('');
-  const [guestCount, setGuestCount] = useState('150 - 300 Guests');
+  const [guestCount, setGuestCount] = useState('Not sure yet');
   const [clientName, setClientName] = useState('');
   const [clientEmail, setClientEmail] = useState('');
   const [clientPhone, setClientPhone] = useState('');
   const [specialRequirements, setSpecialRequirements] = useState('');
-  const [budgetTier, setBudgetTier] = useState('Standard (LKR 350,000 - 800,000)');
+  const [budgetTier, setBudgetTier] = useState('Not sure yet');
 
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [inquiryRef, setInquiryRef] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
+  const [submissionError, setSubmissionError] = useState('');
+  const submissionInFlight = useRef(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (initialService) {
       setSelectedServiceId(initialService.id);
       setSelectedPackageId('');
       setSelectedRentalId('');
-      if (initialService.id.includes('wedding')) setEventType('Wedding');
-      else if (initialService.id.includes('birthday')) setEventType('Birthday');
-      else if (initialService.id.includes('corporate')) setEventType('Corporate');
-      else if (initialService.id.includes('engagement')) setEventType('Engagement');
+      const serviceLabel = `${initialService.name} ${initialService.category}`.toLowerCase();
+      if (serviceLabel.includes('cradle')) setEventType('Cradle Ceremony');
+      else if (/puberty|big girl/.test(serviceLabel)) setEventType('Puberty Ceremony');
+      else if (serviceLabel.includes('birthday')) setEventType('Birthday');
+      else if (serviceLabel.includes('corporate')) setEventType('Corporate');
+      else if (serviceLabel.includes('engagement')) setEventType('Engagement');
+      else if (serviceLabel.includes('baby shower')) setEventType('Baby Shower');
+      else if (serviceLabel.includes('wedding')) setEventType('Wedding');
     } else if (initialPackage) {
       setSelectedPackageId(initialPackage.id);
       setSelectedServiceId('');
@@ -86,7 +100,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
       setSelectedServiceId('');
       setSelectedPackageId('');
       setSpecialRequirements(
-        `Rental Item: ${initialRentalItem.name} (${initialRentalItem.categoryLabel})\nRate: ${initialRentalItem.dailyRate} ${initialRentalItem.unit}\nEstimated Quantity: ${initialRentalItem.minOrderQuantity || 1} units`
+        `Rental Item: ${initialRentalItem.name} (${initialRentalItem.categoryLabel})\nRate: ${initialRentalItem.dailyRate}\nEstimated Quantity: ${initialRentalItem.minOrderQuantity || 1} units`
       );
     }
   }, [initialService, initialPackage, initialRentalItem]);
@@ -94,14 +108,59 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
   const reduceMotion = useReducedMotion();
   useBodyScrollLock(isOpen);
 
-  const selectedSrv = selectedServiceId ? SWS_SERVICES.find((s) => s.id === selectedServiceId) : null;
-  const selectedPkg = selectedPackageId ? SWS_PACKAGES.find((p) => p.id === selectedPackageId) : null;
-  const selectedRent = selectedRentalId ? SWS_RENTAL_INVENTORY.find((r) => r.id === selectedRentalId) : null;
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    dialog?.querySelector<HTMLElement>('button[aria-label="Close booking modal"]')?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submissionInFlight.current) {
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden');
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    };
+  }, [isOpen]);
+
+  const selectedSrv = selectedServiceId
+    ? services.find((service) => service.id === selectedServiceId) ||
+      (initialService?.id === selectedServiceId ? initialService : null)
+    : null;
+  const selectedPkg = selectedPackageId
+    ? SWS_PACKAGES.find((pkg) => pkg.id === selectedPackageId) ||
+      (initialPackage?.id === selectedPackageId ? initialPackage : null)
+    : null;
+  const selectedRent = selectedRentalId
+    ? rentals.find((rental) => rental.id === selectedRentalId) ||
+      (initialRentalItem?.id === selectedRentalId ? initialRentalItem : null)
+    : null;
 
   const getFullWhatsAppUrl = (refId?: string) => {
-    const title = selectedPkg?.name || selectedSrv?.name || selectedRent?.name || `${eventType} Event Production`;
+    const title = selectedPkg?.name || selectedSrv?.name || selectedRent?.name || `${eventType} Event Enquiry`;
     const sku = (selectedPkg as any)?.sku || (selectedSrv as any)?.sku || (selectedRent as any)?.sku || `SRV-SWS-${eventType.slice(0, 3).toUpperCase()}`;
-    const img = selectedSrv?.imageUrl || (selectedPkg as any)?.imageUrl || selectedRent?.imageUrl || 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80';
+    const img = selectedSrv?.imageUrl || (selectedPkg as any)?.imageUrl || selectedRent?.imageUrl || '';
 
     const text = buildWhatsAppMessage({
       title,
@@ -116,24 +175,39 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
       customerPhone: clientPhone,
       customerEmail: clientEmail,
       customerNotes: specialRequirements,
-      imageUrl: img,
+      imageUrl: img || undefined,
       type: 'booking',
     });
     return `https://wa.me/${MAHDEV_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!clientName || !clientEmail || !clientPhone) return;
+    if (submissionInFlight.current) return;
+    const digits = clientPhone.replace(/\D/g, '');
+    if (!/^\+?[\d\s().-]+$/.test(clientPhone.trim()) || digits.length < 7 || digits.length > 15) {
+      setPhoneError('Enter a valid phone number with 7-15 digits.');
+      return;
+    }
 
-    const ref = `SWS-EVT-${Math.floor(100000 + Math.random() * 900000)}`;
+    submissionInFlight.current = true;
+    setIsSubmitting(true);
+    setPhoneError('');
+    setSubmissionError('');
+    const ref = inquiryRef || `SWS-EVT-${Math.floor(100000 + Math.random() * 900000)}`;
     setInquiryRef(ref);
-    setIsSubmitted(true);
 
     const srvTitle = selectedPkg?.name || selectedSrv?.name || selectedRent?.name || `${eventType} Event Production`;
 
-    firestoreInquiriesService
-      .createInquiry({
+    try {
+      notifyWhatsAppClick();
+      window.open(getFullWhatsAppUrl(ref), '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      console.warn('[SWSBookingModal] WhatsApp redirect error:', err);
+    }
+
+    try {
+      await firestoreInquiriesService.createInquiry({
         id: ref,
         name: clientName,
         fullName: clientName,
@@ -149,14 +223,14 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
         location: venueLocation,
         status: 'New',
         source: 'sws_booking_modal',
-      })
-      .catch((err) => console.warn('[SWSBookingModal] Inquiry dispatch notice:', err));
-
-    try {
-      notifyWhatsAppClick();
-      window.open(getFullWhatsAppUrl(ref), '_blank');
+      });
+      setIsSubmitted(true);
     } catch (err) {
-      console.warn('[SWSBookingModal] WhatsApp redirect error:', err);
+      console.warn('[SWSBookingModal] Inquiry submission failed:', err);
+      setSubmissionError("We couldn't save your enquiry. Please contact SWS Event Management on WhatsApp or by phone at 075 092 8078.");
+    } finally {
+      submissionInFlight.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -166,6 +240,8 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
     setClientName('');
     setClientEmail('');
     setClientPhone('');
+    setPhoneError('');
+    setSubmissionError('');
     setSpecialRequirements('');
     onClose();
   };
@@ -187,7 +263,11 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
       transition={{ duration: reduceMotion ? 0 : 0.2, ease: 'easeOut' }}
     >
       <motion.div
+        ref={dialogRef}
         className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[92dvh] flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sws-booking-title"
         initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.97 }}
@@ -202,7 +282,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-display text-base sm:text-lg font-bold text-slate-900">
+                <h3 id="sws-booking-title" className="font-display text-base sm:text-lg font-bold text-slate-900">
                   {isQuoteMode ? 'Request Custom Event Quote' : 'Reserve Event Consultation'}
                 </h3>
                 <Badge variant="electric" size="sm">
@@ -217,7 +297,8 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-10 h-10 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="w-11 h-11 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-60"
             aria-label="Close booking modal"
           >
             <X className="w-4 h-4" />
@@ -229,12 +310,12 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
           {isSubmitted ? (
             /* Success State */
             <div className="text-center py-6 sm:py-8 space-y-5">
-              <div className="w-16 h-16 rounded-full bg-[var(--sws-blush)] text-[var(--sws-gold-text)] flex items-center justify-center mx-auto border-2 border-[var(--sws-gold)] animate-bounce">
+              <div className={`w-16 h-16 rounded-full bg-[var(--sws-blush)] text-[var(--sws-gold-text)] flex items-center justify-center mx-auto border-2 border-[var(--sws-gold)]${reduceMotion ? '' : ' animate-bounce'}`}>
                 <CheckCircle2 className="w-9 h-9" />
               </div>
 
               <div className="space-y-1">
-                <h4 className="font-display text-2xl font-bold text-slate-900">
+                <h4 id="sws-booking-title" className="font-display text-2xl font-bold text-slate-900">
                   Enquiry Received Successfully
                 </h4>
                 <p className="text-xs text-slate-600 max-w-md mx-auto">
@@ -288,37 +369,54 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
               </div>
 
               <div className="text-[11px] text-slate-400">
-                Our lead wedding & event producer will call you within 24 business hours.
+                SWS Event Management will follow up to discuss your enquiry and availability.
               </div>
             </div>
           ) : (
             /* Booking Form */
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5" aria-busy={isSubmitting}>
+              {submissionError && (
+                <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+                  <p>{submissionError}</p>
+                  <a
+                    href={getFullWhatsAppUrl(inquiryRef || undefined)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+                  >
+                    Continue on WhatsApp
+                  </a>
+                </div>
+              )}
               {/* Event Type & Selected Service/Package */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <label htmlFor="sws-event-type" className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                     Event Type
                   </label>
                   <select
+                    id="sws-event-type"
                     value={eventType}
                     onChange={(e) => setEventType(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)] focus:border-[var(--sws-maroon)]"
                   >
                     <option value="Wedding">Wedding & Poruwa / Church Ceremony</option>
                     <option value="Engagement">Engagement & Ring Exchange</option>
-                    <option value="Corporate">Business Summit / Gala / Product Launch</option>
+                    <option value="Corporate">Corporate Event</option>
                     <option value="Birthday">Milestone Birthday / Social Party</option>
-                    <option value="Concert">Concert / Musical Event Stage</option>
-                    <option value="Other">Other Bespoke Event</option>
+                    <option value="Cradle Ceremony">Cradle Ceremony</option>
+                    <option value="Puberty Ceremony">Puberty Ceremony</option>
+                    <option value="Baby Shower">Baby Shower</option>
+                    <option value="Other">Other Event</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <label htmlFor="sws-interested-service" className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                     Interested Service / Package
                   </label>
                   <select
+                    id="sws-interested-service"
                     value={
                       selectedPackageId
                         ? `pkg:${selectedPackageId}`
@@ -343,10 +441,10 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                         setSelectedRentalId(rId);
                         setSelectedServiceId('');
                         setSelectedPackageId('');
-                        const found = SWS_RENTAL_INVENTORY.find((r) => r.id === rId);
+                        const found = rentals.find((r) => r.id === rId);
                         if (found) {
                           setSpecialRequirements(
-                            `Rental Item: ${found.name} (${found.categoryLabel})\nRate: ${found.dailyRate} ${found.unit}\nEstimated Quantity: ${found.minOrderQuantity || 1} units`
+                            `Rental Item: ${found.name} (${found.categoryLabel})\nRate: ${found.dailyRate}\nEstimated Quantity: ${found.minOrderQuantity || 1} units`
                           );
                         }
                       } else {
@@ -357,27 +455,25 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     }}
                     className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)] focus:border-[var(--sws-maroon)]"
                   >
-                    <optgroup label="Turnkey Packages">
-                      {SWS_PACKAGES.map((p) => (
-                        <option key={p.id} value={`pkg:${p.id}`}>
-                          {p.name} ({p.price})
-                        </option>
-                      ))}
-                    </optgroup>
                     <optgroup label="Individual Core Services">
-                      {SWS_SERVICES.map((s) => (
+                      {services.map((s) => (
                         <option key={s.id} value={`svc:${s.id}`}>
-                          {s.name} (from {s.startingPrice})
+                          {s.name}{s.startingPrice ? ` (from ${s.startingPrice})` : ''}
                         </option>
                       ))}
                     </optgroup>
-                    <optgroup label="Rental Equipment & Furniture">
-                      {SWS_RENTAL_INVENTORY.map((r) => (
+                    {initialPackage && (
+                      <optgroup label="Selected Package">
+                        <option value={`pkg:${initialPackage.id}`}>{initialPackage.name}</option>
+                      </optgroup>
+                    )}
+                    {rentals.length > 0 && <optgroup label="Rental Equipment & Furniture">
+                      {rentals.map((r) => (
                         <option key={r.id} value={`rnt:${r.id}`}>
-                          {r.name} ({r.dailyRate} {r.unit})
+                          {r.name} ({r.dailyRate})
                         </option>
                       ))}
-                    </optgroup>
+                    </optgroup>}
                     <option value="custom">Custom Multi-Service / Multi-Equipment Scope</option>
                   </select>
                 </div>
@@ -386,10 +482,11 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
               {/* Event Dates & Guest Attendance */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <label htmlFor="sws-event-date" className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                     Target Event Date
                   </label>
                   <input
+                    id="sws-event-date"
                     type="date"
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
@@ -398,10 +495,11 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <label htmlFor="sws-alternate-date" className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                     Alternate Date (Optional)
                   </label>
                   <input
+                    id="sws-alternate-date"
                     type="date"
                     value={alternateDate}
                     onChange={(e) => setAlternateDate(e.target.value)}
@@ -410,14 +508,16 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <label htmlFor="sws-guest-count" className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                     Estimated Guests
                   </label>
                   <select
+                    id="sws-guest-count"
                     value={guestCount}
                     onChange={(e) => setGuestCount(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   >
+                    <option value="Not sure yet">Not sure yet</option>
                     <option value="Under 50 Guests">Under 50 Guests (Intimate)</option>
                     <option value="50 - 150 Guests">50 - 150 Guests</option>
                     <option value="150 - 300 Guests">150 - 300 Guests</option>
@@ -430,10 +530,11 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
               {/* Location & Budget Tier */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <label htmlFor="sws-venue-location" className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                     Venue / Location Hub
                   </label>
                   <select
+                    id="sws-venue-location"
                     value={venueLocation}
                     onChange={(e) => setVenueLocation(e.target.value)}
                     required
@@ -442,28 +543,24 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     <option value="" disabled>Select an event city</option>
                     <option value="Trincomalee / Eastern Province">Trincomalee / Eastern Province</option>
                     <option value="Colombo / Western Province">Colombo / Western Province</option>
-                    <option value="Kandy / Central Province">Kandy / Central Province</option>
-                    <option value="Galle / Southern Coast">Galle / Southern Coast</option>
-                    <option value="Bentota / Kalutara Beach">Bentota / Kalutara Beach</option>
-                    <option value="Negombo / North Western">Negombo / North Western</option>
-                    <option value="Destination / Other Area">Destination / Other Area in Sri Lanka</option>
+                    <option value="Nearby area">Nearby area</option>
+                    <option value="Other location in Sri Lanka">Other location in Sri Lanka</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <label htmlFor="sws-budget-tier" className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
                     Estimated Production Budget
                   </label>
                   <select
+                    id="sws-budget-tier"
                     value={budgetTier}
                     onChange={(e) => setBudgetTier(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   >
-                    <option value="Essential (LKR 150,000 - 350,000)">Essential (LKR 150,000 - 350,000)</option>
-                    <option value="Standard (LKR 350,000 - 800,000)">Standard (LKR 350,000 - 800,000)</option>
-                    <option value="Luxury (LKR 800,000 - 1,500,000)">Luxury (LKR 800,000 - 1,500,000)</option>
-                    <option value="Royalty Grand (LKR 1,500,000+)">Royalty Grand (LKR 1,500,000+)</option>
-                    <option value="Flexible / Quote Needed">Flexible / Quote Needed</option>
+                    <option value="Not sure yet">Not sure yet</option>
+                    <option value="I have a budget in mind">I have a budget in mind</option>
+                    <option value="Please advise">Please advise</option>
                   </select>
                 </div>
               </div>
@@ -473,7 +570,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                 <Input
                   label="Your Full Name"
                   required
-                  placeholder="e.g., Rohan Wijesuriya"
+                  placeholder="Your name"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
                 />
@@ -481,17 +578,29 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                   label="Email Address"
                   type="email"
                   required
-                  placeholder="rohan@example.com"
+                  placeholder="you@example.com"
                   value={clientEmail}
                   onChange={(e) => setClientEmail(e.target.value)}
                 />
-                <Input
-                  label="Phone / WhatsApp"
-                  required
-                  placeholder="075 092 8078"
-                  value={clientPhone}
-                  onChange={(e) => setClientPhone(e.target.value)}
-                />
+                <div>
+                  <Input
+                    label="Phone / WhatsApp"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    placeholder="075 092 8078"
+                    value={clientPhone}
+                    className={phoneError ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''}
+                    aria-invalid={Boolean(phoneError)}
+                    aria-describedby={phoneError ? 'sws-phone-error' : undefined}
+                    onChange={(e) => {
+                      setClientPhone(e.target.value);
+                      setPhoneError('');
+                    }}
+                  />
+                  {phoneError && <p id="sws-phone-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{phoneError}</p>}
+                </div>
               </div>
 
               {/* Requirements */}
@@ -512,18 +621,19 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
 
               {/* Submit CTA */}
               <div className="pt-2 flex items-center justify-end gap-3">
-                <Button variant="outline" size="md" onClick={onClose} type="button" className="text-xs">
+                <Button variant="outline" size="md" onClick={onClose} type="button" disabled={isSubmitting} className="text-xs">
                   Cancel
                 </Button>
                 <Button
                   variant="electric"
                   size="md"
                   type="submit"
+                  disabled={isSubmitting}
                   leftIcon={<Calendar className="w-3.5 h-3.5" />}
                   rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
                   className="text-xs font-bold shadow-md shadow-black/10"
                 >
-                  {isQuoteMode ? 'Submit Quote Request' : 'Confirm & Reserve Consultation'}
+                  {isSubmitting ? 'Submitting...' : isQuoteMode ? 'Submit Quote Request' : 'Confirm & Reserve Consultation'}
                 </Button>
               </div>
             </form>

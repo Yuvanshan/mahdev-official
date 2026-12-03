@@ -8,28 +8,29 @@ interface StepperProps {
   label: string;
   value: number;
   min: number;
-  max: number;
+  max?: number;
   onChange: (value: number) => void;
 }
 
 const Stepper: React.FC<StepperProps> = ({ label, value, min, max, onChange }) => {
   const id = useId();
+  const upperBound = max ?? Number.MAX_SAFE_INTEGER;
   return (
     <div className="sws-stepper">
       <label htmlFor={id}>{label}</label>
       <div>
-        <button type="button" aria-label={`Decrease ${label.toLowerCase()}`} onClick={() => onChange(clamp(value - 1, min, max))}>−</button>
-        <input id={id} type="number" inputMode="numeric" min={min} max={max} value={value} onChange={(e) => onChange(clamp(Number(e.target.value), min, max))} />
-        <button type="button" aria-label={`Increase ${label.toLowerCase()}`} onClick={() => onChange(clamp(value + 1, min, max))}>+</button>
+        <button type="button" aria-label={`Decrease ${label.toLowerCase()}`} onClick={() => onChange(clamp(value - 1, min, upperBound))}>−</button>
+        <input id={id} type="number" inputMode="numeric" min={min} max={max} value={value} onChange={(e) => onChange(clamp(Number(e.target.value), min, upperBound))} />
+        <button type="button" aria-label={`Increase ${label.toLowerCase()}`} onClick={() => onChange(clamp(value + 1, min, upperBound))}>+</button>
       </div>
     </div>
   );
 };
 
-/** Quantity and days estimator: rate x quantity x days, capped at the stock on hand. Only a guide, not a quote. */
+/** Quantity and days estimator: rate x quantity x days, capped at stock when known. Only a guide, not a quote. */
 export const RentalEstimator: React.FC<{ item: SWSRentalItem }> = ({ item }) => {
   const min = item.minOrderQuantity || 1;
-  const stock = Math.max(min, item.availableStock || min);
+  const stock = item.availableStock === null ? undefined : Math.max(min, item.availableStock);
   const [quantity, setQuantity] = useState(min);
   const [days, setDays] = useState(1);
   const total = typeof item.price === 'number' ? item.price * quantity * days : null;

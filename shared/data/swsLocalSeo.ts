@@ -12,12 +12,12 @@ import { getDivisionSiteUrl } from '../config/divisionSites.js';
 import { keywordImageAlt, type ImageAltKeyword } from '../domain/keywordImageAlt.js';
 
 export const SWS_BUSINESS = {
-  parentName: 'MAHDEV Pvt. Ltd.',
+  parentName: 'MAHDEV (Pvt) Ltd.',
   name: 'SWS Event Management',
-  displayName: 'SWS Event Management (Division of MAHDEV Pvt. Ltd.)',
+  displayName: 'SWS Event Management — A division of MAHDEV (Pvt) Ltd.',
   phoneDisplay: '075 092 8078',
   phoneInternational: '+94750928078',
-  whatsappUrl: 'https://wa.me/94750928078',
+  whatsappUrl: 'https://wa.me/94750928078?text=Hello%20SWS%20Event%20Management%2C%20I%20would%20like%20to%20enquire%20about%20your%20event%20decoration%20services.',
   url: getDivisionSiteUrl('sws'),
   trincomalee: {
     streetAddress: 'No 95/15, Iluppaikkulam, Kanniya Road',

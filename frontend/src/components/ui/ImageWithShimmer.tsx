@@ -16,6 +16,7 @@ interface ImageWithShimmerProps {
   imageFit?: 'cover' | 'contain';
   imageWidth?: OptimizedImageWidth;
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
   fallbackText?: string;
   fallbackClassName?: string;
   showShimmer?: boolean;
@@ -31,6 +32,7 @@ export const ImageWithShimmer: React.FC<ImageWithShimmerProps> = ({
   imageFit = 'cover',
   imageWidth,
   loading = 'lazy',
+  fetchPriority,
   fallbackText,
   fallbackClassName = 'bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200',
   showShimmer = true,
@@ -53,6 +55,7 @@ export const ImageWithShimmer: React.FC<ImageWithShimmerProps> = ({
       className={`${hasPositionClass ? '' : 'relative'} overflow-hidden ${className}`}
       imageClassName={imageClassName}
       loading={loading}
+      fetchPriority={fetchPriority}
       fallbackText={fallbackText}
       fallbackClassName={fallbackClassName}
       showShimmer={showShimmer && !hasLoadedImage}
@@ -70,11 +73,12 @@ const ImageSourceSequence: React.FC<{
   className: string;
   imageClassName: string;
   loading: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
   fallbackText?: string;
   fallbackClassName: string;
   showShimmer: boolean;
   onImageLoad: () => void;
-}> = ({ candidateKey, sourceCandidates, watermarkLabel, imageFit, alt, className, imageClassName, loading, fallbackText, fallbackClassName, showShimmer, onImageLoad }) => {
+}> = ({ candidateKey, sourceCandidates, watermarkLabel, imageFit, alt, className, imageClassName, loading, fetchPriority, fallbackText, fallbackClassName, showShimmer, onImageLoad }) => {
   const [sequence, setSequence] = useState({ candidateKey, sourceIndex: 0 });
   const sourceIndex = sequence.candidateKey === candidateKey ? sequence.sourceIndex : 0;
   const currentSrc = sourceCandidates[sourceIndex] || '';
@@ -92,6 +96,7 @@ const ImageSourceSequence: React.FC<{
           className="absolute inset-0"
           imageClassName={imageClassName}
           objectFit={imageFit}
+          fetchPriority={fetchPriority}
           onError={() =>
             setSequence((current) => ({
               candidateKey,

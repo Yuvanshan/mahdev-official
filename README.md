@@ -28,9 +28,9 @@ Mahdev Pvt Ltd is a premier Sri Lankan multinational conglomerate operating five
 
 ## 🌐 Company and division websites
 
-The project is intentionally deployed as one Vercel application with one shared backend and database. The corporate portfolio stays at the main host; divisions currently use `/sws`, `/u1`, `/it`, `/travels`, and `/mart` on the same Vercel domain. After purchasing `mahdev.lk`, each division can be assigned a host such as `sws.mahdev.lk` without creating another Vercel project or database. Division hosts have separate navigation and themes, while the admin, API, customer data, bookings, and orders remain shared.
+The project is intentionally deployed as one Vercel application with one shared backend and database. The corporate portfolio stays at the main host, while SWS Event Management is served at `https://sws-events.vercel.app/`. SWS public routes use clean paths such as `/services` and `/rentals`; Vercel rewrites them internally, so visitors do not need `/sws/...` in the URL. The requested custom host is `sws-events.mahdev.lk` and must have valid DNS and Vercel domain configuration before public use. Division sites retain separate navigation and themes, while the admin, API, customer data, bookings, and orders remain shared.
 
-See [DOMAIN_CONFIGURATION.md](DOMAIN_CONFIGURATION.md) for the rollout checklist and [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the `VITE_*_SITE_URL` settings. Keep those division origin variables unset until the corresponding custom domains are attached to the existing Vercel project.
+See [DOMAIN_CONFIGURATION.md](DOMAIN_CONFIGURATION.md) for the rollout checklist and [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for the `VITE_*_SITE_URL` settings. Set each public site origin to a hostname that is attached to the project and has working DNS before deploying it as a canonical URL.
 
 ---
 

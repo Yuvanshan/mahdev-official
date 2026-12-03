@@ -100,6 +100,8 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
   const { addToCart } = useCart();
   const onlineBookingEnabled = useOnlineBookingEnabled();
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const images = service ? service.images.filter(Boolean) : [];
   // Pages pass a new `service` object on every render, so reset the photo only when the
   // item itself changes (otherwise e.g. a Share toast would jump back to photo 1).
@@ -126,6 +128,38 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, itemKey, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    dialog?.querySelector<HTMLElement>('button[aria-label="Close"]')?.focus();
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden');
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', trapFocus);
+    return () => {
+      document.removeEventListener('keydown', trapFocus);
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    };
+  }, [isOpen]);
 
   useBodyScrollLock(isOpen);
 
@@ -170,6 +204,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={service.title}
@@ -180,7 +215,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="fixed right-3 top-[max(.75rem,env(safe-area-inset-top))] z-20 rounded-full bg-white/95 p-2 text-slate-900 shadow-md hover:bg-white lg:absolute"
+          className="fixed right-3 top-[max(.75rem,env(safe-area-inset-top))] z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 p-2 text-slate-900 shadow-md hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A24B] lg:absolute"
         >
           <X className="h-5 w-5" />
         </button>

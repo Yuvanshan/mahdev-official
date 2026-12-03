@@ -16,6 +16,7 @@ import { getPageTitle } from '../../config/pageTitles';
 import { withServiceArea } from '../../config/itemSeo';
 import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
 import { getDivisionFavicon, setFavicon } from '../../utils/divisionFavicon';
+import { getSwsGalleryCategory } from '../../../../shared/data/swsGalleryCategories';
 
 const SEO_CACHE_KEY = 'mahdev_cached_seo_configs';
 const SEO_ORIGIN = CANONICAL_SITE_ORIGIN;
@@ -57,6 +58,17 @@ export const SEOHead: React.FC<SEOMetaData> = ({
   const { siteSettings, companySettings } = useFirestoreDataContext();
   const [seoVersion, setSeoVersion] = useState(0);
   const [seoConfigs, setSeoConfigs] = useState<SeoConfig[]>(() => readCachedSeoConfigs() || []);
+  const [locationVersion, setLocationVersion] = useState(0);
+
+  useEffect(() => {
+    const handleNavigation = () => setLocationVersion((version) => version + 1);
+    window.addEventListener('popstate', handleNavigation);
+    window.addEventListener('hashchange', handleNavigation);
+    return () => {
+      window.removeEventListener('popstate', handleNavigation);
+      window.removeEventListener('hashchange', handleNavigation);
+    };
+  }, []);
 
   useEffect(() => {
     const handleUpdate = () => setSeoVersion((v) => v + 1);
@@ -136,7 +148,9 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     const isItemUrl = Boolean(canonicalUrl && new URL(canonicalUrl, window.location.origin).search);
     const routeTitle = isItemUrl || pathDivision ? null : getPageTitle(currentPath);
     const dynamicFullTitle = routeTitle
-      ?? (/mahdev/i.test(sanitizedTitle) ? sanitizedTitle : `${sanitizedTitle} - ${SITE_NAME}`);
+      ?? (pathDivision === 'sws'
+        ? (sanitizedTitle.toLowerCase().includes('sws event management') ? sanitizedTitle : `${sanitizedTitle} | SWS Event Management`)
+        : /mahdev/i.test(sanitizedTitle) ? sanitizedTitle : `${sanitizedTitle} - ${SITE_NAME}`);
     document.title = dynamicFullTitle;
 
     // Check if there is an admin-configured SEO override in CMS
@@ -145,6 +159,7 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     let effectiveOgTitle = ogTitle || dynamicFullTitle;
     let effectiveOgDesc = ogDescription || effectiveDesc;
     let effectiveCanonical = canonicalUrl;
+    let preserveDescription = false;
     // 1200x630 share images (Facebook/WhatsApp/X): division pages use their own,
     // others the admin-configured image or the default. Must be absolute URLs.
     const activeSiteOrigin = pathDivision ? DIVISION_SITE_BRANDING[pathDivision].domain : SEO_ORIGIN;
@@ -159,7 +174,7 @@ export const SEOHead: React.FC<SEOMetaData> = ({
         (config.canonicalUrl && canonicalUrl && config.canonicalUrl.includes(currentPath))
     );
 
-    if (matched) {
+    if (matched && pathDivision !== 'sws') {
       if (matched.title) effectiveTitle = matched.title;
       if (matched.description) effectiveDesc = matched.description;
       if (matched.ogImage) effectiveOgImage = matched.ogImage;
@@ -172,6 +187,24 @@ export const SEOHead: React.FC<SEOMetaData> = ({
       }
       if (!ogTitle && matched.title) effectiveOgTitle = matched.title;
       if (!ogDescription && matched.description) effectiveOgDesc = matched.description;
+    }
+
+    if (pathDivision === 'sws' && /^\/(?:sws\/)?gallery(?:\/|$)/i.test(currentPath)) {
+      const pathCategory = currentPath.match(/^\/(?:sws\/)?gallery\/([^/]+)\/?$/i)?.[1] || '';
+      const queryCategory = new URLSearchParams(window.location.search).get('category') || '';
+      const category = getSwsGalleryCategory(pathCategory || queryCategory);
+      if (category) {
+        preserveDescription = true;
+        effectiveTitle = category.title;
+        effectiveDesc = category.description;
+        effectiveOgTitle = category.title;
+        effectiveOgDesc = category.description;
+        effectiveOgImage = `${activeSiteOrigin}${category.image}`;
+        const canonicalPath = pathCategory
+          ? `/gallery/${category.slug}`
+          : `/gallery?category=${encodeURIComponent(category.category.toLowerCase())}`;
+        effectiveCanonical = `${activeSiteOrigin}${canonicalPath}`;
+      }
     }
 
     if (currentPath === '/' && !pathDivision) {
@@ -191,8 +224,12 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     }
 
     // Every description names the Trincomalee and Colombo branches, as the prerendered HTML does.
-    effectiveDesc = withServiceArea(effectiveDesc);
-    effectiveOgDesc = effectiveOgDesc ? withServiceArea(effectiveOgDesc) : effectiveDesc;
+    if (preserveDescription) {
+      effectiveOgDesc = effectiveDesc;
+    } else {
+      effectiveDesc = withServiceArea(effectiveDesc);
+      effectiveOgDesc = effectiveOgDesc ? withServiceArea(effectiveOgDesc) : effectiveDesc;
+    }
 
     // Path plus any query the view declares (gallery items are /gallery?id=…).
     const canonicalTarget = effectiveCanonical ? new URL(effectiveCanonical, window.location.origin) : null;
@@ -204,6 +241,7 @@ export const SEOHead: React.FC<SEOMetaData> = ({
       }
     }
     effectiveCanonical = `${activeSiteOrigin}${canonicalPath === '/' ? '' : canonicalPath}`;
+    document.title = effectiveTitle;
 
     const privateRoutePrefixes = [
       ADMIN_PORTAL_PATH,
@@ -301,6 +339,17 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     }
     canonicalLink.setAttribute('href', effectiveCanonical);
 
+    for (const language of ['en-LK', 'x-default']) {
+      let alternateLink = document.querySelector(`link[rel="alternate"][hreflang="${language}"]`);
+      if (!alternateLink) {
+        alternateLink = document.createElement('link');
+        alternateLink.setAttribute('rel', 'alternate');
+        alternateLink.setAttribute('hreflang', language);
+        document.head.appendChild(alternateLink);
+      }
+      alternateLink.setAttribute('href', effectiveCanonical);
+    }
+
     // Structured Data (JSON-LD)
     const structuredDataId = 'mahdev-json-ld';
     let scriptTag = document.getElementById(structuredDataId) as HTMLScriptElement | null;
@@ -381,7 +430,7 @@ export const SEOHead: React.FC<SEOMetaData> = ({
     } else if (pageSchema?.getAttribute('data-canonical') !== effectiveCanonical) {
       pageSchema?.remove();
     }
-  }, [title, description, canonicalUrl, ogTitle, ogDescription, ogType, ogImage, structuredData, keywords, noIndex, siteSettings, companySettings, seoConfigs]);
+  }, [title, description, canonicalUrl, ogTitle, ogDescription, ogType, ogImage, structuredData, keywords, noIndex, siteSettings, companySettings, seoConfigs, locationVersion]);
 
   return null;
 };

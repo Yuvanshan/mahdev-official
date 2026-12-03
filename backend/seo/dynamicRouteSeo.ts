@@ -6,10 +6,12 @@
  */
 
 import { initializeTursoDatabase, listTursoDocuments, type TursoDocument } from '../db/tursoDatabase.js';
-import { gallerySeo, gallerySlugMatchesId, productSeo, projectSeo, serviceSeo, type ItemSeo } from '../../shared/config/itemSeo.js';
+import { gallerySeo, gallerySlugMatchesId, productSeo, projectSeo, serviceSeo, withServiceArea, type ItemSeo } from '../../shared/config/itemSeo.js';
 import { CANONICAL_SITE_ORIGIN, SITE_NAME } from '../../shared/config/site.js';
 import { BRANCH_CONTENT_LOCATIONS, getRecordImageAlt } from '../../shared/config/imageAlt.js';
 import { SWS_BUSINESS } from '../../shared/data/swsLocalSeo.js';
+import { getSwsGalleryCategory } from '../../shared/data/swsGalleryCategories.js';
+import type { DivisionSiteId } from '../../shared/config/divisionSites.js';
 import type { RouteSeo } from './publicRoutes.js';
 
 // Records change rarely (admin edits); the page responses are also cached by the CDN.
@@ -74,10 +76,15 @@ async function findRecord(
  * shows (as the name) and the page description (as the caption), so Google Images
  * can describe and attribute the photo. Skipped for videos and inline data.
  */
-function imageStructuredData(seo: ItemSeo, record: Record<string, unknown>): Array<Record<string, unknown>> {
+function imageStructuredData(
+  seo: ItemSeo,
+  record: Record<string, unknown>,
+  credit = SITE_NAME,
+  origin = CANONICAL_SITE_ORIGIN,
+): Array<Record<string, unknown>> {
   const image = seo.image?.trim();
   if (!image || image.startsWith('data:') || /\.(mp4|webm|mov)(\?|$)/i.test(image)) return [];
-  const contentUrl = /^https?:\/\//i.test(image) ? image : `${CANONICAL_SITE_ORIGIN}${image.startsWith('/') ? '' : '/'}${image}`;
+  const contentUrl = /^https?:\/\//i.test(image) ? image : `${origin}${image.startsWith('/') ? '' : '/'}${image}`;
   return [{
     '@context': 'https://schema.org',
     '@type': 'ImageObject',
@@ -88,9 +95,9 @@ function imageStructuredData(seo: ItemSeo, record: Record<string, unknown>): Arr
     representativeOfPage: true,
     // Both branch cities, so the photo is tied to Trincomalee and Colombo searches.
     contentLocation: BRANCH_CONTENT_LOCATIONS,
-    creditText: SITE_NAME,
-    creator: { '@type': 'Organization', name: SITE_NAME },
-    copyrightNotice: `© ${SITE_NAME}`,
+    creditText: credit,
+    creator: { '@type': 'Organization', name: credit },
+    copyrightNotice: `© ${credit}`,
   }];
 }
 
@@ -107,7 +114,89 @@ function toRouteSeo(seo: ItemSeo, intro: string, record: Record<string, unknown>
 }
 
 /** Head for a single item URL, or null when the URL is not an item page or the item is not listed. */
-export async function resolveDynamicRouteSeo(path: string, search: URLSearchParams): Promise<RouteSeo | null> {
+const normalizeDivision = (value: unknown) =>
+  typeof value === 'string' ? value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') : '';
+
+function isSwsGalleryRecord(record: TursoDocument): boolean {
+  const divisions = [record.data.division, record.data.divisionId].map(normalizeDivision);
+  return divisions.some((value) => ['sws', 'sws-event-management', 'sws-events', 'div-sws'].includes(value));
+}
+
+function swsGalleryRouteSeo(record: TursoDocument): RouteSeo | null {
+  const title = typeof record.data.title === 'string' ? record.data.title.trim() : '';
+  if (!title) return null;
+  const category = typeof record.data.category === 'string'
+    ? record.data.category.trim()
+    : typeof record.data.tag === 'string' ? record.data.tag.trim() : '';
+  const description = [
+    typeof record.data.seoDescription === 'string' ? record.data.seoDescription.trim() : '',
+    typeof record.data.description === 'string' ? record.data.description.trim() : '',
+    typeof record.data.caption === 'string' ? record.data.caption.trim() : '',
+  ].find(Boolean) || `${title}${category ? ` — ${category}` : ''} by ${SWS_BUSINESS.name}.`;
+  const galleryItemSeo = gallerySeo(record.data, record.id);
+  const swsSeo: ItemSeo = {
+    path: galleryItemSeo.path,
+    title: `${title} | ${SWS_BUSINESS.name}`,
+    description: withServiceArea(description),
+    heading: title,
+    image: galleryItemSeo.image,
+  };
+  return {
+    path: swsSeo.path,
+    title: swsSeo.title,
+    description: swsSeo.description,
+    heading: swsSeo.heading,
+    intro: swsSeo.description,
+    ogImage: swsSeo.image,
+    structuredData: imageStructuredData(
+      swsSeo,
+      record.data,
+      SWS_BUSINESS.name,
+      new URL(SWS_BUSINESS.url).origin,
+    ),
+  };
+}
+
+function swsCategoryRouteSeo(categoryValue: string, canonicalPath: string): RouteSeo | null {
+  const category = getSwsGalleryCategory(categoryValue);
+  if (!category) return null;
+  const description = category.description;
+  const seo: ItemSeo = {
+    path: canonicalPath,
+    title: category.title,
+    description,
+    heading: category.title.replace(/ \| SWS Event Management$/, ''),
+    image: category.image,
+  };
+  return {
+    path: canonicalPath,
+    title: seo.title,
+    description: seo.description,
+    heading: seo.heading,
+    intro: seo.description,
+    ogImage: seo.image,
+    preserveDescription: true,
+    structuredData: imageStructuredData(
+      seo,
+      {},
+      SWS_BUSINESS.name,
+      new URL(SWS_BUSINESS.url).origin,
+    ).concat([{
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: SWS_BUSINESS.name, item: SWS_BUSINESS.url },
+        { '@type': 'ListItem', position: 2, name: seo.heading, item: `${SWS_BUSINESS.url}${canonicalPath}` },
+      ],
+    }]),
+  };
+}
+
+export async function resolveDynamicRouteSeo(
+  path: string,
+  search: URLSearchParams,
+  hostDivision?: DivisionSiteId,
+): Promise<RouteSeo | null> {
   const [first = '', second = '', ...rest] = path.replace(/^\/+|\/+$/g, '').split('/');
   const segment = first.toLowerCase();
   let key = '';
@@ -115,6 +204,64 @@ export async function resolveDynamicRouteSeo(path: string, search: URLSearchPara
     key = decodeURIComponent(second).trim();
   } catch {
     return null;
+  }
+
+  if (
+    hostDivision === 'sws' &&
+    (segment === 'gallery' || (segment === 'sws' && key.toLowerCase() === 'gallery'))
+  ) {
+    const categoryValue = segment === 'gallery'
+      ? key || search.get('category')?.trim() || ''
+      : search.get('category')?.trim() || '';
+    if (categoryValue) {
+      const category = getSwsGalleryCategory(categoryValue);
+      if (category) {
+        const canonicalPath = segment === 'gallery' && key
+          ? `/gallery/${category.slug}`
+          : `/gallery?category=${encodeURIComponent(category.category.toLowerCase())}`;
+        return swsCategoryRouteSeo(category.category, canonicalPath);
+      }
+    }
+  }
+
+  if (hostDivision === 'sws' && !rest.length && key && (segment === 'projects' || segment === 'project')) {
+    const wanted = key.toLowerCase();
+    const [gallery, mediaAssets] = await Promise.all([listCollection('gallery'), listCollection('media_assets')]);
+    const record = [...gallery, ...mediaAssets].find((document) =>
+      isListedGalleryItem(document) &&
+      isSwsGalleryRecord(document) &&
+      (document.id.toLowerCase() === wanted || lower(document.data.slug) === wanted)
+    );
+    if (!record) return null;
+    const seo = swsGalleryRouteSeo(record);
+    if (!seo) return null;
+    return { ...seo, path: `/projects/${encodeURIComponent(record.id)}` };
+  }
+
+  if (
+    hostDivision === 'sws' &&
+    !rest.length &&
+    key &&
+    (segment === 'services' || segment === 'service') &&
+    key !== 'category'
+  ) {
+    const record = await findRecord('services', key, (document) =>
+      isListedService(document) && isSwsGalleryRecord(document)
+    );
+    if (!record) return null;
+    const name = typeof record.data.name === 'string' ? record.data.name.trim() : 'Event service';
+    const description = [
+      typeof record.data.seoDescription === 'string' ? record.data.seoDescription.trim() : '',
+      typeof record.data.description === 'string' ? record.data.description.trim() : '',
+    ].find(Boolean) || `${name} by ${SWS_BUSINESS.name}.`;
+    const seo: ItemSeo = {
+      path: `/services/${encodeURIComponent(typeof record.data.slug === 'string' ? record.data.slug : record.id)}`,
+      title: `${name} | SWS Event Management`,
+      description: withServiceArea(description),
+      heading: name,
+      image: typeof record.data.imageUrl === 'string' ? record.data.imageUrl : undefined,
+    };
+    return toRouteSeo(seo, seo.description, record.data);
   }
 
   if (!rest.length && key && (segment === 'services' || segment === 'service') && key !== 'category') {
@@ -209,9 +356,12 @@ export async function resolveDynamicRouteSeo(path: string, search: URLSearchPara
   if (galleryKey) {
     const [gallery, mediaAssets] = await Promise.all([listCollection('gallery'), listCollection('media_assets')]);
     const record = [...gallery, ...mediaAssets].find(
-      (document) => isListedGalleryItem(document) && gallerySlugMatchesId(galleryKey, document.id)
+      (document) => isListedGalleryItem(document) &&
+        (hostDivision !== 'sws' || isSwsGalleryRecord(document)) &&
+        gallerySlugMatchesId(galleryKey, document.id)
     );
     if (!record) return null;
+    if (hostDivision === 'sws') return swsGalleryRouteSeo(record);
     return toRouteSeo(gallerySeo(record.data, record.id), `From the ${SITE_NAME} gallery.`, record.data);
   }
 

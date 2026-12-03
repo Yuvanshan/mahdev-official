@@ -29,6 +29,7 @@ export const SWSUtilityChrome: React.FC<SWSUtilityChromeProps> = ({ onNavigate, 
               ? swsSiteHref(service.pagePath)
               : `${pageHref('services')}?search=${encodeURIComponent(service.name)}`);
           }}
+          onBookNow={() => onNavigate(pageHref('contact'))}
         />
       </div>
     );

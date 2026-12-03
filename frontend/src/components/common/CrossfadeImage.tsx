@@ -8,6 +8,7 @@ interface CrossfadeImageProps {
   imageClassName?: string;
   objectFit?: 'cover' | 'contain';
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
   decoding?: 'async' | 'auto' | 'sync';
   showShimmer?: boolean;
   onLoad?: () => void;
@@ -19,12 +20,13 @@ const CrossfadeSlide: React.FC<{
   alt: string;
   className: string;
   loading: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
   decoding: 'async' | 'auto' | 'sync';
   showShimmer: boolean;
   objectFit: 'cover' | 'contain';
   onLoad?: () => void;
   onError?: () => void;
-}> = ({ src, alt, className, loading, decoding, showShimmer, objectFit, onLoad, onError }) => {
+}> = ({ src, alt, className, loading, fetchPriority, decoding, showShimmer, objectFit, onLoad, onError }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasLoadedImage, setHasLoadedImage] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -63,6 +65,7 @@ const CrossfadeSlide: React.FC<{
         src={src}
         alt={alt}
         loading={loading}
+        fetchPriority={fetchPriority}
         decoding={decoding}
         onLoad={handleLoad}
         onError={handleError}
@@ -88,6 +91,7 @@ export const CrossfadeImage: React.FC<CrossfadeImageProps> = ({
   imageClassName = '',
   objectFit = 'cover',
   loading = 'lazy',
+  fetchPriority,
   decoding = 'async',
   showShimmer = true,
   onLoad,
@@ -145,6 +149,7 @@ export const CrossfadeImage: React.FC<CrossfadeImageProps> = ({
             src={displayedSrc}
             alt={alt}
             loading={loading}
+            fetchPriority={fetchPriority}
             decoding={decoding}
             showShimmer={showShimmer && !hasLoadedImage}
             objectFit={objectFit}
