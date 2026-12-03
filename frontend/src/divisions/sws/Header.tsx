@@ -157,9 +157,18 @@ export const Header: React.FC<HeaderProps> = ({ page, services, galleryItems, on
         </div>
         <nav className="sws-drawer__body" aria-label="Mobile">
           {NAV_PAGES.map((target) => (
-            <a key={target} className="sws-drawer__link" href={pageHref(target)} aria-current={current(target)} onClick={() => closeDrawer(false)}>
-              {PAGE_LABELS[target]}
-            </a>
+            <React.Fragment key={target}>
+              <a className="sws-drawer__link" href={pageHref(target)} aria-current={current(target)} onClick={() => closeDrawer(false)}>
+                {PAGE_LABELS[target]}
+              </a>
+              {target === 'gallery' && menuCategories.length > 0 && (
+                <DrawerGroup id="gallery" label="Categories" open={openGroup === 'gallery'} onToggle={setOpenGroup}>
+                  {menuCategories.map((category) => (
+                    <a key={category} href={swsGalleryCategoryHref(category)} onClick={() => closeDrawer(false)}>{category}</a>
+                  ))}
+                </DrawerGroup>
+              )}
+            </React.Fragment>
           ))}
           <button type="button" className="sws-drawer__link sws-drawer__book" onClick={() => { closeDrawer(false); onBookNow(); }}>
             Book Now
@@ -172,13 +181,6 @@ export const Header: React.FC<HeaderProps> = ({ page, services, galleryItems, on
             <DrawerGroup id="services" label="Our services" open={openGroup === 'services'} onToggle={setOpenGroup}>
               {menuServices.map((service) => (
                 <button key={service.id} type="button" onClick={() => openService(service)}>{service.name}</button>
-              ))}
-            </DrawerGroup>
-          )}
-          {menuCategories.length > 0 && (
-            <DrawerGroup id="gallery" label="Gallery categories" open={openGroup === 'gallery'} onToggle={setOpenGroup}>
-              {menuCategories.map((category) => (
-                <a key={category} href={swsGalleryCategoryHref(category)} onClick={() => closeDrawer(false)}>{category}</a>
               ))}
             </DrawerGroup>
           )}
