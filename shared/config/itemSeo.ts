@@ -77,9 +77,13 @@ export function servicePagePath(record: { id?: unknown; slug?: unknown }): strin
 export function serviceSeo(record: ItemRecord, id: string): ItemSeo {
   const title = text(record.title) || text(record.name) || 'Service';
   const division = divisionName(record);
+  const divisionId = (text(record.divisionId) || text(record.division)).toLowerCase();
+  const isSws = divisionId === 'sws' || division.toLowerCase() === 'sws event management';
   return {
     path: `/services/${encodeURIComponent(text(record.slug) || id)}`,
-    title: `${title} | ${division} | Mahdev`,
+    title: isSws
+      ? (/sws event management/i.test(title) ? title : `${title} | SWS Event Management`)
+      : `${title} | ${division} | Mahdev`,
     description: withServiceArea(text(record.seoDescription) || text(record.description) || `${title} from ${division}.`),
     heading: title,
     image: firstImage(record, 'imageUrl', 'images'),

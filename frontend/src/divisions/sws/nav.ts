@@ -84,12 +84,16 @@ export function swsProjectHref(id: string): string {
 }
 
 export function swsProjectIdFromPath(pathname: string): string {
-  const match = /^\/(?:sws\/)?projects\/([^/]+)\/?$/i.exec(pathname);
+  const projectMatch = /^\/(?:sws\/)?projects\/([^/]+)\/?$/i.exec(pathname);
+  const galleryMatch = /^\/(?:sws\/)?gallery\/([^/]+)\/?$/i.exec(pathname);
+  const match = projectMatch || galleryMatch;
   if (!match) return '';
   try {
-    return decodeURIComponent(match[1]);
+    const slug = decodeURIComponent(match[1]);
+    if (projectMatch) return slug;
+    return slug.match(/(?:^|-)(gal-[a-z0-9]+-[a-z0-9]+)$/i)?.[1] || '';
   } catch {
-    return match[1];
+    return projectMatch ? match[1] : '';
   }
 }
 

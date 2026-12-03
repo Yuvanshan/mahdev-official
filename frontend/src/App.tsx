@@ -44,6 +44,7 @@ import { AuthBridgeView } from './views/AuthBridgeView';
 import { DivisionUtilityChrome } from './components/common/DivisionUtilityChrome';
 import { SWSBottomNavigation } from './divisions/sws/SWSBottomNavigation';
 import { SWSUtilityChrome } from './divisions/sws/SWSUtilityChrome';
+import { getSwsLandingPage } from './data/swsLandingPages';
 
 const CHUNK_RECOVERY_KEY = 'mahdev:chunk-load-recovery';
 
@@ -827,7 +828,13 @@ function AppContent() {
 
     if (hostDivisionSite === 'sws') {
       const swsUtilityRoutes = ['/services', '/projects', '/gallery', '/reviews', '/rentals', '/about', '/faq', '/contact', '/explore-events'];
-      if (swsUtilityRoutes.includes(normalizedPath) || normalizedPath.startsWith('/projects/') || normalizedPath.startsWith('/gallery/')) {
+      const swsLandingSlug = normalizedPath.split('/').filter(Boolean).pop() || '';
+      if (
+        swsUtilityRoutes.includes(normalizedPath) ||
+        normalizedPath.startsWith('/projects/') ||
+        normalizedPath.startsWith('/gallery/') ||
+        Boolean(getSwsLandingPage(swsLandingSlug))
+      ) {
         return <SWSView onNavigate={navigate} />;
       }
     }
