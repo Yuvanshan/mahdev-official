@@ -9,12 +9,12 @@ import { safeStorage } from './safeStorage';
  * so items built from division data (packages, tours, rentals...) can be
  * booked too.
  *
- * Products are not booked one by one: they are added to the cart, and the cart
- * is booked online at /book/cart (or ordered on WhatsApp).
+ * Store products are booked from the cart; SWS rentals have their own direct
+ * booking route so the selected rental is carried into the booking form.
  */
-export type OnlineBookingKind = 'service' | 'gallery' | 'product' | 'cart';
+export type OnlineBookingKind = 'service' | 'gallery' | 'rental' | 'product' | 'cart';
 
-export const ONLINE_BOOKING_KINDS: OnlineBookingKind[] = ['service', 'gallery', 'cart'];
+export const ONLINE_BOOKING_KINDS: OnlineBookingKind[] = ['service', 'gallery', 'rental', 'cart'];
 
 /** Booking page for everything in the cart. */
 export const CART_BOOKING_PATH = '/book/cart';

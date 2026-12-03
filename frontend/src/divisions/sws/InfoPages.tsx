@@ -3,6 +3,7 @@ import { Clock3, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { COMPANY_INFO, getMailtoLink, getTelLink } from '../../config/company';
 import { getDivisionWhatsAppUrl } from '../../utils/whatsapp';
 import { SWS_BUSINESS } from '../../data/swsLocalSeo';
+import { SWSContactForm } from '../../components/sws/SWSContactForm';
 import { ListingLayout } from './Listing';
 import { PAGE_LABELS, pageHref } from './nav';
 
@@ -145,6 +146,7 @@ export const ContactPage: React.FC<{ onQuote: () => void }> = ({ onQuote }) => {
         ))}
       </div>
       <div className="sws-prose"><button type="button" className="sws-cta" onClick={onQuote}>Request a Quote</button></div>
+      <SWSContactForm className="mt-8" title="Send SWS an enquiry" />
     </ListingLayout>
   );
 };

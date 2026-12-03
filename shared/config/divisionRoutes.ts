@@ -57,7 +57,7 @@ export function canonicalizeDivisionRoute(path: string): string {
 const SWS_HOST_PATH = new RegExp(
   '^/(?:sws(?:/.*)?|services(?:/[^/]+)?|gallery(?:/[^/]+)?|media(?:/[^/]+)?|projects(?:/.+)?|reviews|rentals|about|faq|contact' +
   '|explore-events|privacy-policy|terms-and-conditions|login|register|forgot-password|auth/.+|account(?:/.*)?' +
-  '|confirm-order/.+|book/(?:service|gallery|product|sws)/.+|checkout|cart|orders?(?:/.*)?|track-order(?:/.*)?|bookings' +
+  '|confirm-order/.+|book/(?:service|gallery|rental|product|sws)/.+|checkout|cart|orders?(?:/.*)?|track-order(?:/.*)?|bookings' +
   '|admin-yuvan1709(?:/.*)?)?/?$',
   'i'
 );

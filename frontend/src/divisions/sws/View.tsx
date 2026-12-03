@@ -101,7 +101,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
   const handleBookRental = (rental?: SWSRentalItem) => {
     if (rental && onlineBookingEnabled) {
       startOnlineBooking({
-        kind: 'product',
+        kind: 'rental',
         id: rental.id,
         title: rental.name,
         images: rental.gallery?.length ? rental.gallery : [rental.imageUrl],

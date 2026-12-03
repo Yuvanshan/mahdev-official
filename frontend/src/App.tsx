@@ -1432,7 +1432,7 @@ function AppContent() {
     }
 
     // "Book online" for one item: /book/service/{id}, /book/gallery/{id}
-    const onlineBookingMatch = basePath.match(/^\/+book\/(service|gallery)\/([^/]+)/i);
+    const onlineBookingMatch = basePath.match(/^\/+book\/(service|gallery|rental)\/([^/]+)/i);
     if (onlineBookingMatch) {
       // Read the id from the original path: route normalising lowercases, and ids can be mixed case.
       const kind = onlineBookingMatch[1].toLowerCase() as OnlineBookingKind;

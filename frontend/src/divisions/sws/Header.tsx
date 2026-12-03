@@ -152,21 +152,26 @@ export const Header: React.FC<HeaderProps> = ({ page, services, galleryItems, on
         aria-label="Menu"
       >
         <div className="sws-drawer__head">
-          <img src={siteIdentity.logoPath} alt="" width={40} height={40} />
+          <div className="sws-drawer__brand">
+            <img src={siteIdentity.logoPath} alt="" width={40} height={40} />
+            <span>{siteIdentity.name}</span>
+          </div>
           <button type="button" className="sws-iconbtn" onClick={() => closeDrawer()} aria-label="Close menu"><X aria-hidden="true" /></button>
         </div>
         <nav className="sws-drawer__body" aria-label="Mobile">
           {NAV_PAGES.map((target) => (
             <React.Fragment key={target}>
-              <a className="sws-drawer__link" href={pageHref(target)} aria-current={current(target)} onClick={() => closeDrawer(false)}>
-                {PAGE_LABELS[target]}
-              </a>
-              {target === 'gallery' && page === 'gallery' && menuCategories.length > 0 && (
-                <div className="sws-group__items" aria-label="Gallery categories">
+              {target === 'gallery' && menuCategories.length > 0 ? (
+                <DrawerGroup id="gallery" label={PAGE_LABELS.gallery} open={openGroup === 'gallery'} onToggle={setOpenGroup}>
+                  <a href={pageHref('gallery')} aria-current={current('gallery')} onClick={() => closeDrawer(false)}>All Gallery</a>
                   {menuCategories.map((category) => (
                     <a key={category} href={swsGalleryCategoryHref(category)} onClick={() => closeDrawer(false)}>{category}</a>
                   ))}
-                </div>
+                </DrawerGroup>
+              ) : (
+                <a className="sws-drawer__link" href={pageHref(target)} aria-current={current(target)} onClick={() => closeDrawer(false)}>
+                  {PAGE_LABELS[target]}
+                </a>
               )}
             </React.Fragment>
           ))}

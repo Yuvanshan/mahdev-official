@@ -108,7 +108,7 @@ export interface Booking {
    */
   source?: string;
   /** What was booked online: a service, a gallery design or a product. */
-  itemKind?: 'service' | 'gallery' | 'product';
+  itemKind?: 'service' | 'gallery' | 'product' | 'rental';
   confirmationId?: string;
   designTitle?: string;
   designImages?: string[];

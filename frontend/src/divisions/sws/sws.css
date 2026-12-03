@@ -238,6 +238,8 @@ body.sws-own-chrome .image-shimmer {
 }
 .sws-drawer.is-open { transform: none; visibility: visible; pointer-events: auto; box-shadow: 8px 0 32px rgba(107, 15, 26, 0.18); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s ease, visibility 0s; }
 .sws-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: max(10px, env(safe-area-inset-top)) 10px 10px; border-bottom: 1px solid var(--sws-line); }
+.sws-drawer__brand { display: flex; min-width: 0; align-items: center; gap: 10px; color: var(--sws-maroon); font-family: var(--sws-heading); font-size: 15px; font-weight: 700; }
+.sws-drawer__brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sws-drawer__head img { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; }
 .sws-drawer__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 1.2rem; }
 .sws-drawer__link { display: block; padding: 0.9rem 1rem; margin-bottom: 0.4rem; border-radius: 12px; font-size: 1rem; font-weight: 500; transition: background 0.25s; }
@@ -308,6 +310,14 @@ body.sws-own-chrome #root .sws-booking-backdrop {
   background-color: rgba(17, 24, 39, 0.3) !important;
   -webkit-backdrop-filter: blur(16px) !important;
   backdrop-filter: blur(16px) !important;
+}
+body.sws-own-chrome #root .sws-booking-backdrop select,
+body.sws-own-chrome #root .sws-booking-backdrop select option {
+  color: #111827 !important;
+}
+body.sws-own-chrome #root .sws-booking-backdrop select {
+  background-color: #fff !important;
+  color-scheme: light;
 }
 
 body.sws-own-chrome .whatsapp-launcher {

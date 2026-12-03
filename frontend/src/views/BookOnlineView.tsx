@@ -124,6 +124,7 @@ const BOOKING_TYPES: Record<string, BookingType> = {
 const KIND_LABELS: Record<OnlineBookingKind, string> = {
   service: 'Service',
   gallery: 'Design from our gallery',
+  rental: 'Event rental',
   product: 'Product',
   cart: 'Items from your cart',
 };
@@ -176,11 +177,11 @@ function fromGallery(item: FirestoreGallery): OnlineBookingItem {
   };
 }
 
-function fromProduct(product: FirestoreProduct): OnlineBookingItem {
-  const divisionId = String(product.divisionId || product.division || 'mart');
+function fromProduct(product: FirestoreProduct, kind: 'product' | 'rental' = 'product'): OnlineBookingItem {
+  const divisionId = String(product.divisionId || product.division || (kind === 'rental' ? 'sws' : 'mart'));
   const price = product.discountPrice && product.discountPrice > 0 ? product.discountPrice : product.price;
   return {
-    kind: 'product',
+    kind,
     id: product.id,
     title: product.name,
     images: [...(product.images || []), product.imageUrl].filter(Boolean) as string[],
@@ -236,7 +237,7 @@ export const BookOnlineView: React.FC<BookOnlineViewProps> = ({ kind, itemId, on
     line.bookingKind || ['service', 'package', 'bookable_service'].includes(line.productType)
   );
   const cartHasPhysicalItems = isCart && cartLines.some((line) => line.productType === 'physical');
-  const isProducts = kind === 'product' || (isCart && !cartHasBookableItems);
+  const isProducts = kind === 'product' || kind === 'rental' || (isCart && !cartHasBookableItems);
   const onlineBookingEnabled = useOnlineBookingEnabled();
   const { services, gallery, products, siteSettings, isServicesLoading, isGalleryLoading, isProductsLoading, isInitialLoading } =
     useFirestoreDataContext();
@@ -255,6 +256,10 @@ export const BookOnlineView: React.FC<BookOnlineViewProps> = ({ kind, itemId, on
     if (kind === 'product') {
       const record = products.find((p) => sameId(p.id) || sameId(p.slug));
       if (record) return fromProduct(record);
+    }
+    if (kind === 'rental') {
+      const record = products.find((p) => sameId(p.id) || sameId(p.slug));
+      if (record) return fromProduct(record, 'rental');
     }
     return readOnlineBookingSnapshot(kind, itemId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -354,7 +359,7 @@ export const BookOnlineView: React.FC<BookOnlineViewProps> = ({ kind, itemId, on
 
   const selectedPackage = packages.find((pkg) => pkg.id === form.packageId);
   const unitPrice = selectedPackage?.price || item?.price || 0;
-  const quantity = kind === 'product' ? form.quantity : 1;
+  const quantity = kind === 'product' || kind === 'rental' ? form.quantity : 1;
   // What is booked: every cart line, or the single selected item.
   const lineItems: BookingLineItem[] = isCart
     ? cartLines.map((line) => ({
@@ -439,7 +444,7 @@ export const BookOnlineView: React.FC<BookOnlineViewProps> = ({ kind, itemId, on
     if (!form.date) errors.date = 'Choose a date.';
     else if (form.date < minDate) errors.date = 'Choose a date from tomorrow onwards.';
     if (form.address.trim().length < 3) errors.address = `Enter the ${addressLabel.toLowerCase()}.`;
-    if (kind === 'product' && (!Number.isInteger(form.quantity) || form.quantity < 1 || form.quantity > MAX_QUANTITY)) {
+    if ((kind === 'product' || kind === 'rental') && (!Number.isInteger(form.quantity) || form.quantity < 1 || form.quantity > MAX_QUANTITY)) {
       errors.quantity = `Enter a quantity between 1 and ${MAX_QUANTITY}.`;
     }
     if (!form.agreeToTerms) errors.agreeToTerms = 'Please accept the Terms, Refund Policy and Privacy Policy.';
@@ -822,7 +827,7 @@ export const BookOnlineView: React.FC<BookOnlineViewProps> = ({ kind, itemId, on
       minDate={minDate}
       dateLabel={dateLabel}
       addressLabel={addressLabel}
-      showQuantity={kind === 'product'}
+      showQuantity={kind === 'product' || kind === 'rental'}
       packages={packages}
     />
   );

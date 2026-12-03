@@ -6,6 +6,7 @@ import { ScrollReveal } from '../motion/MotionWrappers';
 import { SWS_BUSINESS, SWS_PROFILE_SERVICES, SWS_SERVICE_AREA_SUMMARY, SWS_SERVICE_HIGHLIGHTS } from '../../data/swsLocalSeo';
 import { FaqSection } from '../common/FaqSection';
 import { usePageFaqs } from '../../hooks/usePageFaqs';
+import { SWSContactForm } from './SWSContactForm';
 
 /**
  * Local search section for /sws: keyword service headings, the exact business
@@ -107,6 +108,7 @@ export const SWSLocalSection: React.FC = () => {
                 <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp us
               </a>
             </div>
+            <SWSContactForm className="mt-8" title="Send an event enquiry" />
           </ScrollReveal>
           <ScrollReveal>
             <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Choose an office map">
