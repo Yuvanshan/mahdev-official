@@ -202,7 +202,7 @@ END:VCALENDAR`;
 
           <button
             onClick={onClose}
-            className="w-full py-2 text-center text-xs text-neutral-400 hover:text-neutral-700 font-medium"
+            className="min-h-11 w-full rounded-lg border border-neutral-200 py-2 text-center text-sm font-semibold text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-900"
           >
             Close & Return to Dashboard
           </button>

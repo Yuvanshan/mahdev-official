@@ -365,7 +365,7 @@ export const AccountBookingsTab: React.FC<AccountBookingsTabProps> = ({
                       <button
                         type="button"
                         onClick={() => setPaying(b)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#3F0C17] hover:bg-[#2A0810] text-white text-xs font-bold transition-colors"
+                        className="sws-account-payment-action inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#3F0C17] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#2A0810]"
                       >
                         Pay / upload slip
                       </button>

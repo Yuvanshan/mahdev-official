@@ -556,7 +556,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
                     id="sws-budget-tier"
                     value={budgetTier}
                     onChange={(e) => setBudgetTier(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
+                    className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[var(--sws-maroon)]"
                   >
                     <option value="Not sure yet">Not sure yet</option>
                     <option value="I have a budget in mind">I have a budget in mind</option>

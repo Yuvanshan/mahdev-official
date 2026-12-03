@@ -1104,17 +1104,24 @@
   border: 1px solid rgba(228, 199, 126, 0.72);
   border-radius: 12px;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fffcf7 !important;
+  background: #e4c77e !important;
+  color: #45090f !important;
   font-size: 11px;
   font-weight: 700;
   transition: background-color 160ms ease, color 160ms ease;
 }
 
 #root .account-page--sws .account-page__hero-cta:hover {
-  background: #e4c77e;
+  background: #f0d99c !important;
   color: #45090f !important;
 }
+
+#root .account-page--sws .sws-account-payment-action {
+  border: 1px solid #45090f !important;
+  background: #6b0f1a !important;
+  color: #fffcf7 !important;
+}
+#root .account-page--sws .sws-account-payment-action:hover { background: #45090f !important; }
 
 #root .account-page .account-page__dark-panel .account-page__explore-button {
   border-color: var(--brand-line) !important;

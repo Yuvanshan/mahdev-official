@@ -178,7 +178,7 @@ export const AuthSubmit: React.FC<{ busy: boolean; children: React.ReactNode; bu
     disabled={busy || disabled}
     whileHover={busy || disabled ? undefined : { y: -1 }}
     whileTap={busy || disabled ? undefined : { scale: 0.98 }}
-    className={`auth-submit relative inline-flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl border px-5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-4 ${className || ''}`}
+    className={`auth-submit relative inline-flex min-h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl border border-transparent bg-gradient-to-r from-[#861F31] to-[#6E1727] px-5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-4 ${className || ''}`}
   >
     {busy ? (
       <>
