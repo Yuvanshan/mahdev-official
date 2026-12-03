@@ -91,9 +91,6 @@ const SWS_STATIC_PUBLIC_PATHS = new Set([
   '/faq',
   '/privacy-policy',
   '/terms-and-conditions',
-  '/refund-policy',
-  '/shipping-policy',
-  '/cookie-policy',
   ...SWS_LANDING_PAGES.map(({ slug }) => `/${slug}`),
 ]);
 

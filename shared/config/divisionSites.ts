@@ -29,7 +29,7 @@ export const DIVISION_SITE_BRANDING: Record<DivisionSiteId, DivisionSiteIdentity
   sws: {
     id: 'sws', name: 'SWS Event Management', shortName: 'SWS Events', legalName: 'SWS Event Management — A division of MAHDEV (Pvt) Ltd.',
     logoPath: '/assets/images/sws_logo.jpeg', faviconPath: '/assets/images/sws_favicon.png',
-    domain: configuredOrigin('VITE_SWS_SITE_URL', 'https://sws-events.mahdev.lk'),
+    domain: configuredOrigin('VITE_SWS_SITE_URL', 'https://sws-events.vercel.app'),
     description: 'Event planning, wedding decor, stage design and event production in Sri Lanka.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
   u1: {

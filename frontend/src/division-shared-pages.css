@@ -1016,6 +1016,10 @@
   box-shadow: 0 24px 52px -36px rgba(69, 9, 15, 0.72);
 }
 
+#root .account-page--sws {
+  padding-top: 5.25rem !important;
+}
+
 #root .account-page--sws .account-page__dark-panel {
   border-color: rgba(201, 162, 75, 0.4);
   background: linear-gradient(120deg, #45090f, #6b0f1a) !important;
@@ -1080,6 +1084,11 @@
 #root .account-page--sws .account-page__active-pill {
   background: #6b0f1a !important;
   box-shadow: 0 8px 20px -12px rgba(69, 9, 15, 0.65);
+}
+
+#root .account-page--sws nav[aria-label="Account sections"] button[aria-current="page"],
+#root .account-page--sws nav[aria-label="Account sections"] button[aria-current="page"] :is(span, svg) {
+  color: #fffcf7 !important;
 }
 
 #root .account-page--sws .account-page__guest-card {
@@ -1158,6 +1167,10 @@
 }
 
 @media (max-width: 639px) {
+  #root .account-page--sws {
+    padding-top: 4.75rem !important;
+  }
+
   #root .division-utility--sws.division-utility__header {
     padding-top: max(10px, env(safe-area-inset-top));
   }

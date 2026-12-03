@@ -201,7 +201,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
                   )}
                 />
               )}
-              {page === 'services' && <ServicesPage services={services} gallery={gallery} onOpenService={setDetailService} />}
+              {page === 'services' && <ServicesPage services={services} onOpenService={setDetailService} />}
               {page === 'gallery' && <GalleryPage items={gallery} initialItemId={galleryItemId} />}
               {page === 'rentals' && <RentalsPage items={rentals} onBookRental={handleBookRental} onRequestQuote={handleRequestRentalQuote} />}
               {page === 'reviews' && (

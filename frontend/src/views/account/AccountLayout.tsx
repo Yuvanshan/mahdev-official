@@ -273,12 +273,6 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
           transition={{ duration: 0.4 }}
           className="account-page__hero account-page__dark-panel relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2A0810] via-[#2A0810] to-[#861F31] p-5 text-white shadow-xl shadow-blue-900/15 sm:p-7"
         >
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5"
-            animate={reduceMotion ? undefined : { scale: [1, 1.08, 1] }}
-            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-          />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-4">
               <Avatar

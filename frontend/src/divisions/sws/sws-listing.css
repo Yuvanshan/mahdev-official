@@ -75,13 +75,6 @@
 .sws-lcard:hover .sws-lcard__icon, .sws-lcard:focus-visible .sws-lcard__icon { background: var(--sws-gold); transform: rotate(45deg); }
 .sws-lcard__badge { position: absolute; top: 14px; left: 14px; padding: 2px 10px; border-radius: 999px; background: var(--sws-maroon); color: #FFFCF7; font-size: 11px; font-weight: 700; }
 .sws-listing-skeleton { min-width: 0; }
-.sws-service-listing-card { display: grid; align-content: start; gap: 12px; min-width: 0; }
-.sws-service-listing-card > p { color: var(--sws-muted); font-size: 14px; line-height: 1.65; }
-.sws-service-listing-card > ul { display: grid; gap: 5px; padding-left: 18px; color: var(--sws-ink); font-size: 13px; line-height: 1.5; }
-.sws-service-listing-card > ul li::marker { color: var(--sws-gold-text); }
-.sws-service-listing-card__gallery, .sws-service-listing-card__actions > a { color: var(--sws-maroon); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.sws-service-listing-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.sws-service-listing-card__actions .sws-cta { min-height: 42px; padding: 9px 14px; font-size: 12px; }
 .sws-skeleton,
 .sws-skeleton-line,
 .sws-skeleton-button { background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 40%, #f8fafc 50%, #f3f4f6 60%, #e5e7eb 100%) 0 0 / 400% 100%; animation: sws-skel 1.4s ease infinite; }

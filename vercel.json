@@ -6,6 +6,17 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/:policy(cookie-policy|refund-policy|shipping-policy)",
+      "destination": "https://mahdev-official.vercel.app/:policy",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ]
+    },
+    {
       "source": "/sws",
       "destination": "/",
       "permanent": true,
@@ -444,7 +455,16 @@
           "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
         }
       ],
-      "dest": "/sws/index.html"
+      "dest": "/sws/index.html",
+      "headers": {
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(self), usb=()",
+        "X-Permitted-Cross-Domain-Policies": "none",
+        "Content-Security-Policy": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https:; script-src 'self' https://apis.google.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.googletagmanager.com https://va.vercel-scripts.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.firebasestorage.app https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://www.facebook.com https://connect.facebook.net; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://*.google.com https://*.youtube.com https://*.youtube-nocookie.com https://player.vimeo.com https://www.recaptcha.net https://www.openstreetmap.org; worker-src 'self' blob:; upgrade-insecure-requests"
+      }
     },
     {
       "src": "^/(services|reviews|faq|rentals|about|contact|privacy-policy|terms-and-conditions)$",
@@ -454,7 +474,16 @@
           "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
         }
       ],
-      "dest": "/sws/$1/index.html"
+      "dest": "/sws/$1/index.html",
+      "headers": {
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(self), usb=()",
+        "X-Permitted-Cross-Domain-Policies": "none",
+        "Content-Security-Policy": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https:; script-src 'self' https://apis.google.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.googletagmanager.com https://va.vercel-scripts.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.firebasestorage.app https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://www.facebook.com https://connect.facebook.net; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://*.google.com https://*.youtube.com https://*.youtube-nocookie.com https://player.vimeo.com https://www.recaptcha.net https://www.openstreetmap.org; worker-src 'self' blob:; upgrade-insecure-requests"
+      }
     },
     {
       "src": "^/gallery$",
@@ -464,7 +493,16 @@
           "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
         }
       ],
-      "dest": "/api/page-shell?route=/gallery"
+      "dest": "/api/page-shell?route=/gallery",
+      "headers": {
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(self), usb=()",
+        "X-Permitted-Cross-Domain-Policies": "none",
+        "Content-Security-Policy": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https:; script-src 'self' https://apis.google.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.googletagmanager.com https://va.vercel-scripts.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.firebasestorage.app https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://www.facebook.com https://connect.facebook.net; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://*.google.com https://*.youtube.com https://*.youtube-nocookie.com https://player.vimeo.com https://www.recaptcha.net https://www.openstreetmap.org; worker-src 'self' blob:; upgrade-insecure-requests"
+      }
     }
   ],
   "headers": [
