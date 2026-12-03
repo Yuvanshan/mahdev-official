@@ -304,6 +304,12 @@ body.sws-own-chrome .sws-popup-backdrop {
   backdrop-filter: blur(12px) !important;
 }
 
+body.sws-own-chrome #root .sws-booking-backdrop {
+  background-color: rgba(17, 24, 39, 0.3) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: blur(16px) !important;
+}
+
 body.sws-own-chrome .whatsapp-launcher {
   background-color: #25d366 !important;
   box-shadow: 0 10px 26px rgb(18 140 126 / 30%), 0 2px 6px rgb(15 23 42 / 12%);

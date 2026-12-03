@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Footer } from './Footer';
 import { Header } from './Header';
-import { useSwsServices } from './data';
+import { useSwsGallery, useSwsServices } from './data';
 import './sws.css';
 import { pageHref, swsSiteHref } from './nav';
 
@@ -12,6 +12,7 @@ interface SWSUtilityChromeProps {
 
 export const SWSUtilityChrome: React.FC<SWSUtilityChromeProps> = ({ onNavigate, position }) => {
   const services = useSwsServices();
+  const galleryItems = useSwsGallery();
 
   useEffect(() => {
     document.body.classList.add('sws-own-chrome');
@@ -24,6 +25,7 @@ export const SWSUtilityChrome: React.FC<SWSUtilityChromeProps> = ({ onNavigate, 
         <Header
           page={null}
           services={services}
+          galleryItems={galleryItems}
           onOpenService={(service) => {
             onNavigate(service.pagePath
               ? swsSiteHref(service.pagePath)

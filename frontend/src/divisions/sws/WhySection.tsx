@@ -50,14 +50,16 @@ export const WhySection: React.FC<{ services: SWSService[] }> = ({ services }) =
             {first && (
               <img className="sws-why__wide" src={imageOf(first)} alt={getSwsImageAlt(first.name, first.tagline)} loading="lazy" decoding="async" width={746} height={280} />
             )}
-            <ul className="sws-why__features">
-              {FEATURES.map(({ title, text }) => (
-                <li key={title}>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ul>
+            <div className="sws-why__feature-panel">
+              <ul className="sws-why__features">
+                {FEATURES.map(({ title, text }) => (
+                  <li key={title}>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </div>

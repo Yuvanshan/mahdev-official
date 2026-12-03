@@ -158,7 +158,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
         ogImage={galleryItem?.imageUrl}
         keywords={[...SWS_TARGET_KEYWORDS]}
       />
-      <Header page={page} services={services} onOpenService={setDetailService} onBookNow={() => openBooking()} />
+      <Header page={page} services={services} galleryItems={gallery} onOpenService={setDetailService} onBookNow={() => openBooking()} />
 
       <section id="sws-main" className="flex-1">
         {divisionLoadErrors.sws && (

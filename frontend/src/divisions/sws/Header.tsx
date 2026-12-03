@@ -1,15 +1,16 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarCheck, ChevronDown, Menu, ShoppingBag, X } from 'lucide-react';
-import type { SWSService } from '../../data/swsData';
+import type { SWSGalleryItem, SWSService } from '../../data/swsData';
 import { useCart } from '../../context/CartContext';
 import { DivisionAccountLink } from '../../components/common/DivisionAccountLink';
 import { useDrawerLock } from './hooks';
-import { NAV_PAGES, PAGE_LABELS, pageHref, type SwsPage } from './nav';
+import { NAV_PAGES, PAGE_LABELS, pageHref, swsGalleryCategoryHref, type SwsPage } from './nav';
 import { siteIdentity } from './site';
 
 interface HeaderProps {
   page: SwsPage | null;
   services: SWSService[];
+  galleryItems: SWSGalleryItem[];
   onOpenService: (service: SWSService) => void;
   onBookNow: () => void;
 }
@@ -18,7 +19,7 @@ const MENU_SERVICE_COUNT = 8;
 const BOOKINGS_HREF = '/account/bookings?division=sws';
 
 /** Floating white pill header: logo, centred nav with hover dropdowns and account/cart actions. */
-export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, onBookNow }) => {
+export const Header: React.FC<HeaderProps> = ({ page, services, galleryItems, onOpenService, onBookNow }) => {
   const { totalQuantity, openCart } = useCart();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -31,6 +32,10 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
   useDrawerLock(drawerOpen, closeDrawer);
 
   const menuServices = services.slice(0, MENU_SERVICE_COUNT);
+  const menuCategories = useMemo(
+    () => Array.from(new Set(galleryItems.map((item) => item.category))),
+    [galleryItems],
+  );
   const openService = (service: SWSService) => {
     closeDrawer(false);
     onOpenService(service);
@@ -77,23 +82,37 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
 
           <nav className="sws-nav" aria-label="Primary">
             <ul>
-              {NAV_PAGES.map((target) => (
-                <li key={target} className={target === 'services' ? 'sws-dropdown' : undefined}>
-                  <a href={pageHref(target)} aria-current={current(target)}>
-                    <span>{PAGE_LABELS[target]}</span>
-                    {target === 'services' && menuServices.length > 0 && <ChevronDown aria-hidden="true" />}
-                  </a>
-                  {target === 'services' && menuServices.length > 0 && (
-                    <ul>
-                      {menuServices.map((service) => (
-                        <li key={service.id}>
-                          <button type="button" onClick={() => openService(service)}>{service.name}</button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
+              {NAV_PAGES.map((target) => {
+                const hasDropdown = target === 'services'
+                  ? menuServices.length > 0
+                  : target === 'gallery' && menuCategories.length > 0;
+                return (
+                  <li key={target} className={hasDropdown ? 'sws-dropdown' : undefined}>
+                    <a href={pageHref(target)} aria-current={current(target)}>
+                      <span>{PAGE_LABELS[target]}</span>
+                      {hasDropdown && <ChevronDown aria-hidden="true" />}
+                    </a>
+                    {target === 'services' && menuServices.length > 0 && (
+                      <ul>
+                        {menuServices.map((service) => (
+                          <li key={service.id}>
+                            <button type="button" onClick={() => openService(service)}>{service.name}</button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {target === 'gallery' && menuCategories.length > 0 && (
+                      <ul>
+                        {menuCategories.map((category) => (
+                          <li key={category}>
+                            <a href={swsGalleryCategoryHref(category)}>{category}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
@@ -153,6 +172,13 @@ export const Header: React.FC<HeaderProps> = ({ page, services, onOpenService, o
             <DrawerGroup id="services" label="Our services" open={openGroup === 'services'} onToggle={setOpenGroup}>
               {menuServices.map((service) => (
                 <button key={service.id} type="button" onClick={() => openService(service)}>{service.name}</button>
+              ))}
+            </DrawerGroup>
+          )}
+          {menuCategories.length > 0 && (
+            <DrawerGroup id="gallery" label="Gallery categories" open={openGroup === 'gallery'} onToggle={setOpenGroup}>
+              {menuCategories.map((category) => (
+                <a key={category} href={swsGalleryCategoryHref(category)} onClick={() => closeDrawer(false)}>{category}</a>
               ))}
             </DrawerGroup>
           )}
