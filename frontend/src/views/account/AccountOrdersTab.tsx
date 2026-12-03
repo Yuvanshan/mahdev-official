@@ -25,9 +25,10 @@ import { formatCurrency } from '../../utils/currency';
 interface AccountOrdersTabProps {
   orders: Order[];
   onNavigate: (path: string) => void;
+  divisionId?: string;
 }
 
-export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNavigate }) => {
+export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNavigate, divisionId }) => {
   const requestedDivision = typeof window !== 'undefined'
     ? new URLSearchParams(window.location.search).get('division')?.toLowerCase()
     : null;
@@ -138,11 +139,11 @@ export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNa
           <Button
             variant="electric"
             size="sm"
-            onClick={() => onNavigate('/mart')}
+            onClick={() => onNavigate(divisionId === 'sws' ? '/gallery' : '/mart')}
             leftIcon={<ShoppingBag className="w-4 h-4" />}
             className="text-xs font-bold"
           >
-            Shop Mahdev Mart
+            {divisionId === 'sws' ? 'Explore Gallery' : 'Shop Mahdev Mart'}
           </Button>
         </div>
       ) : (

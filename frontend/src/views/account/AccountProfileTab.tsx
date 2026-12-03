@@ -386,23 +386,23 @@ export const AccountProfileTab: React.FC<AccountProfileTabProps> = ({ user }) =>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1.5 sm:col-span-2">
               <span className="block text-xs font-semibold text-slate-700">Street address</span>
-              <input className={inputClass} autoComplete="address-line1" value={formData.address.street} onChange={(e) => setAddress('street', e.target.value)} />
+              <input className={`${inputClass} account-profile-address-input`} autoComplete="address-line1" value={formData.address.street} onChange={(e) => setAddress('street', e.target.value)} />
             </label>
             <label className="space-y-1.5">
               <span className="block text-xs font-semibold text-slate-700">Apartment, floor (optional)</span>
-              <input className={inputClass} autoComplete="address-line2" value={formData.address.apartment} onChange={(e) => setAddress('apartment', e.target.value)} />
+              <input className={`${inputClass} account-profile-address-input`} autoComplete="address-line2" value={formData.address.apartment} onChange={(e) => setAddress('apartment', e.target.value)} />
             </label>
             <label className="space-y-1.5">
               <span className="block text-xs font-semibold text-slate-700">City</span>
-              <input className={inputClass} autoComplete="address-level2" placeholder="Trincomalee" value={formData.address.city} onChange={(e) => setAddress('city', e.target.value)} />
+              <input className={`${inputClass} account-profile-address-input`} autoComplete="address-level2" placeholder="Trincomalee" value={formData.address.city} onChange={(e) => setAddress('city', e.target.value)} />
             </label>
             <label className="space-y-1.5">
               <span className="block text-xs font-semibold text-slate-700">Province</span>
-              <input className={inputClass} autoComplete="address-level1" placeholder="Eastern Province" value={formData.address.state} onChange={(e) => setAddress('state', e.target.value)} />
+              <input className={`${inputClass} account-profile-address-input`} autoComplete="address-level1" placeholder="Eastern Province" value={formData.address.state} onChange={(e) => setAddress('state', e.target.value)} />
             </label>
             <label className="space-y-1.5">
               <span className="block text-xs font-semibold text-slate-700">Postal code</span>
-              <input className={`${inputClass} font-mono`} autoComplete="postal-code" value={formData.address.postalCode} onChange={(e) => setAddress('postalCode', e.target.value)} />
+              <input className={`${inputClass} account-profile-address-input font-mono`} autoComplete="postal-code" value={formData.address.postalCode} onChange={(e) => setAddress('postalCode', e.target.value)} />
             </label>
           </div>
         </Section>

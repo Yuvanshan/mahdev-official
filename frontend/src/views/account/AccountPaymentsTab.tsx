@@ -17,11 +17,13 @@ import { formatCurrency } from '../../utils/currency';
 interface AccountPaymentsTabProps {
   transactions: PaymentTransaction[];
   onNavigate: (path: string) => void;
+  divisionId?: string;
 }
 
 export const AccountPaymentsTab: React.FC<AccountPaymentsTabProps> = ({
   transactions,
   onNavigate,
+  divisionId,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -77,10 +79,10 @@ export const AccountPaymentsTab: React.FC<AccountPaymentsTabProps> = ({
           <Button
             variant="electric"
             size="sm"
-            onClick={() => onNavigate('/mart')}
+            onClick={() => onNavigate(divisionId === 'sws' ? '/gallery' : '/mart')}
             className="text-xs font-bold"
           >
-            Shop Mahdev Mart
+            {divisionId === 'sws' ? 'Explore Gallery' : 'Shop Mahdev Mart'}
           </Button>
         </div>
       ) : (

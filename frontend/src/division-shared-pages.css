@@ -891,6 +891,14 @@
   color: #45090f !important;
 }
 
+#root .auth-shell--sws :is(input, select, textarea) {
+  color: #45090f !important;
+  -webkit-text-fill-color: #45090f !important;
+  caret-color: #45090f !important;
+  color-scheme: light;
+}
+#root .auth-shell--sws :is(input, textarea)::placeholder { color: #806b6d !important; opacity: 1; }
+
 #root .division-utility--sws.division-utility__header {
   padding: 10px 0 0;
   border: 0;
@@ -1146,6 +1154,11 @@
   background-color: #6b0f1a !important;
 }
 
+#root .account-page--sws button[class~="via-[#A8434F]"] {
+  background-image: linear-gradient(120deg, #6b0f1a, #45090f) !important;
+  color: #fffcf7 !important;
+}
+
 #root .account-page--sws :is([class~="bg-blue-50"], [class~="bg-blue-100"], [class~="bg-purple-50"], [class~="bg-purple-100"], [class~="bg-indigo-50"]) {
   background-color: rgba(201, 162, 75, 0.14) !important;
 }
@@ -1162,6 +1175,21 @@
   border-color: #6b0f1a !important;
   box-shadow: 0 0 0 3px rgba(107, 15, 26, 0.14) !important;
 }
+
+#root .account-page--sws :is(input, select, textarea) {
+  color: #45090f !important;
+  -webkit-text-fill-color: #45090f !important;
+  caret-color: #45090f !important;
+}
+#root .account-page--sws :is(input, textarea)::placeholder { color: #806b6d !important; opacity: 1; }
+
+#root .account-page--sws .account-profile-address-input {
+  color: #45090f !important;
+  -webkit-text-fill-color: #45090f !important;
+  caret-color: #45090f !important;
+  background-color: #fff !important;
+}
+#root .account-page--sws .account-profile-address-input::placeholder { color: #806b6d !important; opacity: 1; }
 
 #root .legal-page--sws .legal-page__banner {
   border-color: rgba(201, 162, 75, 0.48) !important;

@@ -18,6 +18,7 @@ import {
   ExternalLink,
   Activity,
   RefreshCw,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ProfileCompletionCard } from '../../components/account/ProfileCompletionCard';
@@ -335,12 +336,10 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-              {divisionId !== 'sws' && (
-                <button type="button" onClick={() => onNavigate('/mart')} className="account-page__hero-cta">
-                  <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                  Shop Mahdev Mart
-                </button>
-              )}
+              <button type="button" onClick={() => onNavigate(divisionId === 'sws' ? '/gallery' : '/mart')} className="account-page__hero-cta">
+                {divisionId === 'sws' ? <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" /> : <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />}
+                {divisionId === 'sws' ? 'Explore Gallery' : 'Shop Mahdev Mart'}
+              </button>
               <button
                 type="button"
                 onClick={() => onNavigate(divisionId === 'sws' ? '/services' : '/book')}
@@ -515,9 +514,9 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                 {activeTab === 'activity' && (
                   <AccountActivityTab entries={buildActivity(user, visibleOrders, visibleBookings)} onNavigate={onNavigate} />
                 )}
-                {activeTab === 'orders' && <AccountOrdersTab orders={visibleOrders} onNavigate={onNavigate} />}
+                {activeTab === 'orders' && <AccountOrdersTab orders={visibleOrders} onNavigate={onNavigate} divisionId={divisionId} />}
                 {activeTab === 'bookings' && <AccountBookingsTab bookings={visibleBookings} onNavigate={onNavigate} />}
-                {activeTab === 'payments' && <AccountPaymentsTab transactions={visibleTransactions} onNavigate={onNavigate} />}
+                {activeTab === 'payments' && <AccountPaymentsTab transactions={visibleTransactions} onNavigate={onNavigate} divisionId={divisionId} />}
                 {activeTab === 'invoices' && <AccountInvoicesTab user={user} orders={visibleOrders} bookings={visibleBookings} onNavigate={onNavigate} />}
                 </>
                 )}

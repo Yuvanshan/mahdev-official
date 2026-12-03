@@ -127,6 +127,14 @@
 .sws2.sws-site .sws-info__item h2 { margin-top: 12px; font-family: var(--sws-heading); font-size: 16px; font-weight: 700; }
 .sws-info__item :is(a, p) { display: block; margin-top: 4px; color: var(--sws-muted); font-size: 15px; }
 .sws-info__item a:hover { color: var(--sws-maroon); }
+.sws-contact-form :is(input, textarea) {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+  background-color: #fff !important;
+}
+.sws-contact-form :is(input, textarea)::placeholder { color: #64748b !important; opacity: 1; }
+.sws-contact-form button[type='submit'] { color: #fff !important; }
 
 /* Editorial treatment for the about and contact pages. */
 .sws-listing--about,

@@ -4026,6 +4026,18 @@ nav.public-bottom-navigation .public-bottom-navigation__bar button:not([aria-cur
   background: #F4E9ED !important;
   color: #45101C !important;
 }
+#root .sws-cart-backdrop .sws-cart-promo-input {
+  color: #45090F !important;
+  -webkit-text-fill-color: #45090F !important;
+  caret-color: #45090F !important;
+}
+#root .sws-cart-backdrop .sws-cart-promo-input::placeholder { color: #806B6D !important; opacity: 1; }
+#root .sws-cart-backdrop .sws-cart-promo-apply {
+  border-color: rgba(107, 15, 26, .25) !important;
+  background: #F4E9ED !important;
+  color: #45090F !important;
+}
+#root .sws-cart-backdrop .sws-cart-promo-apply:hover { background: #EAD8D8 !important; }
 #root .sws2 .sws-office-map-toggle {
   display: inline-flex;
   min-height: 44px;

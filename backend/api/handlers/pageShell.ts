@@ -61,7 +61,7 @@ const SWS_CLEAN_SEO_SEGMENTS = new Set([
   'privacy-policy', 'terms-and-conditions',
 ]);
 // /book/service/{id}, /book/gallery/{id}, /book/rental/{id}: personal booking forms.
-const ONLINE_BOOKING_PATTERN = /^\/?book\/(service|gallery|rental|product)\//i;
+const ONLINE_BOOKING_PATTERN = /^\/?book\/(?:(service|gallery|rental|product)\/|cart\/?$)/i;
 
 // Head and crawlable copy for 404s on the SWS host, so they never show group (Mahdev) content.
 const SWS_NOT_FOUND_SEO: RouteSeo = {

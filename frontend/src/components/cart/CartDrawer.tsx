@@ -111,10 +111,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
   // Book the whole cart online: date, delivery address, advance by bank transfer.
   const handleBookOnline = () => {
     closeCart();
+    const bookingPath = isSwsDivision ? `${CART_BOOKING_PATH}?division=sws` : CART_BOOKING_PATH;
     if (onNavigate) {
-      onNavigate(CART_BOOKING_PATH);
+      onNavigate(bookingPath);
     } else {
-      window.location.href = CART_BOOKING_PATH;
+      window.location.href = bookingPath;
     }
   };
 
@@ -440,9 +441,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onNavigate, isSwsDivisio
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     placeholder={isSwsDivision ? 'Enter Promo Code' : 'Enter Promo Code (e.g. MAHDEV2026)'}
-                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300 uppercase font-mono tracking-wider focus:outline-none focus:ring-1 focus:ring-[#861F31] bg-white"
+                    className="sws-cart-promo-input flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300 uppercase font-mono tracking-wider focus:outline-none focus:ring-1 focus:ring-[#861F31] bg-white"
                   />
-                  <Button type="submit" variant="secondary" size="sm" className="text-xs">
+                  <Button type="submit" variant="secondary" size="sm" className="text-xs sws-cart-promo-apply">
                     Apply
                   </Button>
                 </form>

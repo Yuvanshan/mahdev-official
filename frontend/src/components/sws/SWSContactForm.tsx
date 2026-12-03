@@ -87,7 +87,7 @@ export const SWSContactForm: React.FC<{ className?: string; title?: string }> = 
   };
 
   return (
-    <section className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 ${className}`} aria-label="SWS event enquiry form">
+    <section className={`sws-contact-form rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 ${className}`} aria-label="SWS event enquiry form">
       {reference ? (
         <div className="py-3 text-center" role="status" aria-live="polite">
           <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" aria-hidden="true" />
@@ -116,7 +116,7 @@ export const SWSContactForm: React.FC<{ className?: string; title?: string }> = 
               <Input id="sws-contact-subject" label="Event or enquiry *" maxLength={160} required value={form.subject} onChange={(event) => update('subject', event.target.value)} error={errors.subject} placeholder="Wedding, birthday, rentals..." />
             </div>
             <Textarea id="sws-contact-message" label="How can we help? *" rows={4} minLength={10} maxLength={3000} required value={form.message} onChange={(event) => update('message', event.target.value)} error={errors.message} placeholder="Event date, venue, guest count, services or other details..." />
-            <Button type="submit" variant="primary" fullWidth disabled={submitting} rightIcon={<Send className="h-4 w-4" />}>
+            <Button type="submit" variant="primary" fullWidth disabled={submitting} className="!text-white" rightIcon={<Send className="h-4 w-4" />}>
               {submitting ? 'Sending enquiry…' : 'Send enquiry'}
             </Button>
           </form>

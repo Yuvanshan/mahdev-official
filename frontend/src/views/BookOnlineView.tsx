@@ -702,11 +702,11 @@ export const BookOnlineView: React.FC<BookOnlineViewProps> = ({ kind, itemId, on
     try {
       const booking = await submitBooking(customer);
       if (!booking) return;
-      await sendSlip(booking);
       if (isCart) {
-        setBookedCart(cartLines);
+        setBookedCart([...cartLines]);
         clearCart();
       }
+      await sendSlip(booking);
       setConfirmed(booking);
     } catch (error) {
       // A new account exists now; the signed-in payment step lets them retry.
@@ -833,7 +833,7 @@ export const BookOnlineView: React.FC<BookOnlineViewProps> = ({ kind, itemId, on
   );
 
   return (
-    <div className="bg-slate-50 min-h-screen py-10 sm:py-14">
+    <div className={`book-online-page min-h-screen py-10 sm:py-14 ${item.divisionId?.toLowerCase().includes('sws') ? 'book-online-page--sws bg-[#FFFCF7]' : 'bg-slate-50'}`}>
       {seo}
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Item & price details */}
@@ -1113,7 +1113,11 @@ export const BookOnlineView: React.FC<BookOnlineViewProps> = ({ kind, itemId, on
                     )}
                   </>
                 )}
-                <AuthSubmit busy={isSubmitting} busyLabel={isAuthenticated ? 'Confirming booking…' : 'Creating account & confirming…'}>
+                <AuthSubmit
+                  busy={isSubmitting}
+                  busyLabel={isAuthenticated ? 'Confirming booking…' : 'Creating account & confirming…'}
+                  className="mx-auto max-w-[18rem] border-transparent bg-gradient-to-r from-[#861F31] to-[#6E1727] text-white shadow-md hover:from-[#861F31] hover:to-[#571220] sm:max-w-none"
+                >
                   <CalendarCheck className="h-4 w-4" /> Confirm booking
                 </AuthSubmit>
                 <p className="text-[11px] text-slate-500 text-center">

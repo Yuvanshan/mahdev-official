@@ -28,7 +28,7 @@ import { getPageTitle } from './config/pageTitles';
 import { SITE_NAME } from './config/site';
 import { DIVISION_SITE_IDS, getDivisionSiteForHost, getDivisionSiteHref, type DivisionSiteId } from './config/divisionSites';
 import { getDivisionFavicon, setFavicon } from './utils/divisionFavicon';
-import type { OnlineBookingKind } from './utils/onlineBooking';
+import { readOnlineBookingSnapshot, type OnlineBookingKind } from './utils/onlineBooking';
 import {
   ADMIN_PORTAL_PATH,
   canonicalizeAdminPath,
@@ -275,6 +275,7 @@ function AppContent() {
     error,
     refreshAll,
     products,
+    gallery,
     services,
     divisions,
     isDivisionLoaded,
@@ -788,6 +789,12 @@ function AppContent() {
   const hostDivisionSite = typeof window !== 'undefined'
     ? getDivisionSiteForHost(window.location.hostname)
     : undefined;
+  const galleryBookingMatch = normalizedPath.match(/^\/book\/gallery\/([^/]+)/i);
+  const galleryBookingId = galleryBookingMatch ? decodeURIComponent(galleryBookingMatch[1]) : '';
+  const galleryBookingItem = galleryBookingId
+    ? gallery.find((item) => item.id.toLowerCase() === galleryBookingId.toLowerCase())
+    : undefined;
+  const galleryBookingSnapshot = galleryBookingId ? readOnlineBookingSnapshot('gallery', galleryBookingId) : null;
 
   React.useEffect(() => {
     document.documentElement.dataset.siteMode = hostDivisionSite || 'mahdev';
@@ -1579,6 +1586,7 @@ function AppContent() {
   const isStandaloneComingSoon = Boolean(divisionKey && isDivisionComingSoon(divisionKey));
   const activeDivisionSite: DivisionSiteId | undefined =
     (typeof window !== 'undefined' ? getDivisionSiteForHost(window.location.hostname) : undefined) ||
+    ((galleryBookingItem && /sws|event/i.test(galleryBookingItem.division)) || galleryBookingSnapshot?.divisionId === 'sws' ? 'sws' : undefined) ||
     DIVISION_SITE_IDS.find((id) => normalizedPath === `/${id}` || normalizedPath.startsWith(`/${id}/`)) ||
     (divisionKey && DIVISION_SITE_IDS.includes(divisionKey as DivisionSiteId)
       ? divisionKey as DivisionSiteId
@@ -1616,6 +1624,7 @@ function AppContent() {
     normalizedPath === '/refund-policy' ||
     normalizedPath === '/shipping-policy' ||
     normalizedPath === '/cookie-policy' ||
+    (activeDivisionSite === 'sws' && /^\/book\/(?:service|gallery|rental|cart)(?:\/|$)/.test(normalizedPath)) ||
     // SWS service pages and its 404 sit inside the SWS header and footer.
     (hostDivisionSite === 'sws' && (/^\/services\/[^/]+$/.test(normalizedPath) || !isSwsHostRoute(normalizedPath)))
   );

@@ -5,6 +5,10 @@ export function getCurrentSiteScope(): DivisionSiteId | 'mahdev' {
   if (typeof window === 'undefined') return 'mahdev';
   const hostDivision = getDivisionSiteForHost(window.location.hostname);
   if (hostDivision) return hostDivision;
+  const routeDivision = new URLSearchParams(window.location.search).get('division')?.toLowerCase();
+  if (routeDivision && ['sws', 'u1', 'it', 'travels', 'mart'].includes(routeDivision)) {
+    return routeDivision as DivisionSiteId;
+  }
   return (window.location.pathname.match(/^\/(sws|u1|it|travels|mart)(?:\/|$)/)?.[1] as DivisionSiteId | undefined) || 'mahdev';
 }
 

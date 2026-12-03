@@ -136,6 +136,46 @@ body.sws-own-chrome .image-shimmer {
 
 /* ---------- Focus ---------- */
 .sws2 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--sws-maroon); outline-offset: 3px; border-radius: 6px; }
+.sws2 :is(input, select, textarea) {
+  color: #45090f !important;
+  -webkit-text-fill-color: #45090f !important;
+  caret-color: #45090f !important;
+  color-scheme: light;
+}
+.sws2 :is(input, textarea)::placeholder { color: #806b6d !important; opacity: 1; }
+.sws2 button[class~='via-[#A8434F]'] {
+  background-image: linear-gradient(120deg, #6b0f1a, #45090f) !important;
+  color: #fffcf7 !important;
+}
+
+/* Keep native and shared controls readable inside the consultation dialog. */
+body.sws-own-chrome .sws-booking-backdrop :is(input, select, textarea) {
+  color: #45090f !important;
+  -webkit-text-fill-color: #45090f !important;
+  caret-color: #45090f !important;
+  background-color: #fff !important;
+  color-scheme: light;
+}
+body.sws-own-chrome .sws-booking-backdrop :is(input, textarea)::placeholder { color: #806b6d !important; opacity: 1; }
+body.sws-own-chrome .sws-booking-backdrop input[type='date']::-webkit-calendar-picker-indicator { opacity: .8; }
+
+/* Give the shared online booking flow the same warm SWS palette and accents. */
+.book-online-page--sws { color: #45090f; }
+.book-online-page--sws :is(.text-blue-700, .text-blue-600, .text-purple-700, .text-purple-600) { color: #6b0f1a !important; }
+.book-online-page--sws :is(.bg-blue-50, .bg-purple-50) { background-color: #f8efe6 !important; }
+.book-online-page--sws :is(.border-blue-100, .border-blue-200, .border-purple-200) { border-color: rgba(107, 15, 26, .2) !important; }
+.book-online-page--sws :is(.bg-blue-600, [class~='hover:bg-blue-700']:hover) { background-color: #6b0f1a !important; }
+.book-online-page--sws :is(input, select, textarea) {
+  color: #45090f !important;
+  -webkit-text-fill-color: #45090f !important;
+  caret-color: #45090f !important;
+  color-scheme: light;
+}
+.book-online-page--sws :is(input, textarea)::placeholder { color: #806b6d !important; opacity: 1; }
+.book-online-page--sws button[class~='via-[#A8434F]'] {
+  background-image: linear-gradient(120deg, #6b0f1a, #45090f) !important;
+  color: #fffcf7 !important;
+}
 
 /* ---------- Buttons ---------- */
 .sws-cta {
