@@ -1,4 +1,4 @@
-import React, { lazy as reactLazy, Suspense, useState, useEffect, useLayoutEffect } from 'react';
+import React, { lazy as reactLazy, Suspense, useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Navigation } from './components/layout/Navigation';
@@ -68,9 +68,11 @@ function lazy<T extends React.ComponentType<any>>(
 type RouteLoadingFallbackProps = {
   path: string;
   isSwsRoute?: boolean;
+  showFallback?: boolean;
 };
 
-const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({ path, isSwsRoute = false }) => {
+const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({ path, isSwsRoute = false, showFallback = true }) => {
+  if (!showFallback) return null;
   const swsLoadingSurface = isSwsRoute || path === '/sws' || path.startsWith('/sws/');
   const shimmerClass = swsLoadingSurface ? 'sws-route-shimmer' : 'bg-slate-200';
   const subtleShimmerClass = swsLoadingSurface ? 'sws-route-shimmer' : 'bg-slate-100';
@@ -201,6 +203,11 @@ const RouteLoadingFallback: React.FC<RouteLoadingFallbackProps> = ({ path, isSws
   );
 };
 
+const RouteLoadedSignal: React.FC<{ onLoaded: () => void }> = ({ onLoaded }) => {
+  useEffect(() => onLoaded(), [onLoaded]);
+  return null;
+};
+
 const HomeView = lazy(() => import('./views/HomeView').then((module) => ({ default: module.HomeView })));
 if (typeof window !== 'undefined' && window.location.pathname === '/') {
   void import('./views/HomeView');
@@ -274,6 +281,8 @@ function AppContent() {
     loadDivisionData,
     loadRouteData,
   } = useFirestoreDataContext();
+  const [hasLoadedFirstRoute, setHasLoadedFirstRoute] = useState(false);
+  const markFirstRouteLoaded = useCallback(() => setHasLoadedFirstRoute(true), []);
   const [currentPath, setCurrentPath] = useState<string>(() => {
     if (typeof window === 'undefined') return '/';
     const hash = window.location.hash || '';
@@ -1672,10 +1681,14 @@ function AppContent() {
                 <RouteLoadingFallback
                   path={normalizedPath}
                   isSwsRoute={isSwsRoute}
+                  showFallback={!hasLoadedFirstRoute}
                 />
               }
             >
-              {renderCurrentView()}
+              <>
+                {renderCurrentView()}
+                <RouteLoadedSignal onLoaded={markFirstRouteLoaded} />
+              </>
             </Suspense>
           </motion.div>
         </AnimatePresence>

@@ -103,6 +103,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
   const [, setAlertsReadTick] = useState(0);
   const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [isDataLoading, setIsDataLoading] = useState(true);
+  const [dataOwnerId, setDataOwnerId] = useState<string | null>(null);
   const [dataError, setDataError] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
   // Keeps the selected tab visible in the swipeable mobile tab strip.
@@ -120,6 +121,8 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
   // Cached history shows immediately; it is refreshed in the background once older
   // than two minutes, so moving around the site does not repeat the requests.
   const userId = user?.uid || user?.id;
+  const currentUserIdRef = useRef(userId);
+  currentUserIdRef.current = userId;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadedAt, setLoadedAt] = useState<number | null>(null);
   const [, setClock] = useState(0);
@@ -127,7 +130,8 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
     const timer = window.setInterval(() => setClock((tick) => tick + 1), 60_000);
     return () => window.clearInterval(timer);
   }, []);
-  const applyAccountData = (data: AccountData) => {
+  const applyAccountData = (data: AccountData, ownerId: string) => {
+    setDataOwnerId(ownerId);
     setLoadedAt(data.loadedAt);
     setOrders(data.orders);
     setBookings(data.bookings);
@@ -136,30 +140,52 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
   };
   const refreshAccountData = async (force: boolean) => {
     if (!user) return;
+    const requestedUserId = user.uid || user.id;
     setIsRefreshing(true);
     try {
-      applyAccountData(await loadAccountData(user, { force }));
+      const data = await loadAccountData(user, { force });
+      if (currentUserIdRef.current === requestedUserId) applyAccountData(data, requestedUserId);
     } finally {
-      setIsRefreshing(false);
-      setIsDataLoading(false);
+      if (currentUserIdRef.current === requestedUserId) {
+        setIsRefreshing(false);
+        setIsDataLoading(false);
+      }
     }
   };
   useEffect(() => {
     if (!user || !userId) {
+      setDataOwnerId(null);
+      setOrders([]);
+      setBookings([]);
+      setTransactions([]);
+      setDataError(null);
+      setLoadedAt(null);
+      setIsRefreshing(false);
       setIsDataLoading(false);
       return;
     }
+    setDataOwnerId(null);
+    setOrders([]);
+    setBookings([]);
+    setTransactions([]);
+    setDataError(null);
+    setLoadedAt(null);
+    setIsRefreshing(false);
+    setIsDataLoading(true);
     const cached = peekAccountData(userId);
     if (cached) {
-      applyAccountData(cached);
+      applyAccountData(cached, userId);
       setIsDataLoading(false);
-    } else {
-      setIsDataLoading(true);
     }
     if (!cached || isAccountDataStale(userId)) void refreshAccountData(false);
     // Reload when the signed-in account changes, not on every profile edit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
+
+  const accountDataIsCurrent = Boolean(userId && dataOwnerId === userId);
+  const visibleOrders = accountDataIsCurrent ? orders : [];
+  const visibleBookings = accountDataIsCurrent ? bookings : [];
+  const visibleTransactions = accountDataIsCurrent ? transactions : [];
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
@@ -229,20 +255,20 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
 
   // Session alerts plus unread booking updates from our team.
   const unreadNotifs =
-    notificationService.getUnreadCount(user.email, 'customer') + bookingAlerts(bookings).filter((alert) => !alert.read).length;
+    notificationService.getUnreadCount(user.email, 'customer') + bookingAlerts(visibleBookings).filter((alert) => !alert.read).length;
   const completion = getProfileCompletion(user);
   const firstName = hasRealName(user) ? user.fullName.split(' ')[0] : '';
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const NAV_ITEMS = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'orders', label: 'Orders', icon: ShoppingBag, count: orders.length },
-    { id: 'bookings', label: 'Bookings', icon: Calendar, count: bookings.length },
+    { id: 'orders', label: 'Orders', icon: ShoppingBag, count: visibleOrders.length },
+    { id: 'bookings', label: 'Bookings', icon: Calendar, count: visibleBookings.length },
     { id: 'activity', label: 'Activity', icon: Activity },
     { id: 'profile', label: 'Profile', icon: User, alert: !completion.isComplete },
     { id: 'notifications', label: 'Alerts', icon: Bell, count: unreadNotifs },
-    { id: 'payments', label: 'Payments', icon: CreditCard, count: transactions.length },
-    { id: 'invoices', label: 'Invoices', icon: FileText, count: orders.length },
+    { id: 'payments', label: 'Payments', icon: CreditCard, count: visibleTransactions.length },
+    { id: 'invoices', label: 'Invoices', icon: FileText, count: visibleOrders.length },
   ];
 
   const badge = (item: (typeof NAV_ITEMS)[number], isActive: boolean) =>
@@ -473,33 +499,33 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                 exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
                 transition={{ duration: 0.25, ease: 'easeOut' }}
               >
-                {isDataLoading && DATA_TABS.has(activeTab) ? (
+                {(isDataLoading || !accountDataIsCurrent) && DATA_TABS.has(activeTab) ? (
                   <HistoryPlaceholder />
                 ) : (
                 <>
                 {activeTab === 'overview' && (
                   <AccountOverviewTab
-                    orders={orders}
-                    bookings={bookings}
+                    orders={visibleOrders}
+                    bookings={visibleBookings}
                     isSws={divisionId === 'sws'}
                     onNavigate={onNavigate}
                     onSelectTab={handleTabChange}
                   />
                 )}
                 {activeTab === 'activity' && (
-                  <AccountActivityTab entries={buildActivity(user, orders, bookings)} onNavigate={onNavigate} />
+                  <AccountActivityTab entries={buildActivity(user, visibleOrders, visibleBookings)} onNavigate={onNavigate} />
                 )}
-                {activeTab === 'orders' && <AccountOrdersTab orders={orders} onNavigate={onNavigate} />}
-                {activeTab === 'bookings' && <AccountBookingsTab bookings={bookings} onNavigate={onNavigate} />}
-                {activeTab === 'payments' && <AccountPaymentsTab transactions={transactions} onNavigate={onNavigate} />}
-                {activeTab === 'invoices' && <AccountInvoicesTab user={user} orders={orders} bookings={bookings} onNavigate={onNavigate} />}
+                {activeTab === 'orders' && <AccountOrdersTab orders={visibleOrders} onNavigate={onNavigate} />}
+                {activeTab === 'bookings' && <AccountBookingsTab bookings={visibleBookings} onNavigate={onNavigate} />}
+                {activeTab === 'payments' && <AccountPaymentsTab transactions={visibleTransactions} onNavigate={onNavigate} />}
+                {activeTab === 'invoices' && <AccountInvoicesTab user={user} orders={visibleOrders} bookings={visibleBookings} onNavigate={onNavigate} />}
                 </>
                 )}
                 {activeTab === 'profile' && <AccountProfileTab user={user} />}
                 {activeTab === 'notifications' && (
                   <AccountNotificationsTab
                     userEmail={user.email}
-                    bookings={bookings}
+                    bookings={visibleBookings}
                     onNavigate={onNavigate}
                     onAlertsRead={() => setAlertsReadTick((tick) => tick + 1)}
                   />

@@ -161,12 +161,12 @@ export const Header: React.FC<HeaderProps> = ({ page, services, galleryItems, on
               <a className="sws-drawer__link" href={pageHref(target)} aria-current={current(target)} onClick={() => closeDrawer(false)}>
                 {PAGE_LABELS[target]}
               </a>
-              {target === 'gallery' && menuCategories.length > 0 && (
-                <DrawerGroup id="gallery" label="Categories" open={openGroup === 'gallery'} onToggle={setOpenGroup}>
+              {target === 'gallery' && page === 'gallery' && menuCategories.length > 0 && (
+                <div className="sws-group__items" aria-label="Gallery categories">
                   {menuCategories.map((category) => (
                     <a key={category} href={swsGalleryCategoryHref(category)} onClick={() => closeDrawer(false)}>{category}</a>
                   ))}
-                </DrawerGroup>
+                </div>
               )}
             </React.Fragment>
           ))}

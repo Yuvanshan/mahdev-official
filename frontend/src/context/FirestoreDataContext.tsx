@@ -57,6 +57,7 @@ import { getPublishedCareerOpenings } from '../services/careerService';
 import { useI18n } from '../i18n/I18nContext';
 import type { TranslatedLang } from '../i18n/languages';
 import { localizeList, localizeRecord } from '../i18n/localizeData';
+import { getDivisionSiteForHost } from '../config/divisionSites';
 
 const DEVICE_CACHE_REQUIRED_KEYS = [
   'mahdev_cached_company_settings',
@@ -151,6 +152,17 @@ function hasValidDeviceCacheItem(key: string): boolean {
       );
     }
     return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
+  } catch {
+    return false;
+  }
+}
+
+/** Whether an array has ever been stored, including a valid empty result. */
+function hasStoredDeviceArray(key: string): boolean {
+  const cached = getDeviceCacheItem(key);
+  if (cached === null) return false;
+  try {
+    return Array.isArray(JSON.parse(cached));
   } catch {
     return false;
   }
@@ -834,10 +846,11 @@ export const FirestoreDataProvider: React.FC<{ children: React.ReactNode }> = ({
       '/mahdev-travels': '/travels',
     };
     const normalizedRoute = canonicalizeDivisionRoute(routeAliases[route] || route);
+    const isSwsSiteHost = typeof window !== 'undefined' && getDivisionSiteForHost(window.location.hostname) === 'sws';
 
     const refreshServices = async () => {
       if (!forceRefresh && hasValidDeviceCacheItem('mahdev_cached_services')) return;
-      setIsServicesLoading(true);
+      if (!hasStoredDeviceArray('mahdev_cached_services')) setIsServicesLoading(true);
       try {
         const fresh = await firestoreServicesService.getServices(undefined, forceRefresh);
         const unique = fresh.filter((item, index) => fresh.findIndex((candidate) => candidate.id === item.id) === index);
@@ -851,7 +864,7 @@ export const FirestoreDataProvider: React.FC<{ children: React.ReactNode }> = ({
     };
     const refreshGallery = async () => {
       if (!forceRefresh && hasValidDeviceCacheItem('mahdev_cached_gallery')) return;
-      setIsGalleryLoading(true);
+      if (!hasStoredDeviceArray('mahdev_cached_gallery')) setIsGalleryLoading(true);
       try {
         const fresh = await firestoreGalleryService.getGallery(undefined, forceRefresh);
         setGallery(fresh);
@@ -863,7 +876,7 @@ export const FirestoreDataProvider: React.FC<{ children: React.ReactNode }> = ({
     };
     const refreshProducts = async () => {
       if (!forceRefresh && hasValidDeviceCacheItem('mahdev_cached_products')) return;
-      setIsProductsLoading(true);
+      if (!hasStoredDeviceArray('mahdev_cached_products')) setIsProductsLoading(true);
       try {
         const fresh = await firestoreProductsService.getProducts({}, forceRefresh);
         setProducts(fresh);
@@ -944,6 +957,11 @@ export const FirestoreDataProvider: React.FC<{ children: React.ReactNode }> = ({
     };
 
     try {
+      if (isSwsSiteHost && (normalizedRoute === '/rentals' || normalizedRoute.startsWith('/rentals/'))) {
+        await loadDivisionData('sws', forceRefresh);
+        return;
+      }
+
       if (
         normalizedRoute === '/services' ||
         normalizedRoute === '/featured-services' ||

@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
+// Keep successfully loaded sources warm across card unmounts (for example, when
+// a user filters a listing and later returns to the same category).
+const loadedImageSources = new Set<string>();
+
 interface CrossfadeImageProps {
   src: string;
   alt: string;
@@ -27,14 +31,15 @@ const CrossfadeSlide: React.FC<{
   onLoad?: () => void;
   onError?: () => void;
 }> = ({ src, alt, className, loading, fetchPriority, decoding, showShimmer, objectFit, onLoad, onError }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [hasLoadedImage, setHasLoadedImage] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(() => loadedImageSources.has(src));
+  const [hasLoadedImage, setHasLoadedImage] = useState(() => loadedImageSources.has(src));
   const imageRef = useRef<HTMLImageElement>(null);
   const finishedRef = useRef(false);
 
   const handleLoad = () => {
     if (finishedRef.current) return;
     finishedRef.current = true;
+    loadedImageSources.add(src);
     setHasLoadedImage(true);
     setIsLoaded(true);
     onLoad?.();
@@ -69,7 +74,7 @@ const CrossfadeSlide: React.FC<{
         decoding={decoding}
         onLoad={handleLoad}
         onError={handleError}
-        initial={{ opacity: 0 }}
+        initial={{ opacity: isLoaded ? 1 : 0 }}
         animate={{ opacity: isLoaded ? 1 : 0 }}
         whileHover={{ scale: 1.035 }}
         exit={{ opacity: 0 }}
@@ -97,7 +102,7 @@ export const CrossfadeImage: React.FC<CrossfadeImageProps> = ({
   onLoad,
   onError,
 }) => {
-  const [hasLoadedImage, setHasLoadedImage] = useState(false);
+  const [hasLoadedImage, setHasLoadedImage] = useState(() => loadedImageSources.has(src));
   const [displayedSrc, setDisplayedSrc] = useState(src);
   const onErrorRef = useRef(onError);
 
@@ -130,6 +135,7 @@ export const CrossfadeImage: React.FC<CrossfadeImageProps> = ({
   }, [src, displayedSrc]);
 
   const handleLoad = () => {
+    loadedImageSources.add(src);
     setHasLoadedImage(true);
     onLoad?.();
   };
