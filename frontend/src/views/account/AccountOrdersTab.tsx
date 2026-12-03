@@ -28,7 +28,7 @@ interface AccountOrdersTabProps {
   divisionId?: string;
 }
 
-export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNavigate, divisionId }) => {
+export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNavigate, divisionId: accountDivisionId }) => {
   const requestedDivision = typeof window !== 'undefined'
     ? new URLSearchParams(window.location.search).get('division')?.toLowerCase()
     : null;
@@ -41,7 +41,9 @@ export const AccountOrdersTab: React.FC<AccountOrdersTabProps> = ({ orders, onNa
   };
   const divisionId = requestedDivision && requestedDivision in divisionLabels
     ? requestedDivision
-    : undefined;
+    : accountDivisionId && accountDivisionId in divisionLabels
+      ? accountDivisionId
+      : undefined;
   const divisionName = divisionId ? divisionLabels[divisionId] : undefined;
   const scopedOrders = divisionId
     ? orders.filter((order) => order.items.some((item) => item.divisionId === divisionId))
