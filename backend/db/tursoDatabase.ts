@@ -63,6 +63,7 @@ let client: Client | undefined;
 let databaseInitialization: Promise<void> | undefined;
 const collectionTables = new Map<string, string>();
 const collectionTableInitializations = new Map<string, Promise<string>>();
+const RECENT_INQUIRY_COLLECTIONS = new Set(['contactSubmissions', 'inquiries']);
 
 export interface TursoDocument {
   id: string;
@@ -165,7 +166,7 @@ export async function ensureCollectionTable(collectionPath: string): Promise<str
   if (pendingInitialization) return pendingInitialization;
 
   const tableName = tableNameFor(collection);
-  const initialization = getTursoClient().batch([
+  const statements: InStatement[] = [
     {
       sql: `CREATE TABLE IF NOT EXISTS "${tableName}" (
         parent_path TEXT NOT NULL DEFAULT '',
@@ -180,7 +181,14 @@ export async function ensureCollectionTable(collectionPath: string): Promise<str
       sql: 'INSERT OR IGNORE INTO turso_collections (collection_path, table_name) VALUES (?, ?)',
       args: [collection, tableName],
     },
-  ], 'write').then(() => {
+  ];
+  if (RECENT_INQUIRY_COLLECTIONS.has(collection)) {
+    statements.push({
+      sql: `CREATE INDEX IF NOT EXISTS "${tableName}_created_at_idx"
+        ON "${tableName}" (parent_path, json_extract(data, '$."createdAt"') DESC, id DESC)`,
+    });
+  }
+  const initialization = getTursoClient().batch(statements, 'write').then(() => {
     collectionTables.set(collection, tableName);
     return tableName;
   }).finally(() => {
@@ -239,6 +247,12 @@ export function initializeTursoDatabase(): Promise<void> {
       sql: 'INSERT OR IGNORE INTO turso_collections (collection_path, table_name) VALUES (?, ?)',
       args: [collection, tableName],
     });
+    if (RECENT_INQUIRY_COLLECTIONS.has(collection)) {
+      statements.push({
+        sql: `CREATE INDEX IF NOT EXISTS "${tableName}_created_at_idx"
+          ON "${tableName}" (parent_path, json_extract(data, '$."createdAt"') DESC, id DESC)`,
+      });
+    }
   }
   databaseInitialization = db.batch(statements, 'write').then(() => {
     for (const collection of CORE_COLLECTIONS) {
@@ -521,8 +535,12 @@ export async function listTursoDocuments(
 
   let sql = `SELECT id, data FROM "${table}" WHERE ${conditions.join(' AND ')}`;
   if (order) {
-    sql += ` ORDER BY json_extract(data, ?) ${order.direction.toUpperCase()}, id ${order.direction.toUpperCase()}`;
-    args.push(jsonPath(order.field));
+    const indexedCreatedAt = order.field === 'createdAt' && RECENT_INQUIRY_COLLECTIONS.has(collection);
+    const orderExpression = indexedCreatedAt
+      ? `json_extract(data, '$."createdAt"')`
+      : 'json_extract(data, ?)';
+    sql += ` ORDER BY ${orderExpression} ${order.direction.toUpperCase()}, id ${order.direction.toUpperCase()}`;
+    if (!indexedCreatedAt) args.push(jsonPath(order.field));
   } else {
     sql += ' ORDER BY id ASC';
   }

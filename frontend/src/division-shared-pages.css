@@ -1050,6 +1050,43 @@
   color: #e4c77e !important;
 }
 
+#root .account-page--sws .account-page__hero .account-page__profile-summary {
+  border: 1px solid #e4c77e;
+  background: #e4c77e !important;
+}
+
+#root .account-page--sws .account-page__hero .account-page__profile-summary,
+#root .account-page--sws .account-page__hero .account-page__profile-summary :is(div, span, svg) {
+  color: #45090f !important;
+}
+
+#root .account-page--sws .account-page__hero .account-page__profile-summary:hover {
+  background: #f0d99c !important;
+}
+
+#root .account-page--sws .account-page__hero .account-page__hero-icon-button {
+  border: 1px solid #e4c77e;
+  background: #e4c77e !important;
+}
+
+#root .account-page--sws .account-page__hero .account-page__hero-icon-button svg {
+  color: #45090f !important;
+}
+
+#root .account-page--sws .account-page__hero .account-page__hero-icon-button:hover {
+  background: #f0d99c !important;
+}
+
+#root .account-page--sws .account-page__dark-panel .account-page__identity-badge {
+  background: #e4c77e !important;
+  color: #45090f !important;
+  box-shadow: 0 0 0 1px rgba(228, 199, 126, 0.8);
+}
+
+#root .account-page--sws .account-page__dark-panel .account-page__identity-badge svg {
+  color: #45090f !important;
+}
+
 #root .account-page--sws .account-page__hero-cta {
   display: inline-flex;
   min-height: 40px;

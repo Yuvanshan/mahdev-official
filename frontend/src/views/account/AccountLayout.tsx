@@ -326,7 +326,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabChange('profile')}
-                className="hidden items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 text-left text-white ring-1 ring-white/15 transition hover:bg-white/15 sm:flex"
+                className="account-page__profile-summary hidden items-center gap-3 rounded-2xl bg-white/10 px-3 py-2 text-left text-white ring-1 ring-white/15 transition hover:bg-white/15 sm:flex"
               >
                 <ProgressRing percent={completion.percent} size={42} stroke={5} className="account-page__hero-accent" />
                 <span className="account-page__hero-accent text-xs">
@@ -341,7 +341,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                 type="button"
                 onClick={() => void refreshAccountData(true)}
                 disabled={isRefreshing}
-                className="rounded-xl p-2.5 text-[#E4C77E] ring-1 ring-white/15 transition hover:bg-white/10 disabled:opacity-60"
+                className="account-page__hero-icon-button rounded-xl p-2.5 text-[#E4C77E] ring-1 ring-white/15 transition hover:bg-white/10 disabled:opacity-60"
                 aria-label="Refresh orders and bookings"
                 title="Refresh"
               >
@@ -350,7 +350,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-xl p-2.5 text-[#E4C77E] ring-1 ring-white/15 transition hover:bg-white/10 lg:hidden"
+                className="account-page__hero-icon-button rounded-xl p-2.5 text-[#E4C77E] ring-1 ring-white/15 transition hover:bg-white/10 lg:hidden"
                 aria-label="Sign out"
               >
                 <LogOut className="h-5 w-5" />

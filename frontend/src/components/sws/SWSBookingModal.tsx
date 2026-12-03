@@ -256,7 +256,7 @@ export const SWSBookingModal: React.FC<SWSBookingModalProps> = ({
       {isOpen && (
     <motion.div
       key="sws-booking"
-      className="fixed inset-0 z-[1100] overflow-y-auto overscroll-contain bg-slate-950/35 backdrop-blur-md flex items-center justify-center p-3 pt-[max(.75rem,env(safe-area-inset-top))] pb-[max(.75rem,env(safe-area-inset-bottom))] sm:p-6"
+      className="fixed inset-0 z-[1100] overflow-y-auto overscroll-contain bg-slate-950/35 backdrop-blur-xl flex items-center justify-center p-3 pt-[max(.75rem,env(safe-area-inset-top))] pb-[max(.75rem,env(safe-area-inset-bottom))] sm:p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}

@@ -253,10 +253,10 @@ export const AccountProfileTab: React.FC<AccountProfileTabProps> = ({ user }) =>
                   <MailWarning className="h-3.5 w-3.5" /> Email not verified
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/15">
+              <span className="account-page__identity-badge inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/15">
                 <CalendarDays className="h-3.5 w-3.5" /> Member since {formatDate(user.createdAt)}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/15">
+              <span className="account-page__identity-badge inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/15">
                 <User className="h-3.5 w-3.5" /> {user.accountType === 'corporate' ? 'Business account' : 'Personal account'}
               </span>
             </div>
@@ -411,7 +411,7 @@ export const AccountProfileTab: React.FC<AccountProfileTabProps> = ({ user }) =>
           <label className="block space-y-1.5 sm:max-w-sm">
             <span className="block text-xs font-semibold text-slate-700">Preferred way to contact you</span>
             <select
-              className={inputClass}
+              className={`${inputClass} h-[46px]`}
               value={formData.preferences.preferredContactMethod}
               onChange={(e) =>
                 setFormData({ ...formData, preferences: { ...formData.preferences, preferredContactMethod: e.target.value as 'email' | 'phone' | 'whatsapp' } })
