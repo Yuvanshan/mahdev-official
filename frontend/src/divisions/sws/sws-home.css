@@ -8,7 +8,11 @@
 
 /* ---------- Hero ---------- */
 .sws-hero { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: 120px 0 60px; overflow: hidden; background: var(--sws-cream); color: var(--sws-maroon-deep); }
+.sws-hero-track { height: 250vh; }
+.sws-hero-track .sws-hero { position: sticky; top: 0; height: 100vh; height: 100svh; }
+@media (prefers-reduced-motion: reduce) { .sws-hero-track { height: auto; } .sws-hero-track .sws-hero { position: relative; height: auto; } }
 .sws-hero__bg { position: absolute; inset: 0; }
+.sws-hero__bg img { transform-origin: center; will-change: transform; }
 .sws-hero__bg img { width: 100%; height: 100%; object-fit: cover; }
 .sws-hero__wrap { position: relative; z-index: 1; }
 .sws-hero__text { position: relative; isolation: isolate; overflow: hidden; padding: 30px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 15px; background: rgba(255, 252, 247, 0.36); backdrop-filter: blur(22px) saturate(155%); -webkit-backdrop-filter: blur(22px) saturate(155%); box-shadow: 0 20px 50px rgba(34, 24, 20, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(255, 255, 255, 0.14); color: #292524; }

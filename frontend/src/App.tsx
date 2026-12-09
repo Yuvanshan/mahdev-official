@@ -1638,7 +1638,7 @@ function AppContent() {
       <MainSiteScope active={!isAdminRoute && !activeDivisionSite && isMainSiteRoute(normalizedPath) && !/[?&](sku|mediaSku)=/.test(window.location.search)} />
       {/* Top Document Scroll Progress Bar */}
       {!isStandaloneComingSoon && <DocumentScrollProgress />}
-      {!isAdminRoute && !isSwsRoute && <SeasonalOverlay />}
+      {!isAdminRoute && <SeasonalOverlay />}
       {!isAdminRoute && <SeasonalWishesPopup onNavigate={navigate} />}
 
       {/* Interactive Magnetic Custom Cursor for Desktop */}

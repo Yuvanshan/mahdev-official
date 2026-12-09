@@ -28,7 +28,8 @@ export const SeasonalWishesPopup: React.FC<SeasonalWishesPopupProps> = ({ onNavi
   const [now, setNow] = useState(Date.now());
   const [visibleCampaign, setVisibleCampaign] = useState<SeasonalWishCampaign | null>(null);
   const [isClosing, setIsClosing] = useState(false);
-  const [isOfferOpen, setIsOfferOpen] = useState(false);
+  // Own state so the offer panel stays open when the wishes card above it is dismissed.
+  const [offerCampaign, setOfferCampaign] = useState<SeasonalWishCampaign | null>(null);
   const [couponMessage, setCouponMessage] = useState('');
   const [copied, setCopied] = useState(false);
   const [resolvedArtwork, setResolvedArtwork] = useState('');
@@ -42,9 +43,11 @@ export const SeasonalWishesPopup: React.FC<SeasonalWishesPopupProps> = ({ onNavi
       .find((campaign) => safeStorage.getItem(`${DISMISSAL_PREFIX}${customerKey}:${campaign.id}`) !== '1') || null,
     [campaigns, customerKey, now]
   );
-  const coupon = visibleCampaign?.couponId
-    ? coupons.find((item) => item.id === visibleCampaign.couponId && item.isActive && !item.isDeleted)
+  const findCoupon = (campaign: SeasonalWishCampaign | null) => campaign?.couponId
+    ? coupons.find((item) => item.id === campaign.couponId && item.isActive && !item.isDeleted)
     : undefined;
+  const coupon = findCoupon(visibleCampaign);
+  const offerCoupon = findCoupon(offerCampaign);
 
   useEffect(() => {
     void cmsService.ensureSeasonalWishCampaignsLoaded().catch(() => undefined);
@@ -64,7 +67,6 @@ export const SeasonalWishesPopup: React.FC<SeasonalWishesPopupProps> = ({ onNavi
   useEffect(() => {
     setVisibleCampaign(null);
     setIsClosing(false);
-    setIsOfferOpen(false);
     if (!candidate) return;
     const delay = Math.min(Math.max(candidate.displayDelayMs, 0), 60_000);
     const timer = window.setTimeout(() => setVisibleCampaign(candidate), delay);
@@ -118,24 +120,24 @@ export const SeasonalWishesPopup: React.FC<SeasonalWishesPopupProps> = ({ onNavi
     }, CLOSE_ANIMATION_MS);
   };
 
-  if (!visibleCampaign || typeof document === 'undefined') return null;
+  if ((!visibleCampaign && !offerCampaign) || typeof document === 'undefined') return null;
 
-  const title = isAuthenticated && firstName(user?.fullName)
+  const title = visibleCampaign && (isAuthenticated && firstName(user?.fullName)
     ? `${visibleCampaign.greetingTitle}, ${firstName(user?.fullName)}!`
-    : visibleCampaign.greetingTitle;
-  const animationDuration = Math.min(Math.max(visibleCampaign.animationDurationMs, 700), 3000);
+    : visibleCampaign.greetingTitle);
+  const animationDuration = visibleCampaign ? Math.min(Math.max(visibleCampaign.animationDurationMs, 700), 3000) : 0;
   const applyOffer = () => {
-    if (!coupon) {
+    if (!offerCoupon) {
       setCouponMessage('This offer is not currently available.');
       return;
     }
-    onNavigate(`/checkout?coupon=${encodeURIComponent(coupon.code)}`);
-    setIsOfferOpen(false);
-    dismissCampaign(visibleCampaign);
+    onNavigate(`/checkout?coupon=${encodeURIComponent(offerCoupon.code)}`);
+    setOfferCampaign(null);
   };
 
   return createPortal((
     <>
+      {visibleCampaign && (
       <aside
         role="region"
         aria-label="Seasonal wishes"
@@ -159,7 +161,7 @@ export const SeasonalWishesPopup: React.FC<SeasonalWishesPopupProps> = ({ onNavi
           <h2>{title}</h2>
           <p className="seasonal-wishes-description">{visibleCampaign.greetingDescription}</p>
           {coupon && <p className="seasonal-wishes-offer">{coupon.discountValue}{coupon.discountType === 'percentage' ? '% OFF' : ` ${coupon.currency} OFF`}</p>}
-          <button type="button" className="seasonal-wishes-cta" onClick={() => { setIsOfferOpen(true); setCouponMessage(''); }}>
+          <button type="button" className="seasonal-wishes-cta" onClick={() => { setOfferCampaign(visibleCampaign); setCouponMessage(''); dismissCampaign(visibleCampaign); }}>
             <Gift aria-hidden="true" className="h-4 w-4" />
             {visibleCampaign.ctaText}
           </button>
@@ -174,30 +176,31 @@ export const SeasonalWishesPopup: React.FC<SeasonalWishesPopupProps> = ({ onNavi
         </button>
         <div className="seasonal-wishes-snow" aria-hidden="true">✦　·　✧　·</div>
       </aside>
+      )}
 
-      {isOfferOpen && (
+      {offerCampaign && (
         <div className="seasonal-offer-backdrop" role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setIsOfferOpen(false);
+          if (event.target === event.currentTarget) setOfferCampaign(null);
         }}>
           <section className="seasonal-offer-panel" role="dialog" aria-modal="true" aria-labelledby="seasonal-offer-title">
-            <button type="button" className="seasonal-offer-close" aria-label="Close offer" onClick={() => setIsOfferOpen(false)}>
+            <button type="button" className="seasonal-offer-close" aria-label="Close offer" onClick={() => setOfferCampaign(null)}>
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
-            <p className="seasonal-wishes-occasion">{visibleCampaign.occasion}</p>
-            <h2 id="seasonal-offer-title">{visibleCampaign.greetingTitle}</h2>
-            {coupon ? (
+            <p className="seasonal-wishes-occasion">{offerCampaign.occasion}</p>
+            <h2 id="seasonal-offer-title">{offerCampaign.greetingTitle}</h2>
+            {offerCoupon ? (
               <>
                 <p className="seasonal-offer-discount">
-                  {coupon.discountType === 'percentage'
-                    ? `${coupon.discountValue}% OFF`
-                    : `${coupon.currency} ${coupon.discountValue} OFF`}
+                  {offerCoupon.discountType === 'percentage'
+                    ? `${offerCoupon.discountValue}% OFF`
+                    : `${offerCoupon.currency} ${offerCoupon.discountValue} OFF`}
                 </p>
-                <p className="text-sm text-slate-600">{visibleCampaign.greetingDescription}</p>
+                <p className="text-sm text-slate-600">{offerCampaign.greetingDescription}</p>
                 <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Coupon code</p>
-                <div className="seasonal-offer-code">{coupon.code}</div>
-                <p className="text-xs text-slate-500">Coupon valid until {formatCouponExpiry(coupon.validUntil)}</p>
+                <div className="seasonal-offer-code">{offerCoupon.code}</div>
+                <p className="text-xs text-slate-500">Coupon valid until {formatCouponExpiry(offerCoupon.validUntil)}</p>
                 <button type="button" className="seasonal-offer-copy" onClick={() => {
-                  void navigator.clipboard.writeText(coupon.code).then(() => setCopied(true)).catch((error: unknown) => {
+                  void navigator.clipboard.writeText(offerCoupon.code).then(() => setCopied(true)).catch((error: unknown) => {
                     console.error('[SeasonalWishes] Coupon could not be copied:', error);
                     setCouponMessage('Could not copy the code. Please select and copy it manually.');
                   });
@@ -208,7 +211,7 @@ export const SeasonalWishesPopup: React.FC<SeasonalWishesPopupProps> = ({ onNavi
                 <button type="button" className="seasonal-wishes-cta mt-2 w-full" onClick={applyOffer}>Apply offer</button>
               </>
             ) : (
-              <p className="mt-3 text-sm text-slate-600">This campaign has no currently available coupon. Contact our team for details.</p>
+              <p className="mt-3 text-sm text-slate-600">This campaign has no currently available offerCoupon. Contact our team for details.</p>
             )}
             {couponMessage && <p role="status" className="mt-3 text-sm text-rose-700">{couponMessage}</p>}
           </section>

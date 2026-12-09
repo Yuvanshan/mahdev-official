@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef } from 'react';
 import type { SWSGalleryItem, SWSService } from '../../data/swsData';
 import { SWS_PRIMARY_HEADING, SWS_SERVICE_AREA_SUMMARY } from '../../data/swsLocalSeo';
-import { HeroVideoBackground } from '../../components/common/HeroVideoBackground';
+import { ScrollZoomImage } from './ScrollZoomImage';
 import { Aos } from './Aos';
 import { ServiceStack } from './ServiceStack';
 import { WhySection } from './WhySection';
@@ -16,12 +16,9 @@ import { newestListedFirst } from '../../utils/listingOrder';
 import { optimizedImageUrl } from '../../utils/optimizedImage';
 
 export const HERO_IMAGE = '/assets/hero_landing_poster.webp';
-// Played in order, looping back to the first; files are served untouched (no re-encode).
-const SWS_HERO_VIDEOS = [
-  { src: '/assets/birthday.mp4', poster: '/assets/sws_hero_birthday_poster.webp' },
-  { src: '/assets/baby%20shower.mp4', poster: '/assets/sws_hero_baby_shower_poster.webp' },
-  { src: '/assets/big%20girl.mp4', poster: '/assets/sws_hero_big_girl_poster.webp' },
-] as const;
+const SWS_HERO_IMAGE = { webp: '/assets/images/sws_hero.webp', fallback: '/assets/images/sws_hero.jpg' } as const;
+// Scrolling through the hero zooms the image up to this scale (and back out when scrolling up).
+const SWS_HERO_MAX_SCALE = 1.4;
 
 interface HomeProps {
   services: SWSService[];
@@ -38,23 +35,14 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
   const birthdayService = services.find((service) => /birthday/i.test(service.name));
   const birthdayImage = birthdayService?.imageUrl || birthdayService?.gallery[0];
   const statementImage = birthdayImage || services[1]?.imageUrl || services[0]?.imageUrl || HERO_IMAGE;
-  const [heroVideoIndex, setHeroVideoIndex] = useState(0);
-  const heroVideo = SWS_HERO_VIDEOS[heroVideoIndex];
+  const heroTrackRef = useRef<HTMLDivElement>(null);
 
   return (
     <>
+      <div className="sws-hero-track" ref={heroTrackRef}>
       <section className="sws-hero">
         <div className="sws-hero__bg" aria-hidden="true">
-          <HeroVideoBackground
-            key={heroVideo.src}
-            videoUrl={heroVideo.src}
-            posterImageUrl={heroVideo.poster}
-            title="SWS Event Management"
-            overlayGradient="none"
-            disableOnMobile
-            loop={false}
-            onVideoEnded={() => setHeroVideoIndex((current) => (current + 1) % SWS_HERO_VIDEOS.length)}
-          />
+          <ScrollZoomImage webp={SWS_HERO_IMAGE.webp} fallback={SWS_HERO_IMAGE.fallback} maxScale={SWS_HERO_MAX_SCALE} trackRef={heroTrackRef} />
         </div>
         <div className="sws-container sws-hero__wrap">
           <Aos variant="fade-down" duration={450} className="sws-hero__text">
@@ -75,6 +63,7 @@ export const Home: React.FC<HomeProps> = ({ services, gallery, onOpenService, on
           <span className="sws-scrolldown__arrow" aria-hidden="true">↓</span>
         </a>
       </section>
+      </div>
 
       {afterHero}
       <DivisionStatisticsSection divisionId="sws" className="sws-container" />
