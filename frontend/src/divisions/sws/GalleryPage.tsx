@@ -8,7 +8,9 @@ import { getStartingPriceDetails } from '../../components/common/StartingPriceTa
 import { DivisionFilterBar, DivisionFilterEmptyState, useDivisionFilter, useDivisionFilteredItems } from '../../components/common/DivisionFilter';
 import { getSwsGalleryCategory } from '../../../../shared/data/swsGalleryCategories';
 import { shareMediaAsset } from '../../utils/mediaShare';
-import { ListingCard, ListingLayout, ListingSkeleton, buildCategories } from './Listing';
+import { isSameDivision } from '../../services/firestore/divisions';
+import { galleryCategory } from './serviceMatch';
+import { ListingCard, ListingLayout, ListingSkeleton, buildCategories, categoryKey } from './Listing';
 
 /** Photo gallery grid; each frame opens in the shared viewer (swipe, WhatsApp, share). */
 export const GalleryPage: React.FC<{
@@ -16,7 +18,7 @@ export const GalleryPage: React.FC<{
   syncCategoryToUrl?: boolean;
   initialItemId?: string;
 }> = ({ items, syncCategoryToUrl = true, initialItemId }) => {
-  const { isDivisionGalleryLoaded, divisionLoadErrors, loadDivisionData } = useFirestoreDataContext();
+  const { categories: dbCategories, isDivisionGalleryLoaded, divisionLoadErrors, loadDivisionData } = useFirestoreDataContext();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [shareToast, setShareToast] = useState<string | null>(null);
 
@@ -38,11 +40,18 @@ export const GalleryPage: React.FC<{
     text: [item.location, item.year, item.description, ...item.tags].join(' '),
   }));
 
+  // Every SWS category in the database, including ones with no photo yet.
+  const categories = useMemo(() => buildCategories([
+    ...items.map((i) => ({ category: i.category, image: i.imageUrl })),
+    ...(dbCategories || [])
+      .filter((c) => isSameDivision(c.division, 'sws') || isSameDivision((c as { divisionId?: string }).divisionId, 'sws'))
+      .map((c) => ({ category: galleryCategory(c.name || '') })),
+  ].filter((c) => c.category !== 'Other Events' || items.some((i) => i.category === c.category))), [items, dbCategories]);
+
   // H1 matches the crawlable heading: "SWS Event Gallery", or the category's own heading.
   const activeCategory = useDivisionFilter()?.filter.category;
-  const heading = (activeCategory && activeCategory !== 'all' && getSwsGalleryCategory(activeCategory)?.title.replace(/ \| SWS Event Management$/, '')) || 'SWS Event Gallery';
+  const heading = (activeCategory && activeCategory !== 'all' && (getSwsGalleryCategory(activeCategory)?.title.replace(/ \| SWS Event Management$/, '') || categories.find((c) => categoryKey(c.label) === activeCategory)?.label)) || 'SWS Event Gallery';
 
-  const categories = useMemo(() => buildCategories(items.map((i) => ({ category: i.category, image: i.imageUrl }))), [items]);
 
   const loading = items.length === 0 && !isDivisionGalleryLoaded('sws');
   const active = openIndex !== null ? filtered[openIndex] : null;

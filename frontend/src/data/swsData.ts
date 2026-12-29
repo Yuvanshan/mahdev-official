@@ -80,7 +80,7 @@ export interface SWSGalleryItem {
   listedAt?: string;
   id: string;
   title: string;
-  category: 'Wedding' | 'Birthday' | 'Cradle Ceremony' | 'Puberty Ceremony' | 'Engagement' | 'Homecoming' | 'Baby Shower' | 'Corporate' | 'Other Events';
+  category: string;
   imageUrl: string;
   images?: string[];
   location: string;

@@ -88,9 +88,9 @@ export const AdminModal: React.FC<AdminModalProps> = ({
       : 'max-w-2xl';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center sm:p-4 bg-slate-950/60 sm:backdrop-blur-xs overflow-y-auto">
       <div
-        className={`bg-white rounded-2xl border border-slate-200 shadow-2xl w-full ${maxWidthClass} my-8 overflow-hidden flex flex-col max-h-[90dvh] animate-in zoom-in-95 duration-150 relative`}
+        className={`bg-white sm:rounded-2xl border border-slate-200 shadow-2xl w-full ${maxWidthClass} h-dvh sm:h-auto sm:my-8 overflow-hidden flex flex-col max-h-dvh sm:max-h-[90dvh] animate-in zoom-in-95 duration-150 relative`}
       >
         {/* Header */}
         <div className="p-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white sticky top-0 z-10">

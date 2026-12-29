@@ -111,6 +111,8 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
 
   useEffect(() => {
     setImageIndex(initialImageIndex > 0 && initialImageIndex < images.length ? initialImageIndex : 0);
+    // On phones the whole panel scrolls; start each item at its photo.
+    if (dialogRef.current) dialogRef.current.scrollTop = 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemKey]);
 
@@ -200,7 +202,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
 
   return createPortal(
     <div
-      className="sws-themed sws-popup-backdrop fixed inset-0 z-[1100] flex justify-center overflow-hidden overscroll-contain bg-slate-950/20 backdrop-blur-[3px] lg:items-center lg:p-8 xl:p-10"
+      className="sws-themed sws-popup-backdrop fixed inset-0 z-[1100] flex justify-center overflow-hidden overscroll-contain bg-slate-950/20 backdrop-blur-[3px]"
       onClick={onClose}
     >
       <div
@@ -208,7 +210,7 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={service.title}
-        className="relative flex h-full w-full max-w-7xl flex-col overflow-hidden bg-white shadow-2xl lg:min-h-0 lg:flex-row lg:rounded-2xl"
+        className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-white lg:min-h-0 lg:flex-row lg:overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -221,9 +223,9 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
         </button>
 
         {/* Images: whole picture (contain), thumbnails underneath. */}
-        <div className="flex shrink-0 flex-col bg-[#FFFCF7] lg:min-h-0 lg:w-[64%]">
+        <div className="flex shrink-0 flex-col bg-[#FFFCF7] lg:min-h-0 lg:w-[72%]">
           <div
-            className="relative h-[36svh] min-h-52 max-h-[34rem] w-full touch-pan-y sm:h-[40svh] lg:h-auto lg:max-h-none lg:flex-1"
+            className="relative h-[65svh] min-h-72 w-full touch-pan-y lg:h-auto lg:flex-1"
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
           >
@@ -302,8 +304,8 @@ export const ServiceDetailsModal: React.FC<ServiceDetailsModalProps> = ({
         </div>
 
         {/* Details and actions. */}
-        <div className="flex min-h-0 flex-1 flex-col lg:w-[36%]">
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-5 pb-6 sm:p-7 lg:pt-10">
+        <div className="flex shrink-0 flex-col lg:min-h-0 lg:w-[28%] lg:shrink">
+          <div className="space-y-5 p-5 pb-6 sm:p-7 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pt-16">
             <div>
               {service.divisionName && (
                 <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">{service.divisionName}</p>

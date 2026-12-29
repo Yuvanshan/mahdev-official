@@ -4912,3 +4912,8 @@ body.sws-own-chrome {
   [class*="border-[#861F31]"] {
   border-color: var(--brand-accent) !important;
 }
+
+/* Inputs under 16px make iOS Safari zoom on focus, which looks like the admin form is stuck. */
+@media (max-width: 1023px) {
+  [data-admin-portal] :is(input:not([type='checkbox'], [type='radio']), textarea, select) { font-size: 16px !important; }
+}

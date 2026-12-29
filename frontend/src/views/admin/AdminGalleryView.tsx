@@ -21,6 +21,7 @@ import { CmsGalleryItem, CmsCategory } from '../../types/cms';
 import { cmsService } from '../../services/cmsService';
 import { Button } from '../../components/ui/Button';
 import { AdminModal } from '../../components/admin/AdminModal';
+import { Freeze } from '../../components/admin/Freeze';
 import { AdminConfirmDialog } from '../../components/admin/AdminConfirmDialog';
 import { MediaPickerModal } from '../../components/admin/MediaPickerModal';
 import { AdminToast, ToastMessage } from '../../components/admin/AdminToast';
@@ -594,6 +595,7 @@ export const AdminGalleryView: React.FC = () => {
       </div>
 
       {/* Grid of Gallery Items */}
+      <Freeze when={isEditorOpen}>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {isGalleryLoading ? (
           Array.from({ length: 8 }, (_, index) => (
@@ -635,6 +637,7 @@ export const AdminGalleryView: React.FC = () => {
               <div className="relative aspect-16/10 bg-slate-100 overflow-hidden group">
                 {item.mediaUrl || item.url || item.thumbnailUrl || (item.images && item.images[0]) ? (
                   <img
+                    loading="lazy"
                     src={item.mediaUrl || item.url || item.thumbnailUrl || (item.images && item.images[0])}
                     alt={item.title}
                     onError={(e) => {
@@ -732,6 +735,7 @@ export const AdminGalleryView: React.FC = () => {
           ))
         )}
       </div>
+      </Freeze>
 
       {/* Editor Modal */}
       <AdminModal

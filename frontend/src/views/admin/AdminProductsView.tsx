@@ -26,6 +26,7 @@ import { CmsProduct, CmsCategory } from '../../types/cms';
 import { cmsService } from '../../services/cmsService';
 import { Button } from '../../components/ui/Button';
 import { AdminModal } from '../../components/admin/AdminModal';
+import { Freeze } from '../../components/admin/Freeze';
 import { AdminConfirmDialog } from '../../components/admin/AdminConfirmDialog';
 import { MediaPickerModal } from '../../components/admin/MediaPickerModal';
 import { AdminToast, ToastMessage } from '../../components/admin/AdminToast';
@@ -849,6 +850,7 @@ export const AdminProductsView: React.FC = () => {
       })()}
 
       {/* Products Table */}
+      <Freeze when={isEditorOpen}>
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -981,6 +983,7 @@ export const AdminProductsView: React.FC = () => {
           </table>
         </div>
       </div>
+      </Freeze>
 
       {/* Product Form Modal */}
       <AdminModal

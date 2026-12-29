@@ -27,6 +27,7 @@ import { cmsService } from '../../services/cmsService';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { Button } from '../../components/ui/Button';
 import { AdminModal } from '../../components/admin/AdminModal';
+import { Freeze } from '../../components/admin/Freeze';
 import { AdminConfirmDialog } from '../../components/admin/AdminConfirmDialog';
 import { AdminToast, ToastMessage } from '../../components/admin/AdminToast';
 import { MediaPickerModal } from '../../components/admin/MediaPickerModal';
@@ -554,6 +555,7 @@ export const AdminServicesView: React.FC = () => {
       </div>
 
       {/* Services Table */}
+      <Freeze when={isEditorOpen}>
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -738,6 +740,7 @@ export const AdminServicesView: React.FC = () => {
           </table>
         </div>
       </div>
+      </Freeze>
 
       {/* Service Editor Modal */}
       <AdminModal

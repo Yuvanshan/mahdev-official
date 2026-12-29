@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { galleryCategory } from './serviceMatch';
 import { servicePagePath } from '../../config/itemSeo';
 import type { RentalCategory, SWSGalleryItem, SWSRentalItem, SWSService } from '../../data/swsData';
 import { SWS_SERVICE_HIGHLIGHTS } from '../../data/swsLocalSeo';
@@ -14,19 +15,6 @@ import { getServiceStartingPrice } from '../../components/common/StartingPriceTa
 type Loose = Record<string, unknown>;
 const loose = (value: unknown): Loose => (value && typeof value === 'object' ? value : {}) as Loose;
 const text = (value: unknown, fallback = ''): string => (typeof value === 'string' && value ? value : fallback);
-
-const galleryCategory = (value: string): SWSGalleryItem['category'] => {
-  const category = value.toLowerCase();
-  if (/wedding|marriage|bridal/.test(category)) return 'Wedding';
-  if (/birthday|kids|children/.test(category)) return 'Birthday';
-  if (/cradle|naming/.test(category)) return 'Cradle Ceremony';
-  if (/puberty|big girl|manjal|ponnurukku|saree ceremony/.test(category)) return 'Puberty Ceremony';
-  if (/engagement|registration/.test(category)) return 'Engagement';
-  if (/homecoming/.test(category)) return 'Homecoming';
-  if (/baby shower|gender reveal/.test(category)) return 'Baby Shower';
-  if (/corporate|conference|business/.test(category)) return 'Corporate';
-  return 'Other Events';
-};
 
 const swsCopy = (value: string): string => value.trim()
   .replace(/\benterence\b/gi, (word) => word[0] === word[0].toUpperCase() ? 'Entrance' : 'entrance')
@@ -179,7 +167,7 @@ export function useSwsRentals(): SWSRentalItem[] {
           id: p.id,
           imageAlt: swsCopy(text(extra.imageAlt)) || undefined,
           name: swsCopy(p.name),
-          category: swsCopy(text(extra.rentalCategory, 'seating')) as RentalCategory,
+          category: swsCopy(text(extra.categoryName) || text(extra.rentalCategory, 'seating')) as RentalCategory,
           categoryLabel: swsCopy(text(extra.categoryLabel, 'Equipment & Rentals')),
           tagline: swsCopy(p.shortDescription || p.description?.slice(0, 60) || ''),
           description: swsCopy(p.description || ''),
