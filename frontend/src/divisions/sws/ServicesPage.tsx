@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { SWSGalleryItem, SWSRentalItem, SWSService } from '../../data/swsData';
 import { getSwsImageAlt } from '../../data/swsLocalSeo';
 import { preferSavedAlt } from '../../config/imageAlt';
@@ -6,6 +6,7 @@ import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
 import { DivisionFilterBar, DivisionFilterEmptyState, useDivisionFilteredItems } from '../../components/common/DivisionFilter';
 import { ListingCard, ListingLayout, ListingSkeleton, buildCategories } from './Listing';
 import { ServiceResults } from './ServiceResults';
+import { pageHref } from './nav';
 
 interface ServicesPageProps {
   services: SWSService[];
@@ -16,7 +17,20 @@ interface ServicesPageProps {
 
 /** All services, filtered by the category list and the shared search / price bar. */
 export const ServicesPage: React.FC<ServicesPageProps> = ({ services, gallery, rentals, onOpenService }) => {
-  const [selected, setSelected] = useState<SWSService | null>(null);
+  // The open service lives in the URL, so menus on other pages can link to it and Back works.
+  const readSelectedId = () => new URLSearchParams(window.location.search).get('service');
+  const [selectedId, setSelectedId] = useState(readSelectedId);
+  useEffect(() => {
+    const sync = () => setSelectedId(readSelectedId());
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  const selected = services.find((service) => service.id === selectedId);
+  const select = (id: string | null) => {
+    window.history.pushState(window.history.state, '', id ? `${pageHref('services')}?service=${encodeURIComponent(id)}` : pageHref('services'));
+    setSelectedId(id);
+    window.scrollTo(0, 0);
+  };
   const { categories: rawCategories, isDivisionServicesLoaded, divisionLoadErrors } = useFirestoreDataContext();
 
   // Category ids/slugs from the admin portal resolve to their display names.
@@ -55,7 +69,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ services, gallery, r
         category={labelOf(selected)}
         gallery={gallery}
         rentals={rentals}
-        onBack={() => setSelected(null)}
+        onBack={() => select(null)}
         onDetails={() => onOpenService(selected)}
       />
     );
@@ -78,7 +92,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ services, gallery, r
               src={service.imageUrl}
               fallbackSources={service.gallery}
               alt={preferSavedAlt(service.imageAlt, getSwsImageAlt(service.name, service.tagline))}
-              onOpen={() => { setSelected(service); window.scrollTo(0, 0); }}
+              onOpen={() => select(service.id)}
               loading={index < 2 ? 'eager' : 'lazy'}
               fetchPriority={index === 0 ? 'high' : undefined}
             />

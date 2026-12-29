@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { seasonalThemeService } from '../services/seasonalThemeService';
 import { resolveMediaUrl } from '../services/firestoreMediaService';
 import { DEFAULT_SEASONAL_THEME, SeasonalThemeConfig } from '../types/seasonalTheme';
-import { getDivisionFavicon, setFavicon } from '../utils/divisionFavicon';
+import { getSiteFavicon, setFavicon } from '../utils/divisionFavicon';
 
 interface SeasonalThemeContextValue {
   theme: SeasonalThemeConfig;
@@ -50,7 +50,7 @@ export const SeasonalThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     const activeTheme = theme.enabled ? theme.activeTheme : 'default';
     document.documentElement.dataset.seasonalTheme = activeTheme;
     document.documentElement.dataset.seasonalEffectIntensity = theme.effectIntensity;
-    const fallbackFavicon = getDivisionFavicon(window.location) || '/favicon.png';
+    const fallbackFavicon = getSiteFavicon(window.location);
     let active = true;
     const rawFavicon = activeTheme === 'christmas' ? theme.seasonalFavicon : undefined;
     if (rawFavicon) {

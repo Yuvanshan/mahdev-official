@@ -55,7 +55,7 @@ export function canonicalizeDivisionRoute(path: string): string {
 // Pages that exist on the standalone SWS host. Everything else (group pages such as
 // /milestones or /u1, and unknown URLs) answers with the SWS 404 page, never group content.
 const SWS_HOST_PATH = new RegExp(
-  '^/(?:sws(?:/.*)?|services(?:/[^/]+)?|gallery(?:/[^/]+)?|media(?:/[^/]+)?|projects(?:/.+)?|reviews|rentals|about|faq|contact' +
+  '^/(?:sws(?:/.*)?|services(?:/[^/]+)?|gallery(?:/[^/]+)?|media(?:/[^/]+)?|projects(?:/.+)?|blog|reviews|rentals|about|faq|contact' +
   '|explore-events|privacy-policy|terms-and-conditions|login|register|forgot-password|auth/.+|account(?:/.*)?' +
   '|confirm-order/.+|book/(?:service|gallery|rental|product|sws)/.+|book/cart|checkout|cart|orders?(?:/.*)?|track-order(?:/.*)?|bookings' +
   '|admin-yuvan1709(?:/.*)?)?/?$',

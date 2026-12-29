@@ -15,7 +15,7 @@ import { ADMIN_PORTAL_PATH } from '../../config/adminRoutes';
 import { getPageTitle } from '../../config/pageTitles';
 import { withServiceArea } from '../../config/itemSeo';
 import { DIVISION_SITE_BRANDING, getDivisionSiteForHost } from '../../config/divisionSites';
-import { getDivisionFavicon, setFavicon } from '../../utils/divisionFavicon';
+import { getSiteFavicon, setFavicon } from '../../utils/divisionFavicon';
 import { getSwsGalleryCategory } from '../../../../shared/data/swsGalleryCategories';
 import { SWS_BUSINESS } from '../../../../shared/data/swsLocalSeo';
 
@@ -124,10 +124,8 @@ export const SEOHead: React.FC<SEOMetaData> = ({
   }, [seoVersion]);
 
   useEffect(() => {
-    // 1. Dynamic Favicon synchronization from Firestore
-    const favicon = getDivisionFavicon(window.location)
-      || siteSettings?.faviconUrl || companySettings?.faviconUrl || '/favicon.png';
-    if (favicon.trim()) setFavicon(favicon);
+    // 1. Favicon
+    setFavicon(getSiteFavicon(window.location));
 
     // 2. Dynamic Title
     let sanitizedTitle = title;

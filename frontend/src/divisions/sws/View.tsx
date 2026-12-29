@@ -17,10 +17,11 @@ import { Home } from './Home';
 import { ServicesPage } from './ServicesPage';
 import { GalleryPage } from './GalleryPage';
 import { RentalsPage } from './RentalsPage';
+import { BlogPage } from './BlogPage';
 import { ExplorePage } from './ExplorePage';
 import { AboutPage, ContactPage } from './InfoPages';
 import { useSwsPage } from './hooks';
-import { swsGalleryCategoryFromPath, swsGalleryItemIdFromPath } from './nav';
+import { pageHref, swsGalleryCategoryFromPath, swsGalleryItemIdFromPath } from './nav';
 import { isSameDivision } from '../../services/firestore/divisions';
 import { DivisionTestimonialsSection } from '../../components/common/DivisionTestimonialsSection';
 import { FaqSection } from '../../components/common/FaqSection';
@@ -73,6 +74,12 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
     document.body.classList.add('sws-own-chrome');
     return () => document.body.classList.remove('sws-own-chrome');
   }, []);
+
+  const showService = (service: SWSService) => {
+    window.history.pushState(window.history.state, '', `${pageHref('services')}?service=${encodeURIComponent(service.id)}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.scrollTo(0, 0);
+  };
 
   const openBooking = (target: Partial<BookingTarget> = {}) =>
     setBooking({ service: null, pkg: null, rental: null, quote: false, ...target });
@@ -128,6 +135,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
     explore: 'Explore Events | SWS Event Management',
     services: 'Event Services | SWS Event Management',
     gallery: 'Event Gallery | SWS Event Management',
+    blog: 'Blog | SWS Event Management',
     reviews: 'Customer Reviews | SWS Event Management',
     about: 'About SWS Event Management',
     faq: 'FAQs | SWS Event Management',
@@ -158,7 +166,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
         ogImage={galleryItem?.imageUrl}
         keywords={[...SWS_TARGET_KEYWORDS]}
       />
-      <Header page={page} services={services} galleryItems={gallery} onOpenService={setDetailService} onBookNow={() => openBooking()} />
+      <Header page={page} services={services} galleryItems={gallery} onOpenService={showService} onBookNow={() => openBooking()} />
 
       <section id="sws-main" className="flex-1">
         {divisionLoadErrors.sws && (
@@ -175,7 +183,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
             services={services}
             gallery={gallery}
             rentals={rentals}
-            onOpenService={setDetailService}
+            onOpenService={showService}
             onBookRental={handleBookRental}
             onRequestRentalQuote={handleRequestRentalQuote}
           />
@@ -189,7 +197,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
                 <Home
                   services={services}
                   gallery={gallery}
-                  onOpenService={setDetailService}
+                  onOpenService={showService}
                   onBookNow={() => openBooking()}
                   afterHero={landing && (
                     <section className="sws-landing">
@@ -204,6 +212,7 @@ export const SWSView: React.FC<SWSViewProps> = ({ onNavigate }) => {
               {page === 'services' && <ServicesPage services={services} gallery={gallery} rentals={rentals} onOpenService={setDetailService} />}
               {page === 'gallery' && <GalleryPage items={gallery} initialItemId={galleryItemId} />}
               {page === 'rentals' && <RentalsPage items={rentals} onBookRental={handleBookRental} onRequestQuote={handleRequestRentalQuote} />}
+              {page === 'blog' && <BlogPage onNavigate={onNavigate} />}
               {page === 'reviews' && (
                 <div className="sws-listing">
                   <div className="sws-container">

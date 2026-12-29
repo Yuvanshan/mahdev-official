@@ -142,6 +142,16 @@ const ROUTES: RouteSeo[] = [
     structuredData: [divisionBreadcrumb('sws')],
   },
   {
+    path: '/sws/blog',
+    siteName: 'SWS Event Management',
+    ogImage: '/assets/og/og-sws.jpg',
+    title: 'Blog | SWS Event Management',
+    description: 'Event planning and decoration guides from SWS Event Management.',
+    heading: 'SWS Blog',
+    intro: 'Read event planning and decoration guides published by SWS Event Management.',
+    structuredData: [divisionBreadcrumb('sws')],
+  },
+  {
     path: '/sws/reviews',
     siteName: 'SWS Event Management',
     ogImage: '/assets/og/og-sws.jpg',

@@ -27,7 +27,7 @@ import { canonicalizeDivisionRoute } from './services/firestore/divisions';
 import { getPageTitle } from './config/pageTitles';
 import { SITE_NAME } from './config/site';
 import { DIVISION_SITE_IDS, getDivisionSiteForHost, getDivisionSiteHref, type DivisionSiteId } from './config/divisionSites';
-import { getDivisionFavicon, setFavicon } from './utils/divisionFavicon';
+import { getSiteFavicon, setFavicon } from './utils/divisionFavicon';
 import { readOnlineBookingSnapshot, type OnlineBookingKind } from './utils/onlineBooking';
 import {
   ADMIN_PORTAL_PATH,
@@ -377,14 +377,8 @@ function AppContent() {
       document.title = defaultTitle;
     }
 
-    const divisionFavicon = getDivisionFavicon(window.location);
-    const uploadedFavicon = siteSettings?.faviconUrl || companySettings?.faviconUrl;
-    const effectiveFavicon = divisionFavicon
-      || (uploadedFavicon && uploadedFavicon.trim() !== '' ? uploadedFavicon : '/favicon.png');
-    setFavicon(effectiveFavicon);
+    setFavicon(getSiteFavicon(window.location));
   }, [
-    siteSettings?.faviconUrl,
-    companySettings?.faviconUrl,
     siteSettings?.siteName,
     companySettings?.name,
   ]);
@@ -849,7 +843,7 @@ function AppContent() {
     }
 
     if (hostDivisionSite === 'sws') {
-      const swsUtilityRoutes = ['/services', '/projects', '/gallery', '/reviews', '/rentals', '/about', '/faq', '/contact', '/explore-events'];
+      const swsUtilityRoutes = ['/services', '/projects', '/gallery', '/blog', '/reviews', '/rentals', '/about', '/faq', '/contact', '/explore-events'];
       const swsLandingSlug = normalizedPath.split('/').filter(Boolean).pop() || '';
       if (
         swsUtilityRoutes.includes(normalizedPath) ||
@@ -1598,9 +1592,9 @@ function AppContent() {
     (hostDivisionSite === 'sws' && (
       normalizedPath === '/' ||
       isSwsLandingRoute ||
-      /^\/(?:services\/?$|(?:projects|gallery|reviews|rentals|about|faq|contact|explore-events)(?:\/|$))/.test(normalizedPath)
+      /^\/(?:services\/?$|(?:projects|gallery|blog|reviews|rentals|about|faq|contact|explore-events)(?:\/|$))/.test(normalizedPath)
     )) ||
-    /^\/sws(?:\/(?:services|projects|gallery|reviews|rentals|about|faq|contact|explore-events)(?:\/.*)?)?\/?$/.test(normalizedPath) ||
+    /^\/sws(?:\/(?:services|projects|gallery|blog|reviews|rentals|about|faq|contact|explore-events)(?:\/.*)?)?\/?$/.test(normalizedPath) ||
     ['/sws-events', '/sws-event-management', '/event-management', '/events', '/divisions/sws', '/division/sws'].includes(normalizedPath)
   );
   // Division home views draw their own header and footer; utility pages use DivisionUtilityChrome below.

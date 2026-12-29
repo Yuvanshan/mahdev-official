@@ -9,6 +9,10 @@ export function getDivisionFavicon(location: Pick<Location, 'hostname' | 'pathna
   return divisionId ? DIVISION_SITE_BRANDING[divisionId].faviconPath : undefined;
 }
 
+/** The tab icon for a page: the division's own, else the site mark in public/favicon.png. */
+export const getSiteFavicon = (location: Pick<Location, 'hostname' | 'pathname'>): string =>
+  getDivisionFavicon(location) || '/favicon.png';
+
 export function setFavicon(href: string): void {
   const links = Array.from(
     document.querySelectorAll<HTMLLinkElement>(

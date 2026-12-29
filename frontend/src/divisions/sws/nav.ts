@@ -2,13 +2,14 @@ import { getDivisionSiteForHost, getDivisionSiteHref } from '../../config/divisi
 import { galleryPath } from '../../config/itemSeo';
 
 /** In-site pages of the SWS site. Division hosts use clean public routes. */
-export type SwsPage = 'home' | 'explore' | 'services' | 'gallery' | 'reviews' | 'about' | 'faq' | 'contact' | 'rentals';
+export type SwsPage = 'home' | 'explore' | 'services' | 'gallery' | 'blog' | 'reviews' | 'about' | 'faq' | 'contact' | 'rentals';
 
 export const PAGE_LABELS: Record<SwsPage, string> = {
   home: 'Home',
   explore: 'Explore Events',
   services: 'Services',
   gallery: 'Gallery',
+  blog: 'Blog',
   reviews: 'Reviews',
   about: 'About SWS',
   faq: 'FAQ',
@@ -17,7 +18,7 @@ export const PAGE_LABELS: Record<SwsPage, string> = {
 };
 
 /** Top-level nav order. */
-export const NAV_PAGES: SwsPage[] = ['home', 'services', 'gallery', 'rentals', 'reviews', 'about', 'faq', 'contact'];
+export const NAV_PAGES: SwsPage[] = ['home', 'services', 'gallery', 'rentals', 'blog', 'about', 'faq', 'contact'];
 
 /** Clean URLs on the SWS host; retain only legacy hash compatibility. */
 export const pageHref = (page: SwsPage) => {
@@ -39,25 +40,25 @@ export const swsSiteHref = (path: string) => {
 /** Reads the page from the current hash; anything else is the home page. */
 export function pageFromHash(hash: string): SwsPage {
   const cleanPathMatch = typeof window !== 'undefined'
-    ? /^\/(services|gallery|reviews|rentals|about|faq|contact)\/?$/.exec(window.location.pathname)
+    ? /^\/(services|gallery|blog|reviews|rentals|about|faq|contact)\/?$/.exec(window.location.pathname)
     : null;
   if (cleanPathMatch) return cleanPathMatch[1] as SwsPage;
   const match = /^#sws\/([a-z]+)$/.exec(hash);
   const hashPage = match?.[1];
   if (hashPage === 'projects') return 'gallery';
   const page = hashPage as SwsPage | undefined;
-  return page && NAV_PAGES.includes(page) ? page : 'home';
+  return page && page in PAGE_LABELS ? page : 'home';
 }
 
 /** Also supports shareable SWS gallery category paths while keeping legacy hash routes. */
 export function pageFromLocation(pathname: string, hash: string): SwsPage {
   if (/^\/(?:sws\/)?explore-events\/?$/i.test(pathname)) return 'explore';
   if (/^\/(?:sws\/)?projects(?:\/|$)/i.test(pathname)) return 'gallery';
-  const cleanPage = /^\/(?:sws\/)?(services|gallery|reviews|rentals|about|faq|contact)(?:\/[^/]+)?\/?$/i.exec(pathname);
+  const cleanPage = /^\/(?:sws\/)?(services|gallery|blog|reviews|rentals|about|faq|contact)(?:\/[^/]+)?\/?$/i.exec(pathname);
   if (cleanPage) return cleanPage[1] as SwsPage;
   const hashMatch = /^#sws\/([a-z]+)$/.exec(hash);
   const hashPage = hashMatch?.[1] as SwsPage | undefined;
-  if (hashPage && NAV_PAGES.includes(hashPage)) return hashPage;
+  if (hashPage && hashPage in PAGE_LABELS) return hashPage;
   if (/^\/(?:sws\/)?gallery(?:\/|$)/i.test(pathname)) return 'gallery';
   return pageFromHash(hash);
 }

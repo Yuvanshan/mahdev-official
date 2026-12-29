@@ -291,7 +291,7 @@
       "destination": "/mart"
     },
     {
-      "source": "/:route(services|reviews|faq|rentals|about|contact|explore-events|privacy-policy|terms-and-conditions)",
+      "source": "/:route(services|blog|reviews|faq|rentals|about|contact|explore-events|privacy-policy|terms-and-conditions)",
       "has": [
         {
           "type": "host",
@@ -478,7 +478,7 @@
       }
     },
     {
-      "src": "^/(services|reviews|faq|rentals|about|contact|privacy-policy|terms-and-conditions)$",
+      "src": "^/(services|blog|reviews|faq|rentals|about|contact|privacy-policy|terms-and-conditions)$",
       "has": [
         {
           "type": "host",

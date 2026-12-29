@@ -57,7 +57,7 @@ const ITEM_PAGE_PATTERN = /^\/?(services|service|products|product|projects|proje
 const GALLERY_ITEM_PATTERN = /^\/?(gallery|media)\/?$/i;
 const BLOG_ARTICLE_PATTERN = /^\/?(blog|insights)\/[^/]+\/?$/i;
 const SWS_CLEAN_SEO_SEGMENTS = new Set([
-  'services', 'gallery', 'rentals', 'about', 'contact', 'explore-events',
+  'services', 'gallery', 'rentals', 'blog', 'about', 'contact', 'explore-events',
   'privacy-policy', 'terms-and-conditions',
 ]);
 // /book/service/{id}, /book/gallery/{id}, /book/rental/{id}: personal booking forms.
@@ -81,7 +81,7 @@ async function resolveStatus(path: string, hostDivision?: 'sws' | 'u1' | 'it' | 
   if (normalised === 'sws' || normalised.startsWith('sws/')) {
     const swsSubPath = normalised.replace(/^sws\/?/, '');
     const knownLanding = SWS_LANDING_PAGES.some((page) => page.slug === swsSubPath);
-    const knownSection = /^(?:services|gallery(?:\/[^/]+)?|rentals|about|contact|explore-events|privacy-policy|terms-and-conditions)?$/.test(swsSubPath);
+    const knownSection = /^(?:services|gallery(?:\/[^/]+)?|rentals|blog|about|contact|explore-events|privacy-policy|terms-and-conditions)?$/.test(swsSubPath);
     if (normalised !== 'sws' && !knownLanding && !knownSection) return 404;
   }
   if (hostDivision === 'sws') {

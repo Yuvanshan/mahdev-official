@@ -84,6 +84,7 @@ const SWS_STATIC_PUBLIC_PATHS = new Set([
   '/services',
   '/gallery',
   '/explore-events',
+  '/blog',
   '/reviews',
   '/rentals',
   '/about',
