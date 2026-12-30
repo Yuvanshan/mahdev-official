@@ -1,5 +1,5 @@
 /**
- * "Newly added first" ordering for gallery items, services and products.
+ * "Newly added first" ordering for gallery items and products (services follow the admin order).
  *
  * Records created from the admin portal get a `listedAt` timestamp (set once,
  * on create — see cmsService.create). Records without it are the existing
@@ -30,6 +30,15 @@ export function newestListedFirst<T>(items: T[]): T[] {
   if (listed.length === 0) return items;
   listed.sort((a, b) => b.time - a.time);
   return [...listed.map((entry) => entry.item), ...rest];
+}
+
+/** The order set in the admin portal. Services always list this way. */
+export function byAdminOrder<T>(items: readonly T[]): T[] {
+  const position = (item: T) => {
+    const record = item as { order?: number; sortOrder?: number };
+    return Number(record.order ?? record.sortOrder ?? 0);
+  };
+  return [...items].sort((a, b) => position(a) - position(b));
 }
 
 /** IDs of the newest listed records, used for "New" labels across filtered listings. */

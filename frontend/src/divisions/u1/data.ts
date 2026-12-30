@@ -7,7 +7,7 @@ import { servicePagePath } from '../../config/itemSeo';
 import { BRANCH_LOCATION_LABEL, branchLocationTag } from '../../config/imageAlt';
 import { formatCurrency } from '../../utils/currency';
 import { getImageSourceCandidates } from '../../utils/imageSources';
-import { newestListedFirst } from '../../utils/listingOrder';
+import { byAdminOrder, newestListedFirst } from '../../utils/listingOrder';
 import { getServiceStartingPrice } from '../../components/common/StartingPriceTag';
 import type { U1PortfolioItem, U1Service } from '../../data/u1Data';
 
@@ -40,16 +40,9 @@ export function useU1Services(): DataState<U1Service> {
 
   const all = useMemo<U1Service[]>(() => {
     if (!rawServices?.length) return [];
-    const mine = newestListedFirst(
+    const mine = byAdminOrder(
       rawServices
-        .filter((s) => isSameDivision(s.division, 'u1') || isSameDivision((s as unknown as Loose).divisionId as string, 'u1'))
-        .sort((a, b) => {
-          const order = (item: unknown) => {
-            const loose = item as Loose & { order?: number };
-            return loose.order ?? (loose.sortOrder as number | undefined) ?? 0;
-          };
-          return order(a) - order(b);
-        }),
+        .filter((s) => isSameDivision(s.division, 'u1') || isSameDivision((s as unknown as Loose).divisionId as string, 'u1')),
     );
     return mine.map((s) => {
       const raw = s as typeof s & Loose;

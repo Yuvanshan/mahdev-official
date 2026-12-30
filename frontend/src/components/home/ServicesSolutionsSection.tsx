@@ -5,7 +5,7 @@ import { H2 } from '../ui/Heading';
 import { BlurredImageFrame } from '../common/BlurredImageFrame';
 import { ServicesSectionShimmer } from '../common/ServicesSectionShimmer';
 import { useFirestoreDataContext } from '../../context/FirestoreDataContext';
-import { newestListedFirst } from '../../utils/listingOrder';
+import { byAdminOrder, newestListedFirst } from '../../utils/listingOrder';
 import { getRecordImageAlt } from '../../config/imageAlt';
 import { gallerySeo, serviceSeo } from '../../config/itemSeo';
 
@@ -21,7 +21,7 @@ interface SpotlightItem {
   path: string;
 }
 
-/** How many of the newest items each tab shows: one large card and four small ones. */
+/** How many items each tab shows: one large card and four small ones. */
 const ITEMS_PER_TAB = 5;
 
 const TABS: Array<{ id: Tab; label: string; viewAll: string; viewAllLabel: string }> = [
@@ -84,18 +84,14 @@ interface ServicesSolutionsSectionProps {
   onNavigate: (route: string) => void;
 }
 
-/** Home "Services & Solutions": the five newest services or gallery items in a spotlight layout. */
+/** Home "Services & Solutions": five services (admin order) or the newest gallery items in a spotlight layout. */
 export const ServicesSolutionsSection: React.FC<ServicesSolutionsSectionProps> = ({ onNavigate }) => {
   const { services, gallery, homepageConfig, isServicesLoading, isGalleryLoading, isInitialLoading, isFetching } =
     useFirestoreDataContext();
   const [tab, setTab] = useState<Tab>('services');
 
   const itemsByTab = useMemo<Record<Tab, SpotlightItem[]>>(() => {
-    const serviceItems = newestListedFirst(
-      [...services]
-        .filter((service) => isLive(service as any))
-        .sort((a, b) => (a.order ?? (a as any).sortOrder ?? 0) - (b.order ?? (b as any).sortOrder ?? 0)),
-    )
+    const serviceItems = byAdminOrder(services.filter((service) => isLive(service as any)))
       .map((service): SpotlightItem | null => {
         const record = service as unknown as Record<string, unknown>;
         const title = service.title || (service as any).name || 'Service';
@@ -167,7 +163,7 @@ export const ServicesSolutionsSection: React.FC<ServicesSolutionsSectionProps> =
         </div>
       </div>
 
-      {/* Keyed by tab, so switching tabs starts with the newest item selected. */}
+      {/* Keyed by tab, so switching tabs starts with the first item selected. */}
       <Spotlight key={activeTab.id} items={itemsByTab[activeTab.id]} onNavigate={onNavigate} />
 
       <div className="mt-6 flex justify-end lg:mt-4">

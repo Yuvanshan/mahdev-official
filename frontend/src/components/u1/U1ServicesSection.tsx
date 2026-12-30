@@ -16,7 +16,7 @@ import { getU1ImageAlt } from '../../data/u1LocalSeo';
 import { preferSavedAlt } from '../../config/imageAlt';
 import { ImageWatermark } from '../common/ImageWatermark';
 import { getImageSourceCandidates } from '../../utils/imageSources';
-import { newestListedFirst } from '../../utils/listingOrder';
+import { byAdminOrder } from '../../utils/listingOrder';
 import { getServiceStartingPrice } from '../common/StartingPriceTag';
 import { DivisionFilterEmptyState, useDivisionFilteredItems } from '../common/DivisionFilter';
 
@@ -77,10 +77,9 @@ export const U1ServicesSection: React.FC<U1ServicesSectionProps> = ({
 
   const allServices = useMemo<U1Service[]>(() => {
     if (rawServices && rawServices.length > 0) {
-      // Admin sort order, with newly added services shown first.
-      const u1Services = newestListedFirst(rawServices
-        .filter((s) => isSameDivision(s.division, 'u1') || isSameDivision((s as any).divisionId, 'u1'))
-        .sort((a, b) => (a.order ?? (a as any).sortOrder ?? 0) - (b.order ?? (b as any).sortOrder ?? 0)));
+      // Admin portal sort order.
+      const u1Services = byAdminOrder(rawServices
+        .filter((s) => isSameDivision(s.division, 'u1') || isSameDivision((s as any).divisionId, 'u1')));
       if (u1Services.length > 0) {
         return u1Services.map((s) => {
           const raw = s as typeof s & Record<string, unknown>;

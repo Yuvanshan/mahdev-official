@@ -13,7 +13,7 @@ import { SectionContainer } from '../ui/SectionContainer';
 import { H2 } from '../ui/Heading';
 import { ScrollReveal } from '../motion/MotionWrappers';
 import { getImageSourceCandidates } from '../../utils/imageSources';
-import { newestListedFirst } from '../../utils/listingOrder';
+import { byAdminOrder } from '../../utils/listingOrder';
 import { getServiceStartingPrice } from '../common/StartingPriceTag';
 import { DivisionFilterEmptyState, useDivisionFilteredItems } from '../common/DivisionFilter';
 
@@ -38,10 +38,9 @@ export const SWSServicesSection: React.FC<SWSServicesSectionProps> = ({
   // Dynamically resolve services from Firestore if available
   const allServices = useMemo<SWSService[]>(() => {
     if (rawServices && rawServices.length > 0) {
-      // Admin sort order, with newly added services shown first.
-      const swsServices = newestListedFirst(rawServices
-        .filter((s) => isSameDivision(s.division, 'sws') || isSameDivision((s as any).divisionId, 'sws'))
-        .sort((a, b) => (a.order ?? (a as any).sortOrder ?? 0) - (b.order ?? (b as any).sortOrder ?? 0)));
+      // Admin portal sort order.
+      const swsServices = byAdminOrder(rawServices
+        .filter((s) => isSameDivision(s.division, 'sws') || isSameDivision((s as any).divisionId, 'sws')));
       if (swsServices.length > 0) {
         return swsServices.map((s) => {
           const price = getServiceStartingPrice(s as unknown as Record<string, any>);

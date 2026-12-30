@@ -8,7 +8,7 @@ import { isSameDivision } from '../../services/firestore/divisions';
 import { getDefaultGallery } from '../../services/firestore/gallery';
 import { formatCurrency } from '../../utils/currency';
 import { getImageSourceCandidates } from '../../utils/imageSources';
-import { newestListedFirst } from '../../utils/listingOrder';
+import { byAdminOrder } from '../../utils/listingOrder';
 import { getServiceStartingPrice } from '../../components/common/StartingPriceTag';
 
 // Admin-saved records carry loosely-typed extras; read them through one narrow helper instead of `any`.
@@ -71,10 +71,9 @@ export function useSwsServices(): SWSService[] {
   const { services: raw } = useFirestoreDataContext();
   const gallery = useSwsGallery();
   return useMemo<SWSService[]>(() => {
-    const live = newestListedFirst(
+    const live = byAdminOrder(
       (raw || [])
-        .filter((s) => isSameDivision(s.division, 'sws') || isSameDivision(loose(s).divisionId as string, 'sws'))
-        .sort((a, b) => Number(loose(a).order ?? loose(a).sortOrder ?? 0) - Number(loose(b).order ?? loose(b).sortOrder ?? 0)),
+        .filter((s) => isSameDivision(s.division, 'sws') || isSameDivision(loose(s).divisionId as string, 'sws')),
     );
     if (live.length === 0) return getGalleryBackedServices(gallery);
     return live.map((s) => {

@@ -1,13 +1,12 @@
 /**
  * Shared sort options for public listings (division pages, /services, Mart).
- * "Recommended" keeps the listing's own order (newly added first, then the
- * existing order); price sorts always put items without a price last.
+ * "Recommended" keeps the listing's own order; price sorts always put items without a price last.
  */
 
 export type ListingSort = 'recommended' | 'price-asc' | 'price-desc' | 'name-asc' | 'name-desc';
 
 export const LISTING_SORT_OPTIONS: Array<{ value: ListingSort; label: string }> = [
-  { value: 'recommended', label: 'Recommended (newest first)' },
+  { value: 'recommended', label: 'Recommended' },
   { value: 'price-asc', label: 'Price: Low to High' },
   { value: 'price-desc', label: 'Price: High to Low' },
   { value: 'name-asc', label: 'Name: A to Z' },
