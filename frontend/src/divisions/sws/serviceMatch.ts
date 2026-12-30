@@ -19,3 +19,15 @@ export function matchesService(itemCategory: string, serviceCategory: string, se
   const key = matchKey(itemCategory);
   return key !== '' && (key === matchKey(serviceCategory) || key === matchKey(serviceName));
 }
+
+const RENTAL_GROUPS: Array<[RegExp, string]> = [
+  [/light|neon|lamp/i, 'Lighting'],
+  [/arch|backdrop|fence/i, 'Arches & Backdrops'],
+  [/couch|chair|bench|sofa|settee|table/i, 'Furniture & Seating'],
+  [/statue|pond|vase|prop|decor/i, 'Statues & Decor'],
+];
+
+/** Rental group from the item name, for products saved without a category. */
+export function rentalGroup(name: string): string | undefined {
+  return RENTAL_GROUPS.find(([pattern]) => pattern.test(name))?.[1];
+}

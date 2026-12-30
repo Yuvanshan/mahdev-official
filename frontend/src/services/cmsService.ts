@@ -607,7 +607,8 @@ class CmsService {
 
   public async loadPublicCollections(forceRefresh = false): Promise<void> {
     await Promise.all((['packages', 'pages', 'banners'] as const).map(async (entity) => {
-      if (!forceRefresh && this.readPublicCache(entity) !== null) return;
+      // An empty cache can be written before the first load, so it does not count as loaded.
+      if (!forceRefresh && this.readPublicCache(entity)?.length) return;
 
       try {
         const snapshot = await getDocs(collection(db, entity));

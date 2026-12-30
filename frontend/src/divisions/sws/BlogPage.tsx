@@ -21,7 +21,8 @@ export const BlogPage: React.FC<{ onNavigate: (route: string) => void }> = ({ on
     );
     const unsubscribe = cmsService.subscribe('pages', load);
     load();
-    void cmsService.loadPublicCollections().catch((error) => console.error('[SWS blog] Could not load posts:', error));
+    // Force a fetch: a cached list may be empty or miss new posts.
+    void cmsService.loadPublicCollections(true).catch((error) => console.error('[SWS blog] Could not load posts:', error));
     const sync = () => setSlug(readSlug());
     window.addEventListener('popstate', sync);
     return () => {

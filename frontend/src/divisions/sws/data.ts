@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { galleryCategory } from './serviceMatch';
+import { galleryCategory, rentalGroup } from './serviceMatch';
 import { servicePagePath } from '../../config/itemSeo';
 import type { RentalCategory, SWSGalleryItem, SWSRentalItem, SWSService } from '../../data/swsData';
 import { SWS_SERVICE_HIGHLIGHTS } from '../../data/swsLocalSeo';
@@ -167,7 +167,8 @@ export function useSwsRentals(): SWSRentalItem[] {
           id: p.id,
           imageAlt: swsCopy(text(extra.imageAlt)) || undefined,
           name: swsCopy(p.name),
-          category: swsCopy(text(extra.categoryName) || text(extra.rentalCategory, 'seating')) as RentalCategory,
+          // The admin's category wins; older records have none, so group them by name.
+          category: swsCopy(text(extra.categoryName) || rentalGroup(p.name) || text(extra.rentalCategory, 'Other Rentals')) as RentalCategory,
           categoryLabel: swsCopy(text(extra.categoryLabel, 'Equipment & Rentals')),
           tagline: swsCopy(p.shortDescription || p.description?.slice(0, 60) || ''),
           description: swsCopy(p.description || ''),
