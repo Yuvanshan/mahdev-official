@@ -4386,22 +4386,18 @@ a[href] {
 
 /* Sign-in panels inherit the brand of the host division. */
 .auth-shell--u1 { background: #FFFFFF; }
-.auth-shell--u1 .auth-shell__brand-panel { background: linear-gradient(135deg, #000000, #111111 70%, #D6B72A); box-shadow: 0 25px 60px -25px rgb(0 0 0 / 35%); }
 .auth-shell--u1 .auth-shell__icon-mark { background: linear-gradient(135deg, #111111, #D6B72A); color: #111111; }
 .auth-shell--u1 [class*="text-[#861F31]"] { color: #111111 !important; }
 .auth-shell--u1 [class*="bg-[#861F31]"] { background-color: #111111 !important; }
 .auth-shell--u1 [class*="border-[#861F31]"] { border-color: #D6B72A !important; }
-.auth-shell--it .auth-shell__brand-panel { background: linear-gradient(135deg, #1D4ED8, #1D4ED8); }
 .auth-shell--it .auth-shell__icon-mark { background: linear-gradient(135deg, #1D4ED8, #1D4ED8); }
 .auth-shell--it [class*="text-[#861F31]"] { color: #1D4ED8 !important; }
 .auth-shell--it [class*="bg-[#861F31]"] { background-color: #1D4ED8 !important; }
 .auth-shell--it [class*="border-[#861F31]"] { border-color: #1D4ED8 !important; }
-.auth-shell--mart .auth-shell__brand-panel { background: linear-gradient(135deg, #1D4ED8, #1D4ED8); }
 .auth-shell--mart .auth-shell__icon-mark { background: linear-gradient(135deg, #1D4ED8, #1D4ED8); color: #FAF9FC; }
 .auth-shell--mart [class*="text-[#861F31]"] { color: #1D4ED8 !important; }
 .auth-shell--mart [class*="bg-[#861F31]"] { background-color: #1D4ED8 !important; }
 .auth-shell--mart [class*="border-[#861F31]"] { border-color: #1D4ED8 !important; }
-.auth-shell--travels .auth-shell__brand-panel { background: linear-gradient(135deg, #1D0E40, #2B55F5); }
 .auth-shell--travels .auth-shell__icon-mark { background: linear-gradient(135deg, #2B55F5, #1D0E40); }
 
 /* Keep each division's hero lighting and accents within its assigned palette. */

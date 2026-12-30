@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { CalendarCheck, MapPin, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { AuthBuddies } from './AuthBuddies';
 import { DIVISION_SITE_BRANDING, getDivisionSiteForHost, type DivisionSiteId } from '../../config/divisionSites';
 
 interface AuthShellProps {
@@ -13,51 +14,44 @@ interface AuthShellProps {
   footer?: React.ReactNode;
 }
 
-// The account highlights. Shown as a panel on large screens and as chips on phones.
+// The account highlights, shown as chips above the form.
 const PERKS = [
-  { icon: CalendarCheck, title: 'Bookings in one place', short: 'All bookings', text: 'Track SWS events, U1 Studio shoots and travel plans.' },
-  { icon: Truck, title: 'Order tracking', short: 'Order tracking', text: 'Follow Mahdev Mart orders from checkout to delivery.' },
-  { icon: Sparkles, title: 'Faster enquiries', short: 'Faster enquiries', text: 'Your details are filled in for quotes and bookings.' },
+  { icon: CalendarCheck, short: 'All bookings' },
+  { icon: Truck, short: 'Order tracking' },
+  { icon: Sparkles, short: 'Faster enquiries' },
 ];
 
 const DIVISION_PERKS: Record<DivisionSiteId, typeof PERKS> = {
   sws: [
-    { icon: CalendarCheck, title: 'Event bookings', short: 'Event bookings', text: 'Keep event bookings and requests together.' },
-    { icon: Sparkles, title: 'Faster enquiries', short: 'Enquiries', text: 'Have your contact details ready for the SWS team.' },
-    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your profile and account securely.' },
+    { icon: CalendarCheck, short: 'Event bookings' },
+    { icon: Sparkles, short: 'Enquiries' },
+    { icon: ShieldCheck, short: 'Your details' },
   ],
   u1: [
-    { icon: CalendarCheck, title: 'Studio bookings', short: 'Studio bookings', text: 'Keep your U1 Studio sessions in one place.' },
-    { icon: Sparkles, title: 'Session details', short: 'Sessions', text: 'Find the details you need before your shoot.' },
-    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your profile and account securely.' },
+    { icon: CalendarCheck, short: 'Studio bookings' },
+    { icon: Sparkles, short: 'Sessions' },
+    { icon: ShieldCheck, short: 'Your details' },
   ],
   it: [
-    { icon: Sparkles, title: 'Project enquiries', short: 'Enquiries', text: 'Keep your Mahdev IT conversations together.' },
-    { icon: CalendarCheck, title: 'Request updates', short: 'Updates', text: 'Find updates related to your requests.' },
-    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your profile and account securely.' },
+    { icon: Sparkles, short: 'Enquiries' },
+    { icon: CalendarCheck, short: 'Updates' },
+    { icon: ShieldCheck, short: 'Your details' },
   ],
   travels: [
-    { icon: MapPin, title: 'Travel plans', short: 'Travel plans', text: 'Keep your Mahdev Travels requests together.' },
-    { icon: CalendarCheck, title: 'Booking details', short: 'Bookings', text: 'Find the details for your travel bookings.' },
-    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your traveler details securely.' },
+    { icon: MapPin, short: 'Travel plans' },
+    { icon: CalendarCheck, short: 'Bookings' },
+    { icon: ShieldCheck, short: 'Your details' },
   ],
   mart: [
-    { icon: Truck, title: 'Order tracking', short: 'Orders', text: 'Follow Mahdev Mart orders and delivery updates.' },
-    { icon: Sparkles, title: 'Faster checkout', short: 'Checkout', text: 'Keep your account and delivery details ready.' },
-    { icon: ShieldCheck, title: 'Your details', short: 'Your details', text: 'Manage your profile and account securely.' },
+    { icon: Truck, short: 'Orders' },
+    { icon: Sparkles, short: 'Checkout' },
+    { icon: ShieldCheck, short: 'Your details' },
   ],
 };
 
-const STATS = [
-  { value: '5', label: 'Divisions' },
-  { value: '2', label: 'Branches' },
-  { value: '1', label: 'Account' },
-];
-
 /**
- * Two-column layout for the sign-in, registration and password pages: an animated
- * brand panel (large screens), highlight chips (phones) and the form card. Motion is
- * reduced for visitors who ask their device for less animation.
+ * Centred layout for the sign-in, registration and password pages: highlight chips
+ * above the form card. Motion is reduced for visitors who ask their device for less animation.
  */
 export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, children, footer }) => {
   const reduceMotion = useReducedMotion();
@@ -100,63 +94,12 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
       />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-14 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-12 lg:px-8">
-        {/* Brand panel */}
-        <motion.aside {...rise(0)} className="hidden lg:block">
-          <div className="auth-shell__brand-panel relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2A0810] via-[#4A0F1C] to-[#861F31] p-10 text-white shadow-2xl shadow-[#861F31]/25">
-            <div aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
-            <div aria-hidden="true" className="absolute -right-4 top-10 h-32 w-32 rounded-full border border-white/10" />
-            <div aria-hidden="true" className="absolute -bottom-20 -left-12 h-60 w-60 rounded-full border border-white/10" />
-            {divisionBrand && (
-              <div className="auth-shell__division-logo mb-6">
-                <img src={divisionBrand.logoPath} alt={`${divisionBrand.name} logo`} />
-              </div>
-            )}
-            <p className="auth-shell__accent-soft text-xs font-semibold uppercase tracking-[0.2em]">{divisionBrand ? `${divisionBrand.shortName} account` : 'Mahdev account'}</p>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight xl:text-4xl">
-              {divisionBrand ? `Your ${divisionBrand.shortName}, all in one place.` : 'One account for every Mahdev service.'}
-            </h2>
-            <p className="mt-3 max-w-sm text-sm leading-6 text-rose-100/90">
-              {divisionBrand
-                ? `Sign in to manage your ${divisionBrand.shortName} details and continue right here on this website.`
-                : 'Events, studio, IT, travel and online mart across Trincomalee and Colombo.'}
-            </p>
-            <ul className="mt-8 space-y-4">
-              {perks.map(({ icon: Icon, title: perkTitle, text }, index) => (
-                <motion.li key={perkTitle} {...rise(0.15 + index * 0.08)} className="flex gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-                    <Icon className="auth-shell__accent-soft h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span>
-                    <span className="block text-sm font-semibold">{perkTitle}</span>
-                    <span className="block text-xs leading-5 text-rose-100/80">{text}</span>
-                  </span>
-                </motion.li>
-              ))}
-            </ul>
-            {!divisionBrand && (
-              <>
-                <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-center">
-                  {STATS.map(({ value, label }) => (
-                    <div key={label}>
-                      <dt className="sr-only">{label}</dt>
-                      <dd className="auth-shell__accent-soft font-display text-2xl font-bold">{value}</dd>
-                      <dd className="text-[11px] uppercase tracking-wider text-rose-100/70" aria-hidden="true">{label}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-6 flex items-center gap-2 text-xs text-rose-100/70">
-                  <MapPin className="h-4 w-4" aria-hidden="true" /> Trincomalee &amp; Colombo, Sri Lanka
-                </p>
-              </>
-            )}
-          </div>
-        </motion.aside>
-
+      {/* The SWS header floats over the page, so SWS needs extra room at the top. */}
+      <div className={`relative mx-auto flex min-h-[88vh] w-full max-w-lg flex-col justify-center px-4 py-8 sm:px-6 sm:py-14 ${divisionId === 'sws' ? 'sm:pt-28' : ''}`}>
         {/* Form card */}
         <div className="w-full">
-          {/* Phones and tablets: the highlights as compact chips above the card. */}
-          <motion.ul {...rise(0)} aria-label="Account highlights" className="mb-4 flex gap-2 overflow-x-auto pb-1 no-visible-scrollbar lg:hidden">
+          {/* The account highlights as compact chips above the card. */}
+          <motion.ul {...rise(0)} aria-label="Account highlights" className="mb-4 flex gap-2 overflow-x-auto pb-1 no-visible-scrollbar sm:flex-wrap sm:justify-center">
             {perks.map(({ icon: Icon, short }) => (
               <li key={short} className="auth-shell__perk inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-xs font-semibold shadow-xs">
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -164,9 +107,10 @@ export const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, icon, chi
               </li>
             ))}
           </motion.ul>
+          <AuthBuddies />
           <motion.div
             {...rise(0.05)}
-            className="auth-shell__card rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-xl backdrop-blur sm:p-9"
+            className="auth-shell__card relative rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-900/10 sm:p-9"
           >
             <div className="mb-6 text-center">
               {brandLink}

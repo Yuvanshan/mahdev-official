@@ -95,15 +95,6 @@
   background-color: var(--division-focus);
 }
 
-#root .auth-shell__brand-panel {
-  background-image: linear-gradient(135deg, var(--division-dark), var(--division-accent));
-  box-shadow: 0 25px 50px -12px var(--division-shadow);
-}
-
-#root .auth-shell__accent-soft {
-  color: var(--division-secondary);
-}
-
 #root .auth-shell__connector {
   color: var(--division-accent);
 }
@@ -256,27 +247,6 @@
 
 #root .public-footer-link:hover {
   color: var(--division-accent);
-}
-
-#root .auth-shell__division-logo {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 88px;
-  min-height: 72px;
-  padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-}
-
-#root .auth-shell__division-logo img {
-  width: 112px;
-  height: 56px;
-  object-fit: contain;
 }
 
 #root .public-nav-shell[data-division-site] > .public-nav-inner {
@@ -974,27 +944,6 @@
     #faf6ef !important;
 }
 
-#root .auth-shell--sws .auth-shell__brand-panel {
-  min-height: 540px;
-  border: 1px solid rgba(201, 162, 75, 0.42);
-  border-radius: 12px;
-  background-image:
-    linear-gradient(145deg, rgba(35, 5, 11, 0.94), rgba(82, 10, 26, 0.92)),
-    url("/assets/hero_landing_poster.webp") !important;
-  background-position: center;
-  background-size: cover;
-  box-shadow: 0 28px 60px -36px rgba(69, 9, 15, 0.7);
-}
-
-#root .auth-shell--sws .auth-shell__brand-panel :is(h2, p, li, span, strong, small) {
-  color: #fffcf7 !important;
-  text-shadow: 0 1px 3px rgba(35, 5, 11, 0.45);
-}
-
-#root .auth-shell--sws .auth-shell__brand-panel .auth-shell__accent-soft {
-  color: #e4c77e !important;
-}
-
 #root .auth-shell--sws .auth-shell__card {
   border-color: rgba(107, 15, 26, 0.13) !important;
   border-radius: 12px;
@@ -1305,4 +1254,48 @@
   #root .sws-listing--contact .sws-info__item {
     transition: none;
   }
+}
+
+/* Sign-in pages: form rows slide in one after another, buttons and fields respond to the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes auth-rise {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+
+  #root .auth-shell__card form > * {
+    animation: auth-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  #root .auth-shell__card form > :nth-child(2) { animation-delay: 0.07s; }
+  #root .auth-shell__card form > :nth-child(3) { animation-delay: 0.14s; }
+  #root .auth-shell__card form > :nth-child(4) { animation-delay: 0.21s; }
+  #root .auth-shell__card form > :nth-child(n + 5) { animation-delay: 0.28s; }
+
+  #root .auth-shell :is(.auth-submit, .auth-shell__perk, input.auth-field-input) {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+  }
+
+  #root .auth-shell .auth-submit:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+  #root .auth-shell .auth-submit:active:not(:disabled) { transform: scale(0.98); }
+  #root .auth-shell .auth-shell__perk:hover { transform: translateY(-2px); }
+}
+
+/* Sign-in characters: they look down while you type and cover their eyes on the password field. */
+#root .auth-buddy__hand { transform: translate(var(--hand-rest, 0px), 0); }
+#root .auth-shell:has(input:focus) .auth-buddy__pupil { transform: translateY(1.2px); }
+#root .auth-shell:has(input[type='password']:focus) .auth-buddy__hand { transform: translate(0px, -47px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes auth-buddy-breathe { 50% { transform: translateY(-1.5px); } }
+  @keyframes auth-buddy-blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
+  }
+
+  #root .auth-buddy__head { animation: auth-buddy-breathe 3.6s ease-in-out infinite; }
+  #root g:nth-of-type(2) .auth-buddy__head { animation-delay: -1.2s; }
+  #root g:nth-of-type(3) .auth-buddy__head { animation-delay: -2.4s; }
+  #root .auth-buddy__eye { transform-box: fill-box; transform-origin: center; animation: auth-buddy-blink 4s infinite; }
+  #root .auth-buddy__pupil { transition: transform 0.25s ease; }
+  #root .auth-buddy__hand { transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1); }
 }
