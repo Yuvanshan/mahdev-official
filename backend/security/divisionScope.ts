@@ -72,5 +72,7 @@ export function documentMatchesPublicDivision(
   }
   const values = [document.data.divisionId, document.data.division]
     .filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
+  // Blog posts with no division are company-wide, so every division site shows them.
+  if (!values.length && collection === 'pages' && document.data.category === 'insights') return true;
   return values.length > 0 && values.every((value) => normalizeDivisionScope(value) === divisionId);
 }

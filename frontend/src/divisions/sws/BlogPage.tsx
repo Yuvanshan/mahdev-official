@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { cmsService } from '../../services/cmsService';
 import type { CmsPage } from '../../types/cms';
 import { CmsPageView } from '../../views/CmsPageView';
+import { showsOnSws } from '../../utils/blogPlacement';
 import { ListingCard, ListingLayout } from './Listing';
 import { pageHref } from './nav';
 
@@ -16,7 +17,7 @@ export const BlogPage: React.FC<{ onNavigate: (route: string) => void }> = ({ on
     const load = () => setPosts(
       cmsService
         .getAll<CmsPage>('pages')
-        .filter((page) => page.category === 'insights' && page.isPublished && !page.isDeleted)
+        .filter((page) => page.category === 'insights' && page.isPublished && !page.isDeleted && showsOnSws(page))
         .sort((a, b) => (b.publishedAt || b.updatedAt).localeCompare(a.publishedAt || a.updatedAt)),
     );
     const unsubscribe = cmsService.subscribe('pages', load);

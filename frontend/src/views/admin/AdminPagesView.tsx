@@ -24,6 +24,7 @@ import { AdminConfirmDialog } from '../../components/admin/AdminConfirmDialog';
 import { AdminToast, ToastMessage } from '../../components/admin/AdminToast';
 import { MediaPickerModal } from '../../components/admin/MediaPickerModal';
 import { CANONICAL_SITE_HOST } from '../../config/site';
+import { BLOG_PLACEMENTS, blogUrlPrefix, type BlogPlacement } from '../../utils/blogPlacement';
 
 interface AdminPagesViewProps {
   contentType?: 'pages' | 'blog';
@@ -53,6 +54,7 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
 
   // Form State
   const [formData, setFormData] = useState({
+    divisionId: '' as BlogPlacement,
     slug: '',
     title: '',
     category: 'legal' as 'legal' | 'corporate' | 'landing' | 'custom' | 'insights',
@@ -108,6 +110,7 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
   const handleOpenCreate = () => {
     setEditingPage(null);
     setFormData({
+      divisionId: '',
       slug: '',
       title: '',
       category: isBlogMode ? 'insights' : 'custom',
@@ -127,6 +130,7 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
   const handleOpenEdit = (page: CmsPage) => {
     setEditingPage(page);
     setFormData({
+      divisionId: page.divisionId || '',
       slug: page.slug,
       title: page.title,
       category: page.category,
@@ -174,6 +178,8 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
       if (editingPage) {
         await cmsService.update<CmsPage>('pages', editingPage.id, {
           slug: slugFormatted,
+          // Only blog posts choose a site; other pages keep what they had.
+          ...(isBlogMode ? { divisionId: formData.divisionId } : {}),
           title: formData.title,
           category: isBlogMode ? 'insights' : formData.category,
           metaDescription: formData.metaDescription,
@@ -189,6 +195,8 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
       } else {
         await cmsService.create<CmsPage>('pages', {
           slug: slugFormatted,
+          // Only blog posts choose a site; other pages keep what they had.
+          ...(isBlogMode ? { divisionId: formData.divisionId } : {}),
           title: formData.title,
           category: isBlogMode ? 'insights' : formData.category,
           metaDescription: formData.metaDescription,
@@ -419,7 +427,13 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
                 <div className="py-3 space-y-2">
                   <div className="text-xs text-slate-500 font-mono bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 flex items-center gap-1.5">
                     <Globe className="w-3 h-3 text-slate-400" />
-                    <span>/{p.category === 'insights' ? 'blog/' : ''}{p.slug}</span>
+                    {p.category === 'insights' ? (
+                      <a href={`${blogUrlPrefix(p.divisionId)}${p.slug}`} target="_blank" rel="noreferrer" className="truncate hover:underline">
+                        {blogUrlPrefix(p.divisionId)}{p.slug}
+                      </a>
+                    ) : (
+                      <span>/{p.slug}</span>
+                    )}
                   </div>
 
                   <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
@@ -555,6 +569,22 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
             </div>
           </div>
 
+          {isBlogMode && (
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Show this post on
+              <select
+                value={formData.divisionId}
+                onChange={(e) => {
+                  setFormData({ ...formData, divisionId: e.target.value as BlogPlacement });
+                  setIsDirty(true);
+                }}
+                className="mt-1.5 w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium normal-case focus:bg-white focus:outline-none"
+              >
+                {BLOG_PLACEMENTS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
@@ -562,7 +592,9 @@ export const AdminPagesView: React.FC<AdminPagesViewProps> = ({ contentType = 'p
               </label>
               <div className="flex items-center">
                 <span className="px-3 py-2 bg-slate-100 border border-r-0 border-slate-200 rounded-l-xl text-xs text-slate-500 font-mono">
-                  {CANONICAL_SITE_HOST}/{formData.category === 'insights' ? 'blog/' : ''}
+                  {formData.category === 'insights'
+                    ? blogUrlPrefix(formData.divisionId).replace('https://', '')
+                    : `${CANONICAL_SITE_HOST}/`}
                 </span>
                 <input
                   type="text"

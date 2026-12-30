@@ -6,6 +6,17 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/:icon(favicon.ico|favicon.png|favicon-48x48.png|apple-touch-icon.png)",
+      "destination": "/assets/images/sws_favicon.png",
+      "permanent": false,
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:sws[-a-z0-9]*\\.vercel\\.app|sws-events\\.mahdev\\.lk)$"
+        }
+      ]
+    },
+    {
       "source": "/:policy(cookie-policy|refund-policy|shipping-policy)",
       "destination": "https://mahdev-official.vercel.app/:policy",
       "permanent": true,

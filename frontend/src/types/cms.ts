@@ -270,6 +270,8 @@ export interface CmsPage extends BaseCmsEntity {
   slug: string;
   title: string;
   category: 'legal' | 'corporate' | 'landing' | 'custom' | 'insights';
+  /** Blog posts only: the site that lists the post (see utils/blogPlacement). */
+  divisionId?: '' | 'sws' | 'corporate';
   metaDescription: string;
   heroHeading: string;
   heroSubheading?: string;

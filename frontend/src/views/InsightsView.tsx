@@ -6,6 +6,7 @@ import { BlurredImageFrame } from '../components/common/BlurredImageFrame';
 import { CmsPage } from '../types/cms';
 import { cmsService } from '../services/cmsService';
 import { CANONICAL_SITE_ORIGIN } from '../config/site';
+import { showsOnMain } from '../utils/blogPlacement';
 
 interface InsightsViewProps {
   onNavigate: (path: string) => void;
@@ -19,7 +20,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ onNavigate }) => {
       setArticles(
         cmsService
           .getAll<CmsPage>('pages')
-          .filter((page) => page.category === 'insights' && page.isPublished && !page.isDeleted)
+          .filter((page) => page.category === 'insights' && page.isPublished && !page.isDeleted && showsOnMain(page))
           .sort((a, b) => (b.publishedAt || b.updatedAt).localeCompare(a.publishedAt || a.updatedAt))
       );
     };
