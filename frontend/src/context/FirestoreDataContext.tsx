@@ -382,7 +382,13 @@ export const FirestoreDataProvider: React.FC<{ children: React.ReactNode }> = ({
                 socials[platform] = defaults.socials[platform];
               }
             });
-            parsed = { ...company, socials };
+            const registrationNumber = company.registrationNumber?.trim();
+            const normalizedRegistrationNumber =
+              !registrationNumber ||
+              /^(PV[- ]?)?(00289410|00260901|00284910)$/i.test(registrationNumber)
+                ? 'PV 00383895'
+                : registrationNumber;
+            parsed = { ...company, registrationNumber: normalizedRegistrationNumber, socials };
           }
           if (PUBLIC_SETTINGS_CACHE_KEYS.has(key)) {
             const sanitized = sanitizeCachedSettings(parsed);

@@ -88,7 +88,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, currentPath, divisio
   const legalName = companySettings?.name
     ? (companySettings.name.includes('(Pvt) Ltd') || companySettings.name.includes('Pvt Ltd') ? companySettings.name : `${companySettings.name} (Pvt) Ltd`)
     : 'Mahdev (Pvt) Ltd';
-  const regNumber = companySettings?.registrationNumber || 'PV 00260901';
+  const regNumber = companySettings?.registrationNumber || 'PV 00383895';
 
   const [activeLegalModal, setActiveLegalModal] = useState<{
     title: string;

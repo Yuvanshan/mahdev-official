@@ -809,9 +809,21 @@ function AppContent() {
     if (normalizedPath === '/' && hostDivisionSite) {
       if (hostDivisionSite === 'sws') return <SWSView onNavigate={navigate} />;
       if (hostDivisionSite === 'u1') return <U1View onNavigate={navigate} />;
-      if (hostDivisionSite === 'it') return <ITView onNavigate={navigate} />;
-      if (hostDivisionSite === 'travels') return <TravelsView onNavigate={navigate} />;
-      if (hostDivisionSite === 'mart') return <MartView onNavigate={navigate} />;
+      if (hostDivisionSite === 'it') {
+        return isDivisionComingSoon('it')
+          ? <DivisionComingSoonView divisionId="it" onNavigate={navigate} />
+          : <ITView onNavigate={navigate} />;
+      }
+      if (hostDivisionSite === 'travels') {
+        return isDivisionComingSoon('travels')
+          ? <DivisionComingSoonView divisionId="travels" onNavigate={navigate} />
+          : <TravelsView onNavigate={navigate} />;
+      }
+      if (hostDivisionSite === 'mart') {
+        return isDivisionComingSoon('mart')
+          ? <DivisionComingSoonView divisionId="mart" onNavigate={navigate} />
+          : <MartView onNavigate={navigate} />;
+      }
     }
 
     if (!hostDivisionSite) {
@@ -1174,6 +1186,9 @@ function AppContent() {
       normalizedPath === '/division/travels' ||
       divisionKey === 'travels'
     ) {
+      if (isDivisionComingSoon('travels')) {
+        return <DivisionComingSoonView divisionId="travels" onNavigate={navigate} />;
+      }
       return <TravelsView onNavigate={navigate} />;
     }
 
@@ -1505,7 +1520,11 @@ function AppContent() {
       case '/mahdev-travels':
       case '/divisions/travels':
       case '/division/travels':
-        return <TravelsView onNavigate={navigate} />;
+        return isDivisionComingSoon('travels') ? (
+          <DivisionComingSoonView divisionId="travels" onNavigate={navigate} />
+        ) : (
+          <TravelsView onNavigate={navigate} />
+        );
       case '/mart':
       case '/online-mart':
       case '/mahdev-mart':

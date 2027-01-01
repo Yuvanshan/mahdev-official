@@ -875,7 +875,7 @@ async function startServer() {
   const defaultCompanySettings = {
     name: 'Mahdev Pvt Ltd',
     legalName: 'Mahdev Private Limited',
-    registrationNumber: 'PV-00289410',
+    registrationNumber: 'PV 00383895',
     tagline: 'Creating Moments... Capturing Memories... & Delivering Innovation...',
     description: 'Premier South Asian enterprise uniting 5 specialized business divisions.',
     domain: 'mahdev.lk',

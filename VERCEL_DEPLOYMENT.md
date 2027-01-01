@@ -92,9 +92,14 @@ Configure these variables in **Project Settings > Environment Variables** in Ver
 
 | Variable Name | Environments | Description |
 | :--- | :--- | :--- |
-| `VITE_APP_URL` | Production: `https://mahdev-official.vercel.app`<br>Preview: `https://$VERCEL_URL`<br>Development: `http://localhost:3000` | Public runtime URL for client-side links and analytics; canonical tags use the fixed origin in `src/config/site.ts` |
-| `VITE_SITE_URL` | Production: your live domain, e.g. `https://mahdev-official.vercel.app` | The website's public domain for canonical URLs, Open Graph tags, structured data, sitemap, `robots.txt` and `llms.txt`. Must be an origin with no path. Defaults to `https://mahdev-official.vercel.app` when unset. |
-| `PUBLIC_SITE_URL` | Optional | Legacy alias for `VITE_SITE_URL`, used only when `VITE_SITE_URL` is unset. |
+| `VITE_APP_URL` | Production: `https://mahdev.lk`<br>Preview: `https://$VERCEL_URL`<br>Development: `http://localhost:3000` | Public runtime URL for client-side links and analytics. |
+| `VITE_SITE_URL` | Production: `https://mahdev.lk` | The corporate site's public origin for canonical URLs, Open Graph tags, structured data, sitemap, `robots.txt` and `llms.txt`. Must be an origin with no path. |
+| `PUBLIC_SITE_URL` | Production: `https://mahdev.lk` | Legacy alias for `VITE_SITE_URL`, used only when `VITE_SITE_URL` is unset. |
+| `VITE_SWS_SITE_URL` | Production: `https://sws-events.mahdev.lk` | SWS Event Management public origin and canonical URL. |
+| `VITE_U1_SITE_URL` | Production: `https://studio-u1.mahdev.lk` | U1 Studio public origin and canonical URL. |
+| `VITE_IT_SITE_URL` | Production: `https://it.mahdev.lk` | Mahdev IT Solutions public origin and canonical URL. |
+| `VITE_TRAVELS_SITE_URL` | Production: `https://travels.mahdev.lk` | Mahdev Travels public origin and canonical URL. |
+| `VITE_MART_SITE_URL` | Production: `https://mart.mahdev.lk` | Mahdev Online Mart public origin and canonical URL. |
 | `VITE_FIREBASE_API_KEY` | Production, Preview, Development | Public Firebase Web SDK API Key |
 | `VITE_FIREBASE_AUTH_DOMAIN` | Production, Preview, Development | Firebase Console Auth domain |
 | `VITE_FIREBASE_PROJECT_ID` | Production, Preview, Development | Firebase Console project ID |
@@ -161,7 +166,7 @@ Search indexing is enabled only when Vercel sets `VERCEL_ENV=production`; Vercel
 After deploying SEO changes:
 
 1. Verify `/robots.txt` and `/sitemap.xml` on the corporate host and all five division hosts return successfully and list only URLs from their own host.
-2. Add `https://mahdev-official.vercel.app/` as a URL-prefix property in Google Search Console. The Google HTML-token meta tag and HTML-file verification methods are included in the production build (`/` and `/google557fd5590c618eb4.html`). After deploying, use either HTML verification method in Search Console. The supplied DNS TXT value is `google-site-verification=oDHseI7gVMRQyDiFx63DQwSAKbXVJdR2y6cqBL_Dn0Q`; DNS verification requires control of the domain's DNS zone and cannot be configured on the shared `vercel.app` domain. For Bing, set `VITE_BING_SITE_VERIFICATION` in Vercel Production and redeploy before verification.
+2. Add `https://mahdev.lk/` as a URL-prefix property in Google Search Console. The Google HTML-token meta tag and HTML-file verification methods are included in the production build (`/` and `/google557fd5590c618eb4.html`). After deploying, use either HTML verification method in Search Console. The supplied DNS TXT value is `google-site-verification=oDHseI7gVMRQyDiFx63DQwSAKbXVJdR2y6cqBL_Dn0Q`; DNS verification requires control of the domain's DNS zone. For Bing, set `VITE_BING_SITE_VERIFICATION` in Vercel Production and redeploy before verification.
 3. Submit each host's own `/sitemap.xml` in both webmaster consoles, then inspect the homepage and key service/career URLs and request indexing where offered. Indexing and ranking are decided by each search engine and cannot be guaranteed.
 4. In **Admin > Settings > Company**, enter the full public profile URLs for Facebook, Instagram, LinkedIn, YouTube, TikTok, and WhatsApp. Saved links appear as icons in the global footer and About page; blank or invalid URLs are omitted.
 5. Set `VITE_GTM_CONTAINER_ID` to the production GTM container ID; it loads for public corporate and configured division hosts when marketing events are sent. Configure GA4 tags and event triggers in that GTM container. Optional direct GA4 and Meta Pixel integrations use `VITE_GA_MEASUREMENT_ID` and `VITE_META_PIXEL_ID`. Page views, leads, quotes, bookings, checkout starts, purchases, cart additions, and WhatsApp outbound clicks are tracked without sending contact details. Marketing tags are not loaded on admin routes and respect DNT and GPC. The Admin > Analytics traffic view groups unique visitors into sources such as Google, Facebook, WhatsApp, and Direct. WhatsApp click counts measure link clicks, not messages sent.
@@ -174,9 +179,9 @@ After deploying SEO changes:
 
 Until the division custom domains are configured, this shared Vercel project can assign temporary Vercel aliases to the production deployment. Each alias maps the division to `/` using its Production `VITE_*_SITE_URL` variable. These aliases are not separate projects or deployments; they share the app, backend, database, and admin.
 
-The project currently has Vercel SSO deployment protection for non-custom domains. Temporary `*.vercel.app` aliases may therefore prompt visitors to sign in to Vercel. Do not disable SSO protection project-wide without explicit approval; use the owned `mahdev.lk` custom subdomains for public access if that protection must remain enabled.
+The stable production `*.vercel.app` aliases redirect to their matching `mahdev.lk` domains, and `www.mahdev.lk` redirects to the apex domain. Preview deployment URLs may remain protected by Vercel SSO; do not disable SSO protection project-wide without explicit approval.
 
-Add `sws-events.mahdev.lk` (the requested SWS custom host) and any other owned custom hostnames to this **same project** under **Settings → Domains**. Follow the DNS targets Vercel displays for each hostname; do not assume a copied A/CNAME value is valid for this project. Keep SWS canonical URLs on `https://sws-events.vercel.app` until the custom host's DNS, HTTPS, and production routes have been verified; then update the SWS canonical origin and redeploy. The app maps each division host to its division homepage while using this project's shared `/api` functions, database, storage, and admin portal. On the existing `sws-events.vercel.app` alias, SWS links use clean public paths such as `/services` and `/rentals`; `/sws/...` is only an internal rewrite target. See [DOMAIN_CONFIGURATION.md](./DOMAIN_CONFIGURATION.md) for the full rollout and verification checklist.
+The production hosts are `mahdev.lk`, `www.mahdev.lk`, `sws-events.mahdev.lk`, `studio-u1.mahdev.lk`, `it.mahdev.lk`, `mart.mahdev.lk`, and `travels.mahdev.lk`. Attach all of them to this **same project** under **Settings → Domains** and use Vercel's recommended DNS records. Set the production `VITE_*_SITE_URL` variables to those origins, add the custom hosts to Firebase Authentication's authorized domains, and redeploy after DNS and HTTPS verify. Each division host routes to its respective homepage while sharing this project's `/api` functions, database, storage, and admin portal. SWS links use clean public paths such as `/services` and `/rentals`; `/sws/...` is only an internal rewrite target. See [DOMAIN_CONFIGURATION.md](./DOMAIN_CONFIGURATION.md) for the rollout and verification checklist.
 
 ---
 
@@ -201,4 +206,4 @@ For detailed instant rollback instructions via the Vercel Dashboard or CLI, refe
 
 ## Changing the corporate or division host
 
-Add the hostname to this Vercel project, set `VITE_SITE_URL` to the new origin (no path, query or trailing route), and redeploy.
+Add each hostname to this Vercel project, set the corporate or corresponding division `VITE_*_SITE_URL` to the new origin (no path, query or trailing route), update Firebase Authentication's authorized domains, and redeploy.

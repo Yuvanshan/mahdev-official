@@ -27,7 +27,12 @@ This document outlines the environment configuration architecture for the **Mahd
 | `PORT` | Server | Standard | HTTP server port | `3000` |
 | `APP_URL` | Server | Standard | Canonical base URL | `https://mahdev.lk` |
 | `VITE_APP_URL` | Client | Public | Public origin URL for redirects | `https://mahdev.lk` |
-| `VITE_SITE_URL` | Client + Server | Public | Corporate site's public origin; drives the main site's canonical URLs and SEO metadata. Set to `https://mahdev.lk` after the domain is connected. | `https://mahdev-official.vercel.app` (default when unset) |
+| `VITE_SITE_URL` | Client + Server | Public | Corporate site's public origin; drives the main site's canonical URLs and SEO metadata. | `https://mahdev.lk` |
+| `VITE_SWS_SITE_URL` | Client + Server | Public | SWS Event Management canonical origin and cross-site sign-in target. | `https://sws-events.mahdev.lk` |
+| `VITE_U1_SITE_URL` | Client + Server | Public | U1 Studio canonical origin and cross-site sign-in target. | `https://studio-u1.mahdev.lk` |
+| `VITE_IT_SITE_URL` | Client + Server | Public | Mahdev IT Solutions canonical origin and cross-site sign-in target. | `https://it.mahdev.lk` |
+| `VITE_TRAVELS_SITE_URL` | Client + Server | Public | Mahdev Travels canonical origin and cross-site sign-in target. | `https://travels.mahdev.lk` |
+| `VITE_MART_SITE_URL` | Client + Server | Public | Mahdev Mart canonical origin and cross-site sign-in target. | `https://mart.mahdev.lk` |
 | `GEMINI_API_KEY` | Server | **Confidential** | Google Gemini key used for automatic English to Tamil/Sinhala translation (admin saves, `POST /api/translate`, backfill). Set it in Vercel (Production and Preview). Without it the site keeps showing English and admin saves are marked `translationsPending`. Never expose to the client. | Set in Vercel |
 | `TRANSLATE_DAILY_MISS_LIMIT` | Server | Standard | Optional. Most new (uncached) texts the public `/api/translate` endpoint may send to Gemini per UTC day. Cached texts do not count. Admin saves are not capped. | `2000` (default) |
 | `VITE_TRANSLATE_ENABLED` | Client + Server | Public | The one switch for translation. Set to `true` to let the browser call `/api/translate` and the server call Gemini. Unset (off) by default: no translate requests and no Gemini calls; cached translations still show. Needs a redeploy to change. | unset (off) |
@@ -49,7 +54,7 @@ This document outlines the environment configuration architecture for the **Mahd
 | `VITE_FIREBASE_FIRESTORE_DATABASE_ID` | Client | Public | Firestore database ID used by legacy maintenance scripts | Firebase Console value |
 | `FIREBASE_PROJECT_ID` | Server | Standard | Project ID used to validate customer ID tokens and admin customer actions | Same Firebase project as the client config |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Server | **Confidential** | Firebase service-account JSON used by Firebase Admin services and to sign short-lived cross-site SSO custom tokens; never expose with a `VITE_` prefix | Existing Firebase service account for the configured project |
-| `SSO_ALLOWED_ORIGINS` | Server | Standard | Optional comma-separated HTTPS origins to add to the cross-site sign-in allowlist when custom corporate or division domains are introduced | `https://mahdev.lk,https://sws-events.mahdev.lk,https://u1.mahdev.lk` |
+| `SSO_ALLOWED_ORIGINS` | Server | Standard | Optional comma-separated HTTPS origins to add to the cross-site sign-in allowlist when custom corporate or division domains are introduced | `https://mahdev.lk,https://sws-events.mahdev.lk,https://studio-u1.mahdev.lk,https://it.mahdev.lk,https://mart.mahdev.lk,https://travels.mahdev.lk` |
 | `FIREBASE_AUTH_DOMAIN` | Server | Standard | Firebase Auth host used by the same-origin auth proxy | Same domain as `VITE_FIREBASE_AUTH_DOMAIN` |
 | `FIREBASE_STORAGE_BUCKET` | Server | Standard | Firebase Admin SDK storage bucket | Same bucket as the client config |
 | `FIRESTORE_DATABASE_ID` | Maintenance scripts | Standard | Firestore database ID for legacy export/maintenance tooling | Same database configured in Firebase |

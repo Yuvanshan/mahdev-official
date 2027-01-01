@@ -304,7 +304,7 @@ class FirestoreServiceRepository {
     return {
       name: COMPANY_INFO.name,
       legalName: COMPANY_INFO.legalName,
-      registrationNumber: COMPANY_INFO.registrationNumber || 'PV-00289410',
+      registrationNumber: COMPANY_INFO.registrationNumber || 'PV 00383895',
       tagline: COMPANY_INFO.tagline,
       description: COMPANY_INFO.description,
       domain: COMPANY_INFO.domain,

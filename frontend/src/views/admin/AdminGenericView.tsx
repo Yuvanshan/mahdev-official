@@ -403,7 +403,7 @@ export const AdminGenericView: React.FC<AdminGenericViewProps> = ({
             <input
               type="text"
               readOnly
-              value="MAHDEV (PVT) LTD (PV 00284910)"
+              value="MAHDEV (PVT) LTD (PV 00383895)"
               className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono"
             />
           </div>

@@ -45,6 +45,12 @@ function mergeCompanySettings(
 ): FirestoreCompanySettings {
   const defaults = getDefaultCompanySettings();
   const merged = Object.assign({}, defaults, ...sources.filter(Boolean)) as FirestoreCompanySettings;
+  if (
+    !merged.registrationNumber ||
+    /^(PV[- ]?)?(00289410|00260901|00284910)$/i.test(merged.registrationNumber.trim())
+  ) {
+    merged.registrationNumber = 'PV 00383895';
+  }
   const socials = Object.assign(
     {},
     defaults.socials,
@@ -271,7 +277,7 @@ export function getDefaultCompanySettings(): FirestoreCompanySettings {
   return {
     name: COMPANY_INFO.name,
     legalName: COMPANY_INFO.legalName,
-    registrationNumber: COMPANY_INFO.registrationNumber || 'PV-00289410',
+    registrationNumber: COMPANY_INFO.registrationNumber || 'PV 00383895',
     tagline: COMPANY_INFO.tagline,
     description: COMPANY_INFO.description,
     domain: COMPANY_INFO.domain,
@@ -371,7 +377,7 @@ export function getDefaultSiteSettings(): FirestoreSiteSettings {
     taxRate: 0,
     vatTaxPercentage: 0,
     bookingDepositPercent: 30,
-    legalRegistrationNumber: COMPANY_INFO.registrationNumber || 'PV-00289410',
+    legalRegistrationNumber: COMPANY_INFO.registrationNumber || 'PV 00383895',
     enableStockAlertEmails: true,
     enableSmsAlerts: true,
     smsAlertsEnabled: true,

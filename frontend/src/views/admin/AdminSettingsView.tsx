@@ -2014,7 +2014,7 @@ export const AdminSettingsView: React.FC = () => {
                   setCompanyData({ ...companyData, registrationNumber: val });
                 }}
                 className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:bg-white focus:outline-none"
-                placeholder="PV-00289410"
+                placeholder="PV 00383895"
               />
             </div>
           </div>

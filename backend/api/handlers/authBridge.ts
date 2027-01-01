@@ -21,12 +21,12 @@ const SITE_ENV: Record<SiteId, string> = {
   mart: 'VITE_MART_SITE_URL',
 };
 const SITE_DEFAULTS: Record<SiteId, string> = {
-  mahdev: 'https://mahdev-official.vercel.app',
-  sws: 'https://sws-events.vercel.app',
-  u1: 'https://u1-studio.vercel.app',
-  it: 'https://mahdev-it.vercel.app',
-  travels: 'https://mahdev-travels.vercel.app',
-  mart: 'https://mahdev-mart.vercel.app',
+  mahdev: 'https://mahdev.lk',
+  sws: 'https://sws-events.mahdev.lk',
+  u1: 'https://studio-u1.mahdev.lk',
+  it: 'https://it.mahdev.lk',
+  travels: 'https://travels.mahdev.lk',
+  mart: 'https://mart.mahdev.lk',
 };
 const TICKET_LIFETIME_MS = 2 * 60_000;
 const AUTH_BRIDGE_PATH = '/auth/bridge';

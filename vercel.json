@@ -6,6 +6,83 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/:path*",
+      "destination": "https://mahdev.lk/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^www\\.mahdev\\.lk$"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://mahdev.lk/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^mahdev-official\\.vercel\\.app$"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://sws-events.mahdev.lk/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^sws-events\\.vercel\\.app$"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://studio-u1.mahdev.lk/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^u1-studio\\.vercel\\.app$"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://it.mahdev.lk/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^mahdev-it\\.vercel\\.app$"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://travels.mahdev.lk/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^mahdev-travels\\.vercel\\.app$"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://mart.mahdev.lk/:path*",
+      "permanent": true,
+      "has": [
+        {
+          "type": "host",
+          "value": "^mahdev-mart\\.vercel\\.app$"
+        }
+      ]
+    },
+    {
       "source": "/:icon(favicon.ico|favicon.png|favicon-48x48.png|apple-touch-icon.png)",
       "destination": "/assets/images/sws_favicon.png",
       "permanent": false,
@@ -18,7 +95,7 @@
     },
     {
       "source": "/:policy(cookie-policy|refund-policy|shipping-policy)",
-      "destination": "https://mahdev-official.vercel.app/:policy",
+      "destination": "https://mahdev.lk/:policy",
       "permanent": true,
       "has": [
         {
@@ -266,7 +343,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^u1[-a-z0-9]*\\.vercel\\.app$"
+          "value": "^(?:u1[-a-z0-9]*\\.vercel\\.app|studio-u1\\.mahdev\\.lk)$"
         }
       ],
       "destination": "/u1"
@@ -276,7 +353,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(mahdev-)?it[-a-z0-9]*\\.vercel\\.app$"
+          "value": "^(?:(?:mahdev-)?it[-a-z0-9]*\\.vercel\\.app|it\\.mahdev\\.lk)$"
         }
       ],
       "destination": "/it"
@@ -286,7 +363,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(mahdev-)?travels?[-a-z0-9]*\\.vercel\\.app$"
+          "value": "^(?:(?:mahdev-)?travels?[-a-z0-9]*\\.vercel\\.app|travels\\.mahdev\\.lk)$"
         }
       ],
       "destination": "/travels"
@@ -296,7 +373,7 @@
       "has": [
         {
           "type": "host",
-          "value": "^(mahdev-)?mart[-a-z0-9]*\\.vercel\\.app$"
+          "value": "^(?:(?:mahdev-)?mart[-a-z0-9]*\\.vercel\\.app|mart\\.mahdev\\.lk)$"
         }
       ],
       "destination": "/mart"
@@ -470,6 +547,83 @@
   ],
   "routes": [
     {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^www\\.mahdev\\.lk$"
+        }
+      ],
+      "dest": "https://mahdev.lk/$1",
+      "status": 308
+    },
+    {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^mahdev-official\\.vercel\\.app$"
+        }
+      ],
+      "dest": "https://mahdev.lk/$1",
+      "status": 308
+    },
+    {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^sws-events\\.vercel\\.app$"
+        }
+      ],
+      "dest": "https://sws-events.mahdev.lk/$1",
+      "status": 308
+    },
+    {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^u1-studio\\.vercel\\.app$"
+        }
+      ],
+      "dest": "https://studio-u1.mahdev.lk/$1",
+      "status": 308
+    },
+    {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^mahdev-it\\.vercel\\.app$"
+        }
+      ],
+      "dest": "https://it.mahdev.lk/$1",
+      "status": 308
+    },
+    {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^mahdev-travels\\.vercel\\.app$"
+        }
+      ],
+      "dest": "https://travels.mahdev.lk/$1",
+      "status": 308
+    },
+    {
+      "src": "^/(.*)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^mahdev-mart\\.vercel\\.app$"
+        }
+      ],
+      "dest": "https://mart.mahdev.lk/$1",
+      "status": 308
+    },
+    {
       "src": "^/$",
       "has": [
         {
@@ -487,6 +641,56 @@
         "X-Permitted-Cross-Domain-Policies": "none",
         "Content-Security-Policy": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https:; script-src 'self' https://apis.google.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.googletagmanager.com https://va.vercel-scripts.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.firebasestorage.app https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://www.facebook.com https://connect.facebook.net; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://*.google.com https://*.youtube.com https://*.youtube-nocookie.com https://player.vimeo.com https://www.recaptcha.net https://www.openstreetmap.org; worker-src 'self' blob:; upgrade-insecure-requests"
       }
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:u1[-a-z0-9]*\\.vercel\\.app|studio-u1\\.mahdev\\.lk)$"
+        }
+      ],
+      "dest": "/u1/index.html"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:mahdev-it[-a-z0-9]*\\.vercel\\.app|it\\.mahdev\\.lk)$"
+        }
+      ],
+      "dest": "/it/index.html"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:mahdev-travels?[-a-z0-9]*\\.vercel\\.app|travels\\.mahdev\\.lk)$"
+        }
+      ],
+      "dest": "/travels/index.html"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:mahdev-mart[-a-z0-9]*\\.vercel\\.app|mart\\.mahdev\\.lk)$"
+        }
+      ],
+      "dest": "/mart/index.html"
+    },
+    {
+      "src": "^/(divisions|sws|u1|it|travels|mart|services|blog|catalog|book|about|portfolio|milestones|testimonials|careers|clients|contact|faq|promotions|privacy-policy|terms-and-conditions|refund-policy|shipping-policy|cookie-policy)$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:studio-u1\\.mahdev\\.lk|it\\.mahdev\\.lk|travels\\.mahdev\\.lk|mart\\.mahdev\\.lk)$"
+        }
+      ],
+      "dest": "/api/page-shell?route=/$1"
     },
     {
       "src": "^/(services|blog|reviews|faq|rentals|about|contact|privacy-policy|terms-and-conditions)$",

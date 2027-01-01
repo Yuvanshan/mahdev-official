@@ -29,13 +29,13 @@ export const DIVISION_SITE_BRANDING: Record<DivisionSiteId, DivisionSiteIdentity
   sws: {
     id: 'sws', name: 'SWS Event Management', shortName: 'SWS Events', legalName: 'SWS Event Management — A division of MAHDEV (Pvt) Ltd.',
     logoPath: '/assets/images/sws_logo.jpeg', faviconPath: '/assets/images/sws_favicon.png',
-    domain: configuredOrigin('VITE_SWS_SITE_URL', 'https://sws-events.vercel.app'),
+    domain: configuredOrigin('VITE_SWS_SITE_URL', 'https://sws-events.mahdev.lk'),
     description: 'Event planning, wedding decor, stage design and event production in Sri Lanka.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
   u1: {
     id: 'u1', name: 'U1 Studio', shortName: 'U1 Studio', legalName: 'U1 Studio by Mahdev Pvt Ltd',
     logoPath: '/assets/images/u1_logo.jpeg', faviconPath: '/assets/images/u1_logo.jpeg',
-    domain: configuredOrigin('VITE_U1_SITE_URL', 'https://u1.mahdev.lk'),
+    domain: configuredOrigin('VITE_U1_SITE_URL', 'https://studio-u1.mahdev.lk'),
     description: 'Wedding photography, cinema and studio portraits in Sri Lanka.', privacyPath: '/privacy-policy', termsPath: '/terms-and-conditions',
   },
   it: {
