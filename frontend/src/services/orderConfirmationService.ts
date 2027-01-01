@@ -1,5 +1,5 @@
 /**
- * Design order confirmation links (see backend/api/handlers/orderConfirmations.ts).
+ * Design and CRM booking confirmation links (see backend/api/handlers/orderConfirmations.ts).
  *
  * Admin calls use the admin session cookie; the customer's confirm call sends
  * their Firebase token so the order is created on their own account.
@@ -17,12 +17,15 @@ export interface ConfirmationItem {
 export type ConfirmationStatus = 'pending' | 'confirmed' | 'cancelled' | 'expired';
 
 export interface ConfirmationInput {
+  confirmationType?: 'design' | 'crm_booking';
+  bookingType?: 'event' | 'photography' | 'travel' | 'it_service' | 'other';
   title: string;
   divisionId: string;
   divisionName: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
+  customerCompany?: string;
   designImages: string[];
   items: ConfirmationItem[];
   eventDate: string;
@@ -58,11 +61,13 @@ export interface OrderConfirmation extends ConfirmationInput {
 export interface PublicConfirmation {
   reference: string;
   status: ConfirmationStatus;
+  confirmationType?: 'design' | 'crm_booking';
   title: string;
   divisionName: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
+  customerCompany?: string;
   designImages: string[];
   items: ConfirmationItem[];
   eventDate: string;

@@ -7,6 +7,8 @@ import { SWS_BUSINESS, SWS_PROFILE_SERVICES, SWS_SERVICE_AREA_SUMMARY, SWS_SERVI
 import { FaqSection } from '../common/FaqSection';
 import { usePageFaqs } from '../../hooks/usePageFaqs';
 import { SWSContactForm } from './SWSContactForm';
+import { SWS_LANDING_PAGES } from '../../data/swsLandingPages';
+import { getDivisionSiteUrl } from '../../config/divisionSites';
 
 /**
  * Local search section for /sws: keyword service headings, the exact business
@@ -17,6 +19,7 @@ import { SWSContactForm } from './SWSContactForm';
 export const SWSLocalSection: React.FC = () => {
   const faqs = usePageFaqs('sws');
   const [mapOffice, setMapOffice] = useState<'trincomalee' | 'colombo'>('trincomalee');
+  const [mapEnabled, setMapEnabled] = useState(false);
   const serviceIcons = [Heart, Cake, Baby, Sparkles, PartyPopper, Baby, Building2, Flower2];
   const office = SWS_BUSINESS[mapOffice];
   const { latitude, longitude } = office;
@@ -62,6 +65,18 @@ export const SWSLocalSection: React.FC = () => {
               );
             })}
           </div>
+          <nav className="mt-8" aria-label="SWS event service pages">
+            <h3 className="text-lg font-semibold text-slate-900">Explore event services</h3>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              {SWS_LANDING_PAGES.map((page) => (
+                <li key={page.slug}>
+                  <a className="text-blue-700 underline underline-offset-2" href={getDivisionSiteUrl('sws', page.slug)}>
+                    {page.heading}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </ScrollReveal>
       </SectionContainer>
 
@@ -125,13 +140,32 @@ export const SWSLocalSection: React.FC = () => {
               ))}
             </div>
             <div className="sws-map-frame overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <iframe
-                title={`SWS Event Management, ${office.locality} office on OpenStreetMap`}
-                src={mapEmbedUrl.toString()}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="w-full border-0"
-              />
+              {mapEnabled ? (
+                <iframe
+                  title={`SWS Event Management, ${office.locality} office on OpenStreetMap`}
+                  src={mapEmbedUrl.toString()}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="w-full border-0"
+                />
+              ) : (
+                <div className="flex min-h-[28rem] flex-col items-center justify-center gap-4 p-6 text-center">
+                  <p className="max-w-md text-sm text-slate-700">
+                    The optional OpenStreetMap embed is an external service. If you load it, the provider may receive your IP address and browser or device information, and may process them outside Sri Lanka.
+                  </p>
+                  <a
+                    className="text-sm text-blue-700 underline"
+                    href="https://osmfoundation.org/wiki/Privacy_Policy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    OpenStreetMap privacy information
+                  </a>
+                  <button type="button" className="sws-map-link min-h-11 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold hover:bg-slate-50" onClick={() => setMapEnabled(true)}>
+                    Allow and load map
+                  </button>
+                </div>
+              )}
             </div>
             <a
               href={office.mapsUrl}

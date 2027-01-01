@@ -24,6 +24,10 @@ import {
   UserCheck,
   TrendingUp,
   Trash2,
+  Copy,
+  Plus,
+  MessageCircle,
+  Loader2,
 } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { orderService } from '../../services/orderService';
@@ -36,6 +40,56 @@ import { AdminToast, ToastMessage } from '../../components/admin/AdminToast';
 import { AdminModal } from '../../components/admin/AdminModal';
 import { AdminConfirmDialog } from '../../components/admin/AdminConfirmDialog';
 import { formatCurrency } from '../../utils/currency';
+import { DIVISIONS } from '../../config/divisions';
+import {
+  createConfirmation,
+  logWhatsAppShare,
+  sendConfirmationLink,
+  type OrderConfirmation,
+} from '../../services/orderConfirmationService';
+
+type CrmDivisionId = Booking['divisionId'];
+type CrmBookingType = 'event' | 'photography' | 'travel' | 'it_service' | 'other';
+const CRM_DIVISIONS: Record<CrmDivisionId, string> = {
+  sws: DIVISIONS.sws.name,
+  u1: DIVISIONS.u1.name,
+  travels: DIVISIONS.travels.name,
+  it: DIVISIONS.it.name,
+  consulting: 'Mahdev Consulting',
+  other: 'Other',
+};
+
+interface CrmBookingForm {
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  customerCompany: string;
+  title: string;
+  divisionId: CrmDivisionId;
+  bookingType: CrmBookingType;
+  eventDate: string;
+  eventTime: string;
+  venue: string;
+  notes: string;
+  price: string;
+  advanceAmount: string;
+}
+
+const emptyCrmBookingForm = (customer?: CustomerUser): CrmBookingForm => ({
+  customerName: customer?.fullName || '',
+  customerEmail: customer?.email || '',
+  customerPhone: customer?.phone || '',
+  customerCompany: customer?.company || '',
+  title: '',
+  divisionId: 'sws',
+  bookingType: 'event',
+  eventDate: '',
+  eventTime: '',
+  venue: '',
+  notes: '',
+  price: '',
+  advanceAmount: '0',
+});
 
 /** Date text for the customer details card; returns the raw text when it is not a valid date. */
 const formatDetailDate = (value?: string) => {
@@ -60,6 +114,12 @@ export const AdminCustomersView: React.FC = () => {
   // CRM Note state
   const [newCrmNote, setNewCrmNote] = useState('');
   const [crmNotes, setCrmNotes] = useState<Record<string, { id: string; author: string; text: string; date: string }[]>>({});
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+  const [bookingForm, setBookingForm] = useState<CrmBookingForm>(() => emptyCrmBookingForm());
+  const [bookingFormError, setBookingFormError] = useState('');
+  const [createdConfirmation, setCreatedConfirmation] = useState<OrderConfirmation | null>(null);
+  const [isCreatingBooking, setIsCreatingBooking] = useState(false);
+  const [isSendingBookingLink, setIsSendingBookingLink] = useState(false);
 
   const addToast = (type: ToastMessage['type'], title: string, message: string) => {
     const id = Date.now().toString();
@@ -124,14 +184,107 @@ export const AdminCustomersView: React.FC = () => {
       text: newCrmNote.trim(),
       date: new Date().toISOString(),
     };
-
     setCrmNotes((prev) => ({
       ...prev,
       [selectedCustomer.id]: [noteObj, ...(prev[selectedCustomer.id] || [])],
     }));
-
     addToast('success', 'CRM Note Logged', `Note recorded for ${selectedCustomer.fullName}.`);
     setNewCrmNote('');
+  };
+
+  const openBookingModal = (customer?: CustomerUser) => {
+    if (customer) setSelectedCustomer(null);
+    setBookingForm(emptyCrmBookingForm(customer));
+    setBookingFormError('');
+    setCreatedConfirmation(null);
+    setIsBookingModalOpen(true);
+  };
+
+  const handleCreateCrmBooking = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBookingFormError('');
+    const total = Number(bookingForm.price);
+    const advance = Number(bookingForm.advanceAmount);
+    if (!Number.isFinite(total) || total < 0 || !Number.isFinite(advance) || advance < 0 || advance > total) {
+      setBookingFormError('Enter a valid booking total and an advance no greater than the total.');
+      return;
+    }
+    setIsCreatingBooking(true);
+    try {
+      const confirmation = await createConfirmation({
+          confirmationType: 'crm_booking',
+          bookingType: bookingForm.bookingType,
+          title: bookingForm.title.trim(),
+          divisionId: bookingForm.divisionId,
+          divisionName: CRM_DIVISIONS[bookingForm.divisionId],
+          customerName: bookingForm.customerName.trim(),
+          customerEmail: bookingForm.customerEmail.trim().toLowerCase(),
+          customerPhone: bookingForm.customerPhone.trim(),
+          customerCompany: bookingForm.customerCompany.trim(),
+          designImages: [],
+          items: [{
+            name: bookingForm.title.trim(),
+            description: bookingForm.notes.trim(),
+            quantity: 1,
+            unitPrice: total,
+          }],
+          eventDate: bookingForm.eventDate,
+          eventTime: bookingForm.eventTime.trim(),
+          venue: bookingForm.venue.trim(),
+          notes: bookingForm.notes.trim(),
+          discount: 0,
+          deliveryFee: 0,
+          advanceAmount: advance,
+          expiresInDays: 14,
+        });
+      setCreatedConfirmation(confirmation);
+      addToast('success', 'Booking Link Created', 'The booking will be added to the customer account after they confirm.');
+    } catch (error) {
+      setBookingFormError(error instanceof Error ? error.message : 'The booking link could not be created.');
+    } finally {
+      setIsCreatingBooking(false);
+    }
+  };
+
+  const copyBookingLink = async () => {
+    if (!createdConfirmation) return;
+    try {
+      await navigator.clipboard.writeText(createdConfirmation.shareUrl);
+      addToast('success', 'Link Copied', 'The booking confirmation link is ready to share.');
+    } catch (error) {
+      console.error('[AdminCustomers] Could not copy booking link:', error);
+      addToast('error', 'Copy Failed', 'The link could not be copied. Select and copy it from the field.');
+    }
+  };
+
+  const emailBookingLink = async () => {
+    if (!createdConfirmation) return;
+    setIsSendingBookingLink(true);
+    try {
+      const result = await sendConfirmationLink(createdConfirmation.id);
+      if (result.email?.delivered) {
+        addToast('success', 'Booking Link Emailed', `Confirmation link sent to ${createdConfirmation.customerEmail}.`);
+      } else {
+        addToast('warning', 'Email Not Sent', result.email?.notice || 'The confirmation email could not be delivered. Copy the link to share it manually.');
+      }
+    } catch (error) {
+      addToast('error', 'Email Failed', error instanceof Error ? error.message : 'The confirmation email could not be sent.');
+    } finally {
+      setIsSendingBookingLink(false);
+    }
+  };
+
+  const shareBookingLinkOnWhatsApp = async () => {
+    if (!createdConfirmation) return;
+    const message = `Hello ${createdConfirmation.customerName.split(' ')[0]}, please review and confirm your ${createdConfirmation.title} booking here: ${createdConfirmation.shareUrl}`;
+    const phone = createdConfirmation.customerPhone.replace(/[^\d]/g, '');
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    try {
+      await logWhatsAppShare(createdConfirmation.id, 'link');
+    } catch (error) {
+      console.error('[AdminCustomers] Could not record WhatsApp booking share:', error);
+      addToast('warning', 'Share Not Recorded', 'WhatsApp opened, but the share could not be added to the booking history.');
+    }
   };
 
   const filteredCustomers = customers.filter((c) => {
@@ -176,6 +329,10 @@ export const AdminCustomersView: React.FC = () => {
             Holistic client accounts, corporate tier memberships, unified order histories, reservation logs, and lifetime value analytics.
           </p>
         </div>
+        <Button variant="primary" onClick={() => openBookingModal()} className="shrink-0">
+          <Plus className="w-4 h-4 mr-1.5" />
+          Add customer & assign booking
+        </Button>
       </div>
 
       {/* Search Bar */}
@@ -315,6 +472,126 @@ export const AdminCustomersView: React.FC = () => {
         onConfirm={() => void handleDeleteCustomer()}
         onCancel={() => setCustomerToDelete(null)}
       />
+
+      <AdminModal
+        isOpen={isBookingModalOpen}
+        onClose={() => setIsBookingModalOpen(false)}
+        title={createdConfirmation ? 'Share booking confirmation' : 'Add customer & assign booking'}
+        subtitle="The customer creates or signs into their account when they confirm."
+        maxWidth="2xl"
+      >
+        {createdConfirmation ? (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+              Booking link created. The booking will be added to the customer account after they confirm.
+            </div>
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-slate-700">Confirmation link</span>
+              <input
+                readOnly
+                value={createdConfirmation.shareUrl}
+                onFocus={(event) => event.currentTarget.select()}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+              />
+            </label>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <Button variant="outline" onClick={() => void copyBookingLink()}>
+                <Copy className="mr-1.5 h-4 w-4" /> Copy link
+              </Button>
+              <Button variant="outline" disabled={isSendingBookingLink} onClick={() => void emailBookingLink()}>
+                {isSendingBookingLink ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Mail className="mr-1.5 h-4 w-4" />}
+                Email customer
+              </Button>
+              <Button variant="outline" onClick={() => void shareBookingLinkOnWhatsApp()}>
+                <MessageCircle className="mr-1.5 h-4 w-4" /> WhatsApp
+              </Button>
+            </div>
+            <p className="text-xs text-slate-500">
+              This link expires in 14 days. New customers will set a password, provide their NIC and address, and accept the terms before confirming.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={(event) => void handleCreateCrmBooking(event)} className="space-y-5">
+            <p className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900">
+              Enter the customer and booking details. The booking is created in their account only after they confirm the secure link.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="space-y-1.5">
+                <span className="text-xs font-semibold text-slate-700">Customer name *</span>
+                <input required maxLength={100} value={bookingForm.customerName} onChange={(event) => setBookingForm({ ...bookingForm, customerName: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              </label>
+              <label className="space-y-1.5">
+                <span className="text-xs font-semibold text-slate-700">Email *</span>
+                <input required type="email" maxLength={254} value={bookingForm.customerEmail} onChange={(event) => setBookingForm({ ...bookingForm, customerEmail: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              </label>
+              <label className="space-y-1.5">
+                <span className="text-xs font-semibold text-slate-700">Phone (include country code) *</span>
+                <input required type="tel" maxLength={32} placeholder="+94 77 123 4567" value={bookingForm.customerPhone} onChange={(event) => setBookingForm({ ...bookingForm, customerPhone: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              </label>
+              <label className="space-y-1.5">
+                <span className="text-xs font-semibold text-slate-700">Company (optional)</span>
+                <input maxLength={160} value={bookingForm.customerCompany} onChange={(event) => setBookingForm({ ...bookingForm, customerCompany: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              </label>
+            </div>
+            <div className="border-t border-slate-100 pt-4">
+              <h4 className="mb-3 text-sm font-bold text-slate-900">Booking details</h4>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="space-y-1.5 sm:col-span-2">
+                  <span className="text-xs font-semibold text-slate-700">Booking title / service *</span>
+                  <input required maxLength={140} value={bookingForm.title} onChange={(event) => setBookingForm({ ...bookingForm, title: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="text-xs font-semibold text-slate-700">Division</span>
+                  <select value={bookingForm.divisionId} onChange={(event) => setBookingForm({ ...bookingForm, divisionId: event.target.value as CrmDivisionId })} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                    {Object.entries(CRM_DIVISIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                  </select>
+                </label>
+                <label className="space-y-1.5">
+                  <span className="text-xs font-semibold text-slate-700">Booking type</span>
+                  <select value={bookingForm.bookingType} onChange={(event) => setBookingForm({ ...bookingForm, bookingType: event.target.value as CrmBookingType })} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                    <option value="event">Event</option>
+                    <option value="photography">Photography</option>
+                    <option value="travel">Travel</option>
+                    <option value="it_service">IT service</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                <label className="space-y-1.5">
+                  <span className="text-xs font-semibold text-slate-700">Date</span>
+                  <input type="date" value={bookingForm.eventDate} onChange={(event) => setBookingForm({ ...bookingForm, eventDate: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="text-xs font-semibold text-slate-700">Time</span>
+                  <input maxLength={60} value={bookingForm.eventTime} onChange={(event) => setBookingForm({ ...bookingForm, eventTime: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1.5 sm:col-span-2">
+                  <span className="text-xs font-semibold text-slate-700">Venue / location</span>
+                  <input maxLength={300} value={bookingForm.venue} onChange={(event) => setBookingForm({ ...bookingForm, venue: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="text-xs font-semibold text-slate-700">Total (LKR) *</span>
+                  <input required type="number" min="0" step="0.01" value={bookingForm.price} onChange={(event) => setBookingForm({ ...bookingForm, price: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="text-xs font-semibold text-slate-700">Advance (LKR)</span>
+                  <input required type="number" min="0" step="0.01" value={bookingForm.advanceAmount} onChange={(event) => setBookingForm({ ...bookingForm, advanceAmount: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+                <label className="space-y-1.5 sm:col-span-2">
+                  <span className="text-xs font-semibold text-slate-700">Booking notes</span>
+                  <textarea rows={3} maxLength={2000} value={bookingForm.notes} onChange={(event) => setBookingForm({ ...bookingForm, notes: event.target.value })} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+                </label>
+              </div>
+            </div>
+            {bookingFormError && <p role="alert" className="text-sm text-rose-700">{bookingFormError}</p>}
+            <div className="flex justify-end">
+              <Button type="submit" disabled={isCreatingBooking}>
+                {isCreatingBooking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+                Create booking link
+              </Button>
+            </div>
+          </form>
+        )}
+      </AdminModal>
 
       {/* Comprehensive Customer Dossier Modal */}
       {selectedCustomer && (
@@ -529,6 +806,11 @@ export const AdminCustomersView: React.FC = () => {
             {/* TAB 3: Bookings */}
             {activeTab === 'bookings' && (
               <div className="space-y-3">
+                <div className="flex justify-end">
+                  <Button variant="outline" size="sm" onClick={() => openBookingModal(selectedCustomer)}>
+                    <Plus className="mr-1.5 h-3.5 w-3.5" /> Assign booking
+                  </Button>
+                </div>
                 {customerBookings.length === 0 ? (
                   <p className="text-center py-8 text-slate-400">No service reservations recorded.</p>
                 ) : (

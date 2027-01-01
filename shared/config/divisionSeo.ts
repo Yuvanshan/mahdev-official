@@ -16,9 +16,9 @@ export interface DivisionSeo {
 export const DIVISION_SEO = {
   sws: {
     name: 'SWS Event Management',
-    title: 'SWS Event Management | Wedding & Event Decoration Sri Lanka',
+    title: 'SWS Event Management | Event Planner & Wedding Decor Sri Lanka',
     description:
-      'SWS Event Management decorates weddings, birthdays and cradle ceremonies in Trincomalee, Nilaveli, Colombo and across Sri Lanka. Call 075 092 8078.',
+      'Wedding, birthday, cradle, puberty and surprise-party decoration by SWS Event Management in Trincomalee, Colombo and Sri Lanka. Event planning: 075 092 8078.',
   },
   u1: {
     name: 'U1 Studio',

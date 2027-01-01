@@ -62,6 +62,28 @@ export const SWS_LANDING_PAGES: readonly SwsLandingPage[] = [
     ],
   },
   {
+    slug: 'surprise-party-decoration',
+    title: 'Surprise Party Decoration in Trincomalee & Colombo | SWS',
+    description: 'Surprise-party decoration in Trincomalee and Colombo with themed backdrops, balloons and venue styling by SWS Event Management.',
+    heading: 'Surprise Party Decoration in Trincomalee & Colombo',
+    paragraphs: [
+      'SWS Event Management decorates surprise parties in Trincomalee and Colombo, from birthday surprises and milestone celebrations to intimate gatherings. We can style a venue with a themed backdrop, balloons, a cake table and matching details.',
+      'Tell us the date, venue, theme and the kind of surprise you are planning. We will discuss the setup and timing with you so the decorations are ready for your guests.',
+      `Contact SWS to check availability and discuss a quotation. ${QUOTE}`,
+    ],
+  },
+  {
+    slug: 'event-planning-trincomalee-colombo',
+    title: 'Event Planning in Trincomalee & Colombo | SWS Events',
+    description: 'Event planning and decoration for weddings, birthdays and corporate events in Trincomalee and Colombo by SWS Event Management.',
+    heading: 'Event Planning in Trincomalee & Colombo',
+    paragraphs: [
+      'SWS Event Management helps plan event decoration and setup in Trincomalee and Colombo. Share your occasion, date, venue, preferred style and requirements so the team can discuss a suitable plan and quotation.',
+      'SWS works on weddings, birthdays, family ceremonies, surprise parties and corporate functions. Decoration, stage styling, venue setup and available rentals can be discussed together for your event.',
+      `Send SWS your event details to check availability. ${QUOTE}`,
+    ],
+  },
+  {
     slug: 'engagement-decoration',
     title: 'Engagement Decoration in Sri Lanka | SWS Event Management',
     description: 'Engagement stage and venue decoration with floral backdrops and styling by SWS Event Management in Trincomalee and Colombo.',

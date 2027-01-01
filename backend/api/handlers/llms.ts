@@ -9,8 +9,8 @@ function swsLlms(origin: string): string {
   const pages = [
     ['Home', '/'],
     ['Services', '/services'],
-    ['Projects', '/projects'],
-    ['Gallery', '/gallery'],
+    ['Gallery and project examples', '/gallery'],
+    ['Blog', '/blog'],
     ['Reviews', '/reviews'],
     ['About SWS', '/about'],
     ['FAQ', '/faq'],

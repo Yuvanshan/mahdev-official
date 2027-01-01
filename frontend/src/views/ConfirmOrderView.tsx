@@ -124,7 +124,7 @@ function useAvailability(token: string, field: 'email' | 'nic', value: string, e
 }
 
 export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNavigate }) => {
-  const { user, isAuthenticated, isLoading: authLoading, register } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading, register, logout } = useAuth();
   const [confirmation, setConfirmation] = useState<PublicConfirmation | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeImage, setActiveImage] = useState(0);
@@ -185,6 +185,7 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
   }, [token]);
 
   const isPending = confirmation?.status === 'pending';
+  const isCrmBooking = confirmation?.confirmationType === 'crm_booking';
   const nicValid = Boolean(parseNic(form.nic));
   const emailValid = EMAIL_PATTERN.test(form.email.trim());
   // Live checks only matter for new customers on an open link.
@@ -201,6 +202,12 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
     if (!user) return [];
     return [!user.phone && 'contact number', !user.nic && 'NIC'].filter(Boolean) as string[];
   }, [user]);
+  const signedInWrongEmail = Boolean(
+    isCrmBooking &&
+    user?.email &&
+    confirmation?.customerEmail &&
+    user.email.toLowerCase() !== confirmation.customerEmail.toLowerCase()
+  );
 
   /** Attaches the chosen slip to the booking; a failure is shown with a retry, the booking stays confirmed. */
   const sendSlip = async (bookingId: string) => {
@@ -319,10 +326,11 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
         nic: form.nic,
         phone: form.phone,
         email: form.email,
+        company: confirmation.customerCompany || '',
         password: form.password,
         confirmPassword: form.confirmPassword,
         agreeToTerms: form.agreeToTerms,
-        accountType: 'individual',
+        accountType: confirmation.customerCompany ? 'corporate' : 'individual',
       });
       if (!registered.success) {
         const message = registered.error || 'Could not create your account. Please try again.';
@@ -331,11 +339,11 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
         else setErrorMessage(message);
         return;
       }
-      // 2. Confirm the order on the new account.
+      // 2. Confirm the booking on the new account.
       await finish();
     } catch (error) {
       // The account exists now; the signed-in panel lets them retry the confirmation.
-      setErrorMessage(error instanceof Error ? `Your account was created, but the order could not be confirmed: ${error.message}` : 'Please try confirming again.');
+      setErrorMessage(error instanceof Error ? `Your account was created, but the confirmation could not be completed: ${error.message}` : 'Please try confirming again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -358,7 +366,7 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
     try {
       await finish();
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Could not confirm your order. Please try again.');
+      setErrorMessage(error instanceof Error ? error.message : `Could not confirm your ${isCrmBooking ? 'booking' : 'order'}. Please try again.`);
     } finally {
       setIsSubmitting(false);
     }
@@ -371,7 +379,9 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
   };
 
   const takenError = (state: CheckState, label: string) =>
-    state === 'taken' ? `This ${label} is already registered. Please sign in to confirm your order.` : state === 'invalid' ? `This ${label} is not valid.` : null;
+    state === 'taken'
+      ? `This ${label} is already registered. Please sign in to confirm your ${isCrmBooking ? 'booking' : 'order'}.`
+      : state === 'invalid' ? `This ${label} is not valid.` : null;
 
   if (loadError) {
     return (
@@ -396,6 +406,7 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
   }
 
   const images = confirmation.designImages || [];
+  const pageTitle = isCrmBooking ? 'Confirm Your Booking' : 'Confirm Your Order';
   const visibleConfirmation = appliedPromo
     ? {
         ...confirmation,
@@ -407,9 +418,14 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
 
   return (
     <div className="bg-slate-50 min-h-screen py-10 sm:py-14">
-      <SEOHead title="Confirm Your Order" description="Review your design and confirm your Mahdev order." canonicalUrl={`${CANONICAL_SITE_ORIGIN}/confirm-order`} noIndex />
+      <SEOHead
+        title={pageTitle}
+        description={isCrmBooking ? 'Review and confirm your Mahdev booking.' : 'Review your design and confirm your Mahdev order.'}
+        canonicalUrl={`${CANONICAL_SITE_ORIGIN}/confirm-order`}
+        noIndex
+      />
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Design & decoration details */}
+        {/* Design or booking details */}
         <section className="lg:col-span-7 space-y-5">
           <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4">
             <div>
@@ -467,7 +483,7 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
           <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
             <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-purple-600" />
-              <h2 className="font-display text-sm font-bold text-slate-900">Decoration details</h2>
+              <h2 className="font-display text-sm font-bold text-slate-900">{isCrmBooking ? 'Booking details' : 'Decoration details'}</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -615,13 +631,26 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
             ) : isAuthenticated && user ? (
               <form onSubmit={handleSignedIn} noValidate className="space-y-4">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-slate-900">Confirm your order</h2>
+                  <h2 className="font-display text-lg font-bold text-slate-900">{isCrmBooking ? 'Confirm your booking' : 'Confirm your order'}</h2>
                   <p className="text-xs text-slate-500 mt-1">
                     Signed in as <strong>{user.fullName}</strong> ({user.email}).
                   </p>
                 </div>
                 <AuthAlert tone="error" message={errorMessage} />
-                {signedInMissing.length > 0 ? (
+                {signedInWrongEmail ? (
+                  <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                    <p className="text-sm text-amber-900">
+                      This booking link was sent to <strong>{confirmation.customerEmail}</strong>. Sign in with that email to confirm.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void logout().then(() => onNavigate(loginPath))}
+                      className="w-full rounded-xl bg-[#861F31] py-3 text-sm font-semibold text-white hover:bg-blue-700"
+                    >
+                      Sign out and sign in with the booking email
+                    </button>
+                  </div>
+                ) : signedInMissing.length > 0 ? (
                   <div className="space-y-3">
                     <p className="text-sm text-slate-600">Please add your {signedInMissing.join(' and ')} to your account before confirming.</p>
                     <button
@@ -634,18 +663,20 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
                   </div>
                 ) : (
                   <>
-                    <PromoCodeEntry
-                      code={promoCode}
-                      onCodeChange={(value) => {
-                        setPromoCode(value);
-                        setPromoError(null);
-                      }}
-                      promo={appliedPromo}
-                      checking={isCheckingPromo}
-                      error={promoError}
-                      onApply={() => void applyPromo()}
-                      onRemove={removePromo}
-                    />
+                    {!isCrmBooking && (
+                      <PromoCodeEntry
+                        code={promoCode}
+                        onCodeChange={(value) => {
+                          setPromoCode(value);
+                          setPromoError(null);
+                        }}
+                        promo={appliedPromo}
+                        checking={isCheckingPromo}
+                        error={promoError}
+                        onApply={() => void applyPromo()}
+                        onRemove={removePromo}
+                      />
+                    )}
                     <ExtraFields form={form} update={update} />
                     <OptionalSlipSection
                       confirmation={visibleConfirmation}
@@ -658,9 +689,14 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
                       }}
                       amountError={fieldErrors.slipAmount}
                     />
-                    <TermsCheckbox checked={form.agreeToTerms} onChange={(checked) => update('agreeToTerms', checked)} error={fieldErrors.agreeToTerms} />
+                    <TermsCheckbox
+                      checked={form.agreeToTerms}
+                      onChange={(checked) => update('agreeToTerms', checked)}
+                      error={fieldErrors.agreeToTerms}
+                      confirmationType={isCrmBooking ? 'booking' : 'design'}
+                    />
                     <AuthSubmit busy={isSubmitting} busyLabel="Confirming…" className="confirm-order-primary">
-                      <ShieldCheck className="h-4 w-4" /> Confirm my order
+                    <ShieldCheck className="h-4 w-4" /> {isCrmBooking ? 'Confirm my booking' : 'Confirm my order'}
                     </AuthSubmit>
                   </>
                 )}
@@ -668,9 +704,9 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
             ) : (
               <form onSubmit={handleNewCustomer} noValidate className="space-y-4">
                 <div>
-                  <h2 className="font-display text-lg font-bold text-slate-900">Your details</h2>
+                  <h2 className="font-display text-lg font-bold text-slate-900">{isCrmBooking ? 'Create your account & confirm' : 'Your details'}</h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    We will create your Mahdev account so you can follow your order and download your invoice.
+                    We will create your Mahdev account so you can follow your {isCrmBooking ? 'booking' : 'order'} and download your invoice.
                   </p>
                 </div>
                 <button
@@ -681,18 +717,20 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
                   <LogIn className="w-4 h-4" /> I already have an account
                 </button>
                 <AuthAlert tone="error" message={errorMessage} />
-                <PromoCodeEntry
-                  code={promoCode}
-                  onCodeChange={(value) => {
-                    setPromoCode(value);
-                    setPromoError(null);
-                  }}
-                  promo={appliedPromo}
-                  checking={isCheckingPromo}
-                  error={promoError}
-                  onApply={() => void applyPromo()}
-                  onRemove={removePromo}
-                />
+                {!isCrmBooking && (
+                  <PromoCodeEntry
+                    code={promoCode}
+                    onCodeChange={(value) => {
+                      setPromoCode(value);
+                      setPromoError(null);
+                    }}
+                    promo={appliedPromo}
+                    checking={isCheckingPromo}
+                    error={promoError}
+                    onApply={() => void applyPromo()}
+                    onRemove={removePromo}
+                  />
+                )}
                 <AuthField
                   label="Full name"
                   autoComplete="name"
@@ -735,7 +773,8 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
                   value={form.email}
                   onChange={(e) => update('email', e.target.value)}
                   error={fieldErrors.email || takenError(emailCheck, 'email')}
-                  hint={checkHint(emailCheck, 'Email')}
+                  readOnly={isCrmBooking}
+                  hint={isCrmBooking ? 'Use the email address this booking was sent to.' : checkHint(emailCheck, 'Email')}
                 />
                 {(emailCheck === 'taken' || nicCheck === 'taken') && (
                   <button
@@ -775,9 +814,14 @@ export const ConfirmOrderView: React.FC<ConfirmOrderViewProps> = ({ token, onNav
                   }}
                   amountError={fieldErrors.slipAmount}
                 />
-                <TermsCheckbox checked={form.agreeToTerms} onChange={(checked) => update('agreeToTerms', checked)} error={fieldErrors.agreeToTerms} />
+                <TermsCheckbox
+                  checked={form.agreeToTerms}
+                  onChange={(checked) => update('agreeToTerms', checked)}
+                  error={fieldErrors.agreeToTerms}
+                  confirmationType={isCrmBooking ? 'booking' : 'design'}
+                />
                 <AuthSubmit busy={isSubmitting} busyLabel="Creating account & confirming…" disabled={emailCheck === 'taken' || nicCheck === 'taken'} className="confirm-order-primary">
-                  <ShieldCheck className="h-4 w-4" /> Create account & confirm order
+                  <ShieldCheck className="h-4 w-4" /> {isCrmBooking ? 'Create account & confirm booking' : 'Create account & confirm order'}
                 </AuthSubmit>
               </form>
             )}
@@ -890,7 +934,12 @@ const ExtraFields: React.FC<{
   </>
 );
 
-const TermsCheckbox: React.FC<{ checked: boolean; onChange: (checked: boolean) => void; error?: string }> = ({ checked, onChange, error }) => (
+const TermsCheckbox: React.FC<{
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  error?: string;
+  confirmationType: 'booking' | 'design';
+}> = ({ checked, onChange, error, confirmationType }) => (
   <div>
     <label className="flex cursor-pointer items-start gap-2.5 text-sm text-slate-600">
       <input
@@ -900,7 +949,7 @@ const TermsCheckbox: React.FC<{ checked: boolean; onChange: (checked: boolean) =
         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
       />
       <span>
-        I confirm the design and details above and agree to the{' '}
+        I confirm the {confirmationType} and details above and agree to the{' '}
         <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 hover:underline">Terms</a> and{' '}
         <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 hover:underline">Privacy Policy</a>.
       </span>

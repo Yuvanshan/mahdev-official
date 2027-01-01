@@ -98,8 +98,19 @@ function scopeSwsLegalSection(section: LegalSection, policyType: LegalPolicyType
       ...section,
       heading: 'About SWS Event Management',
       content: [
-        'SWS Event Management is operated by MAHDEV Pvt Ltd and provides event planning, decoration, rentals and related event services.',
+        'SWS Event Management is operated by MAHDEV (Pvt) Ltd and provides event planning, decoration, rentals and related event services.',
         'The services, prices, availability and conditions applicable to an event are set out in the relevant quotation or booking confirmation.',
+      ],
+    };
+  }
+
+  if (policyType === 'privacy' && section.heading === 'International Data Transfers') {
+    return {
+      ...section,
+      content: [
+        'The website and SWS services may use hosting, database, email, analytics, mapping or other providers whose systems process personal data outside Sri Lanka. The provider and processing location may depend on the service configuration.',
+        'Any transfer of personal data outside Sri Lanka for processing will be made only where permitted by section 26 of the Personal Data Protection Act, No. 9 of 2022, as amended, and the Personal Data Protection (Instruments for Cross-Border Data Flows) Directives No. 1 of 2026, including a qualifying transfer instrument or an applicable statutory exception.',
+        'You may contact us to ask about the provider categories and transfer safeguards relevant to your information.',
       ],
     };
   }
@@ -112,6 +123,9 @@ function scopeSwsLegalSection(section: LegalSection, policyType: LegalPolicyType
     let line = originalLine.replace(' / 076 898 8970', '');
     if (policyType === 'privacy' && section.heading === 'Introduction' && line.startsWith('These policies apply to the MAHDEV Pvt Ltd website')) {
       return ['This policy applies to SWS Event Management, a division of MAHDEV Pvt Ltd, and personal information processed in connection with SWS event, decoration, rental and related services.'];
+    }
+    if (policyType === 'privacy' && section.heading === 'Introduction' && line.startsWith('By using our website or providing personal information')) {
+      return ['Providing personal information does not by itself constitute consent where the law requires separate consent; we will request that consent separately.'];
     }
 
     if (policyType === 'cookie' && section.heading === 'Introduction') {
@@ -132,6 +146,12 @@ function scopeSwsLegalSection(section: LegalSection, policyType: LegalPolicyType
         .replace('For event management, photography, travel and other services', 'For SWS event management, decoration, rentals and related services')
         .replace('Information necessary to arrange accommodation, transport or other travel services.', 'Information necessary to arrange event equipment transport or rental collection, where applicable.');
       if (/travel services|Online Mart|U1 Studio|MAHDEV IT|MAHDEV Travels/i.test(line)) return [];
+      if (line === 'For SWS event management, decoration, rentals and related services, we may collect:') {
+        return [
+          line,
+          'SWS enquiry and booking forms may include the event type, preferred dates, venue or location, estimated guest count, budget range, selected service or rental, and requirements you choose to share.',
+        ];
+      }
     }
 
     if (policyType === 'privacy' && section.heading === 'How We Use Personal Information') {
@@ -142,6 +162,13 @@ function scopeSwsLegalSection(section: LegalSection, policyType: LegalPolicyType
 
     if (policyType === 'privacy' && ['Google Services and Other Third Parties', 'Sharing Personal Information'].includes(section.heading)) {
       if (/Travel operators|accommodation providers|travel bookings|Courier companies/i.test(line)) return [];
+    }
+    if (
+      policyType === 'privacy' &&
+      section.heading === 'Google Services and Other Third Parties' &&
+      line === '• Google Maps.'
+    ) {
+      return [line, '• OpenStreetMap, when you choose to load the SWS map embed.'];
     }
 
     if (policyType === 'terms' && section.heading === 'Payments') {
@@ -191,6 +218,10 @@ function scopeSwsLegalSection(section: LegalSection, policyType: LegalPolicyType
     return line.trim() ? [line] : [];
   });
 
+  if (policyType === 'privacy' && section.heading === "Children's Privacy") {
+    content.push('For an event enquiry, do not include identifying details about children or other guests unless they are necessary. A parent, guardian or other authorised adult should provide any information required about a child.');
+  }
+
   const subsections = section.subsections?.filter(({ title, text }) =>
     !/U1 Studio|MAHDEV IT|MAHDEV Travels|Online Mart/i.test(`${title} ${text}`)
   );
@@ -239,9 +270,53 @@ function scopeSwsLegalDocument(doc: LegalDocument, policyType: LegalPolicyType):
     .filter((section) => !excludedSections.has(section.heading))
     .map((section) => scopeSwsLegalSection(section, policyType));
 
+  if (policyType === 'privacy') {
+    const section: LegalSection = {
+      id: 'sws-privacy-data-protection',
+      number: 0,
+      heading: 'Controller and current Sri Lankan data protection requirements',
+      content: [
+        'The controller for personal data processed for SWS Event Management is MAHDEV (Pvt) Ltd. SWS Event Management is a division of that company, not a separate legal entity. Contact info.mahdev.lk@gmail.com or 075 092 8078 for a privacy request.',
+        'This policy addresses the Personal Data Protection Act, No. 9 of 2022, as amended by the Personal Data Protection (Amendment) Act, No. 22 of 2025.',
+        'As at 1 January 2027, Gazette Extraordinary No. 2498/16 brought sections 2 and 3 and Parts I and III of the Act into operation. Commencement is staged; this policy does not represent that every Part of the Act is already in force.',
+        'Requests to access, correct, erase or otherwise exercise a data-subject right will be assessed under the provisions in force and other applicable law. Part II rights remain subject to their commencement by Gazette order.',
+        'Where section 20 requires a Data Protection Officer for the processing carried out, MAHDEV will designate one and publish the contact details as required by law.',
+        'You may also contact the Data Protection Authority of Sri Lanka at info@dpa.gov.lk or www.dpa.gov.lk.',
+      ],
+      order: 0,
+    };
+    const transferIndex = sections.findIndex(({ heading }) => heading === 'International Data Transfers');
+    sections.splice(transferIndex < 0 ? sections.length : transferIndex, 0, section);
+  }
+
+  if (policyType === 'terms') {
+    const section: LegalSection = {
+      id: 'sws-terms-personal-data',
+      number: 0,
+      heading: 'Privacy and event media',
+      content: [
+        'Personal information supplied for an SWS enquiry or booking is handled under the SWS Privacy Policy and applicable Sri Lankan law.',
+        'Please provide only information needed for the event and do not share another person’s personal information unless it is necessary and you are authorised to provide it. A parent, guardian or other authorised adult should provide any necessary information about a child.',
+        'An event booking does not by itself give SWS permission to publish identifiable photographs or videos of customers or guests for promotion. Where required, SWS will obtain separate permission or rely on another lawful basis before such use.',
+        'Nothing in these Terms and Conditions excludes or limits a right or protection that cannot lawfully be excluded or limited.',
+      ],
+      order: 0,
+    };
+    const contactIndex = sections.findIndex(({ heading }) => heading === 'Contact Information');
+    sections.splice(contactIndex < 0 ? sections.length : contactIndex, 0, section);
+  }
+
+  sections.forEach((section, index) => {
+    section.number = index + 1;
+    section.order = index + 1;
+  });
+
   return {
     ...doc,
     subtitle: subtitleByPolicy[policyType] || doc.subtitle,
+    ...(policyType === 'privacy' || policyType === 'terms'
+      ? { lastUpdated: '1 January 2027', effectiveDate: '1 January 2027' }
+      : {}),
     sections,
   };
 }

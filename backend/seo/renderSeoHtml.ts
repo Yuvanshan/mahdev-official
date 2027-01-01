@@ -11,6 +11,7 @@ import { SOCIAL_PROFILES } from '../../shared/config/company.js';
 import { withServiceArea } from '../../shared/config/itemSeo.js';
 import { DIVISION_SITE_BRANDING, DIVISION_SITE_IDS, getCanonicalPublicUrl, getDivisionSiteForHost } from '../../shared/config/divisionSites.js';
 import { SWS_BUSINESS } from '../../shared/data/swsLocalSeo.js';
+import { SWS_LANDING_PAGES } from '../../shared/data/swsLandingPages.js';
 import { CANONICAL_SITE_ORIGIN } from '../../shared/config/site.js';
 
 // Official profiles as plain links, so crawlers that do not run JavaScript still find them.
@@ -167,8 +168,11 @@ export function renderSeoHtml(baseHtml: string, route: RouteSeo, origin: string)
   const articleContent = (route.articleContent ?? []).map(({ heading: sectionHeading, text, imageUrl }) =>
     `${sectionHeading ? `\n        <h2>${escapeHtml(sectionHeading)}</h2>` : ''}${text ? `\n        <p>${escapeHtml(text)}</p>` : ''}${imageUrl ? `\n        <img src="${escapeHtml(absoluteUrl(imageUrl, canonicalOrigin))}" alt="${escapeHtml(sectionHeading || route.heading)}" />` : ''}`
   ).join('');
+  const swsLandingNav = route.path === '/sws'
+    ? `<nav aria-label="SWS event service pages">${SWS_LANDING_PAGES.map(({ slug, heading }) => `<a href="${escapeHtml(getCanonicalPublicUrl(`/${slug}`, canonicalOrigin))}">${escapeHtml(heading)}</a>`).join(' · ')}</nav>`
+    : '';
   const siteNavigation = divisionId === 'sws'
-    ? `<nav aria-label="SWS Event Management">${swsSiteNav}</nav>\n        <p>Follow SWS Event Management: ${swsSocialLinks}</p>\n        <p>SWS Event Management — A division of MAHDEV (Pvt) Ltd.</p>`
+    ? `<nav aria-label="SWS Event Management">${swsSiteNav}</nav>\n        ${swsLandingNav}\n        <p>Follow SWS Event Management: ${swsSocialLinks}</p>\n        <p>SWS Event Management — A division of MAHDEV (Pvt) Ltd.</p>`
     : `<nav aria-label="Mahdev sites"><a href="/">Mahdev home</a> · <a href="/sws">SWS Event Management</a> · <a href="/u1">U1 Studio</a> · <a href="/it">Mahdev IT</a> · <a href="/travels">Mahdev Travels</a> · <a href="/mart">Mahdev Mart</a> · <a href="/services">Services</a> · <a href="/portfolio">Portfolio</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/faq">FAQs</a></nav>\n        <p>Follow Mahdev: ${SOCIAL_LINKS_HTML}</p>`;
   html = replaceTag(
     html,

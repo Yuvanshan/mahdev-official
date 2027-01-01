@@ -81,12 +81,17 @@ const signature = (divisionName?: string) => (divisionName ? [`${divisionName},`
 
 /** The confirmation link, sent before the customer confirms. */
 function linkMessage(confirmation: OrderConfirmation): string {
+  const isCrmBooking = confirmation.confirmationType === 'crm_booking';
   return [
     `Hello ${confirmation.customerName.split(' ')[0]},`,
     '',
-    `Thank you for approving your design "${confirmation.title}" with ${confirmation.divisionName || 'Mahdev'}.`,
+    isCrmBooking
+      ? `Your ${confirmation.title} booking with ${confirmation.divisionName || 'Mahdev'} is ready for your review.`
+      : `Thank you for approving your design "${confirmation.title}" with ${confirmation.divisionName || 'Mahdev'}.`,
     '',
-    'Please review the design and decoration details, enter your details and confirm your order here:',
+    isCrmBooking
+      ? 'Please review the booking details and confirm your booking here:'
+      : 'Please review the design and decoration details, enter your details and confirm your order here:',
     confirmation.shareUrl,
     '',
     `This link is valid until ${formatDay(confirmation.expiresAt)}.`,

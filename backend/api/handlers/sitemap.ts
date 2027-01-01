@@ -271,7 +271,7 @@ function isSwsPublicSitemapUrl(url: URL): boolean {
     if (path !== '/gallery' || !url.searchParams.has('category')) return true;
     return Boolean(getSwsGalleryCategory(url.searchParams.get('category') || ''));
   }
-  return /^\/(?:services|gallery)\/[^/]+$/.test(path);
+  return /^\/(?:services|gallery|blog)\/[^/]+$/.test(path);
 }
 
 function recordsToEntries(
@@ -530,7 +530,10 @@ export function scopeSitemapXmlToOrigin(xml: string, origin: string): string {
           scopedUrl.pathname = '/';
         } else if (originalUrl.pathname.startsWith(`${divisionPrefix}/`)) {
           scopedUrl.pathname = originalUrl.pathname.slice(divisionPrefix.length);
-        } else if (/^\/(divisions|blog|careers|products|track-order|account|checkout|cart|wishlist)(?:\/|$)/.test(originalUrl.pathname)) {
+        } else if (
+          /^\/(divisions|careers|products|track-order|account|checkout|cart|wishlist)(?:\/|$)/.test(originalUrl.pathname) ||
+          (/^\/blog\/?$/.test(originalUrl.pathname) && hostDivision !== 'sws')
+        ) {
           continue;
         }
         if (hostDivision === 'sws' && !isSwsPublicSitemapUrl(scopedUrl)) continue;

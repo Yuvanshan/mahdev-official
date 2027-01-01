@@ -1,71 +1,67 @@
-# Backlink strategy
+# SWS Event Management: local citations and earned links
 
-Backlinks cannot be added from code. They are links other sites give us, so this plan lists
-where to ask and what to send. The site already exposes the signals Google needs to connect
-those links to the brand (Organization and LocalBusiness schema, `sameAs` profiles, matching
-name and address). Keep the name, address and phone **identical** everywhere below.
+This is an outreach checklist, not a promise of rankings. Search engines choose results
+independently; no backlink plan can guarantee a top position or inclusion in AI-generated
+answers. Build genuine local recognition and make every listing accurate.
 
-**Name:** MAHDEV Pvt. Ltd. (Mahdev (Pvt) Ltd) · **Site:** the canonical domain in `VITE_SITE_URL`
+**Website:** <https://sws-events.mahdev.lk/>
+**Business name:** SWS Event Management
+**Phone:** 075 092 8078
 
-## Before you start
+## Accurate local profiles
 
-1. Move to a custom domain first (see `DOMAIN_CONFIGURATION.md`). Links to a `vercel.app` address
-   are lost or diluted when the domain changes. Where a redirect is needed, use 301.
-2. Link to a specific page, not only the home page: `/sws` for event listings, `/u1` for photography,
-   `/it`, `/travels`, `/mart`.
+1. Claim and complete the existing Google Business Profile. Do not create duplicate
+   listings. Use the real-world business name, eligible address/service area, hours,
+   phone and website. Keep Trincomalee and Colombo as separate locations only if each
+   independently meets Google's location and staffing rules; do not present a virtual
+   or ineligible address as an office.
+2. Claim or create Bing Places and Apple Business Connect profiles when eligible.
+3. Submit SWS to reputable Sri Lankan business, wedding and event-vendor directories.
+   Check each directory's reputation, listing rules and fees first. Use truthful
+   services, service areas and contact information; disclose any sponsored listing.
+4. Add the website to SWS-controlled social profiles and event-vendor profiles. Use
+   the SWS site, not an unrelated MAHDEV division URL.
+5. Ask relevant chambers, venue associations or community organisations about a
+   genuine member/vendor listing. Do not pay for a link or misrepresent membership.
 
-## Phase 1: free profiles (week 1–2)
+Use a consistent business name, phone number and website. Publish an address only
+where SWS is entitled to represent that location publicly and it complies with the
+platform's rules.
 
-Each gets the same name, address, phone, short description and a link to the matching division page.
+## Earned local mentions
 
-1. Google Business Profile: one for Trincomalee (SWS) and one for Colombo. Add photos and the website link.
-2. Facebook page, Instagram, LinkedIn company page, YouTube channel, TikTok. Put the site in each bio.
-3. Bing Places and Apple Business Connect.
-4. Sri Lankan directories: Yellow Pages Sri Lanka, LankaBusiness-style local listings, chamber of commerce listing.
-5. Wedding and event vendor sites that list vendors for free.
-6. Photography portfolio sites (for U1 Studio): Behance, 500px, Flickr, each with a link back.
+- Build relationships with venues, caterers, florists, photographers and other event
+  suppliers in Trincomalee, Colombo and nearby service areas. Share accurate vendor
+  details they may use in their own directories or event recaps.
+- Pitch a real, newsworthy event, community contribution or useful local planning
+  guide to Sri Lankan publications and wedding/event websites. Provide original facts
+  and images that SWS has permission to share.
+- Ask clients for an honest review through the platform's normal process. Do not offer
+  a discount, free service, gift or other benefit in exchange for a review or link.
+- If a partner independently chooses to mention SWS, a natural brand-name link to
+  the relevant service page is appropriate. Do not require reciprocal links or make
+  a service, sponsorship or client benefit conditional on a backlink.
 
-## Phase 2: earned links (month 1–3)
+Useful pages to share include the SWS homepage, relevant wedding or event service
+pages, and original guides with genuinely useful local information. Avoid repeatedly
+using exact-match keyword anchor text.
 
-| Target | What to offer | Link to |
-|---|---|---|
-| Venues and hotels in Trincomalee and Colombo | Credit link on their "preferred vendors" page after an event | `/sws` |
-| Couples and clients | Ask for a testimonial post or tagged photo with a link | `/u1`, `/sws` |
-| Local wedding and lifestyle bloggers | Free shoot or styled set in exchange for a feature | `/sws`, `/u1` |
-| Sri Lankan news and business sites | Press release for a milestone, new division or notable event | `/about` |
-| Tourism boards and travel bloggers | Guest guide or partner listing for Mahdev Travels | `/travels` |
-| IT and startup communities | Case study or short article from Mahdev IT | `/it` |
-| Suppliers and partner brands | Mutual "our partners" links | `/clients` |
+## Avoid
 
-## Phase 3: content that earns links (ongoing)
+- Purchased links, link farms, bulk directory submissions, comment/forum spam,
+  hidden links, automated outreach and private link networks.
+- Reciprocal-link schemes, free-service-for-link deals, fabricated testimonials,
+  fake profiles or keyword-stuffed business names.
+- Listings on irrelevant or low-quality sites made only to pass ranking signals.
 
-1. One useful guide a month on the Insights page, for example "Wedding decoration costs in Sri Lanka" or
-   "How to choose a wedding photographer in Trincomalee".
-2. Publish each event or shoot as a project page with real photos and a short story.
-3. Share each piece on the social profiles and send it to the venue or client that appears in it.
+These tactics can harm visibility and mislead customers. A directory or publisher may
+choose to mark a paid placement as sponsored or nofollow; that is not a reason to
+request that they remove the disclosure.
 
-## Outreach email template
+## Measurement
 
-> Subject: Photos from [event] at [venue]
->
-> Hello [name], we were at [venue] on [date] for [client]'s [event] and have photos you are welcome to use.
-> Our write-up with the full set is here: [project page URL]. If you have a vendor or gallery page,
-> we would be glad to be listed. Thank you, [sender], Mahdev
-
-Have the wording reviewed before sending to external contacts.
-
-## What to avoid
-
-- Paid link packages, link farms, comment spam, or hidden footer links. Google can penalise these.
-- Different business names or phone numbers across listings.
-- Linking with only keyword-heavy text. Mix brand name, page title and plain URLs.
-
-## Tracking
-
-Review monthly in Search Console (Links report) and keep a list.
-
-| Date | Site | Page linked | Type (profile, press, partner) | Status |
-|---|---|---|---|---|
-| | | | | |
-
-Aim for 10 quality profile links in month 1, then 2–4 earned links a month.
+Verify the SWS domain in Google Search Console and Bing Webmaster Tools, submit the
+SWS sitemap, and monitor indexing, local profile actions, referral visits and genuine
+mentions. Keep a simple record of the publisher, linked page, date and whether the
+mention is editorial or sponsored. Investigate coverage gaps rather than targeting a
+fixed number of backlinks.

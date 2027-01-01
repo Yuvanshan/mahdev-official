@@ -18,14 +18,12 @@ import { BANK_DETAILS } from '../../../shared/config/company.js';
 import { CANONICAL_SITE_ORIGIN } from '../../../shared/config/site.js';
 
 /**
- * Design order confirmations.
+ * Design order confirmations and CRM-assigned booking confirmations.
  *
- * After a customer approves a design, an admin creates a confirmation (design
- * images + decoration line items) and shares its one-time link. The customer
- * opens /confirm-order/{token}, creates an account (or signs in) and confirms;
- * that creates their booking, which then shows in their account with its progress,
- * payments and invoice, and a confirmation is emailed to them. WhatsApp messages are
- * sent by the admin with click-to-chat buttons (the Cloud API is not used yet).
+ * Admins share a one-time link for a design or an assigned CRM booking. The customer
+ * opens /confirm-order/{token}, creates an account (or signs in) and confirms; that
+ * creates their booking, which then shows in their account with its progress, payments
+ * and invoice, and a confirmation is emailed to them.
  *
  *   Admin (session cookie)
  *     GET  /api/order-confirmations          list
@@ -149,8 +147,10 @@ async function findByToken(token: unknown): Promise<TursoDocument> {
   return document;
 }
 
-function parseItems(value: unknown): ConfirmationItem[] {
-  if (!Array.isArray(value) || value.length === 0) throw new RequestError('Add at least one decoration item.');
+function parseItems(value: unknown, confirmationType: 'design' | 'crm_booking'): ConfirmationItem[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new RequestError(confirmationType === 'crm_booking' ? 'Add at least one booking item.' : 'Add at least one decoration item.');
+  }
   if (value.length > MAX_ITEMS) throw new RequestError(`A confirmation can have at most ${MAX_ITEMS} items.`);
   return value.map((raw, index) => {
     const item = isRecord(raw) ? raw : {};
@@ -169,11 +169,11 @@ function parseItems(value: unknown): ConfirmationItem[] {
   });
 }
 
-function parseImages(value: unknown): string[] {
+function parseImages(value: unknown, required = true): string[] {
   const images = (Array.isArray(value) ? value : [])
     .map((image) => text(image, 2048))
     .filter(Boolean);
-  if (images.length === 0) throw new RequestError('Add at least one design image.');
+  if (required && images.length === 0) throw new RequestError('Add at least one design image.');
   if (images.length > MAX_IMAGES) throw new RequestError(`Add at most ${MAX_IMAGES} design images.`);
   for (const image of images) {
     // Uploaded media URLs only; inline data: images are too large for the record.
@@ -272,11 +272,13 @@ function publicView(document: TursoDocument) {
   return {
     reference: document.id,
     status: effectiveStatus(data),
+    confirmationType: data.confirmationType === 'crm_booking' ? 'crm_booking' : 'design',
     title: data.title,
     divisionName: data.divisionName,
     customerName: data.customerName,
     customerEmail: data.customerEmail || '',
     customerPhone: data.customerPhone || '',
+    customerCompany: data.customerCompany || '',
     designImages: data.designImages,
     items: data.items,
     eventDate: data.eventDate || '',
@@ -325,10 +327,27 @@ async function createConfirmation(body: Record<string, unknown>, adminEmail: str
   const rawPhone = text(body.customerPhone, 32);
   const customerPhone = rawPhone ? normaliseInternationalPhone(rawPhone) : '';
   if (rawPhone && !customerPhone) throw new RequestError('Enter a valid phone number with its country calling code.');
+  if (body.confirmationType !== undefined && body.confirmationType !== 'crm_booking' && body.confirmationType !== 'design') {
+    throw new RequestError('Choose a valid confirmation type.');
+  }
+  const confirmationType = body.confirmationType === 'crm_booking' ? 'crm_booking' : 'design';
+  const bookingTypes = ['event', 'photography', 'travel', 'it_service', 'other'];
+  const divisionId = text(body.divisionId, 40) || 'sws';
+  const bookingDivisions = ['sws', 'u1', 'travels', 'it', 'consulting', 'other'];
+  if (confirmationType === 'crm_booking' && (!customerEmail || !customerPhone)) {
+    throw new RequestError('A booking confirmation needs the customer email and phone number.');
+  }
+  if (confirmationType === 'crm_booking' && !bookingDivisions.includes(divisionId)) {
+    throw new RequestError('Choose a valid booking division.');
+  }
+  if (body.bookingType !== undefined && !bookingTypes.includes(String(body.bookingType))) {
+    throw new RequestError('Choose a valid booking type.');
+  }
+  const bookingType = confirmationType === 'crm_booking' ? String(body.bookingType || 'event') : 'event';
   const title = text(body.title, 140);
-  if (!title) throw new RequestError('Enter a title for the design.');
+  if (!title) throw new RequestError(confirmationType === 'crm_booking' ? 'Enter a booking title.' : 'Enter a title for the design.');
 
-  const items = parseItems(body.items);
+  const items = parseItems(body.items, confirmationType);
   const discount = amount(body.discount, 'Discount');
   const deliveryFee = amount(body.deliveryFee, 'Delivery fee');
   const { subtotal, total } = totals(items, discount, deliveryFee);
@@ -347,13 +366,16 @@ async function createConfirmation(body: Record<string, unknown>, adminEmail: str
     // a link that contains them (base64url tokens did), and hex survives any case change.
     token: randomBytes(32).toString('hex'),
     status: 'pending' satisfies ConfirmationStatus,
+    confirmationType,
+    bookingType,
     title,
-    divisionId: text(body.divisionId, 40) || 'sws',
+    divisionId,
     divisionName: text(body.divisionName, 80) || 'SWS Event Management',
     customerName,
     customerEmail,
     customerPhone: customerPhone || '',
-    designImages: parseImages(body.designImages),
+    customerCompany: text(body.customerCompany, 160),
+    designImages: parseImages(body.designImages, confirmationType !== 'crm_booking'),
     items,
     eventDate: text(body.eventDate, 10),
     eventTime: text(body.eventTime, 60),
@@ -394,10 +416,11 @@ async function editConfirmation(body: Record<string, unknown>): Promise<Record<s
   const customerPhone = rawPhone ? normaliseInternationalPhone(rawPhone) : '';
   if (rawPhone && !customerPhone) throw new RequestError('Enter a valid phone number with its country calling code.');
   if (!customerEmail && !customerPhone) throw new RequestError('Add a phone or email to share the link.');
+  const confirmationType = document.data.confirmationType === 'crm_booking' ? 'crm_booking' : 'design';
   const title = text(body.title, 140);
-  if (!title) throw new RequestError('Enter a title for the design.');
+  if (!title) throw new RequestError(confirmationType === 'crm_booking' ? 'Enter a booking title.' : 'Enter a title for the design.');
 
-  const items = parseItems(body.items);
+  const items = parseItems(body.items, confirmationType);
   const discount = amount(body.discount, 'Discount');
   const deliveryFee = amount(body.deliveryFee, 'Delivery fee');
   const { subtotal, total } = totals(items, discount, deliveryFee);
@@ -416,7 +439,7 @@ async function editConfirmation(body: Record<string, unknown>): Promise<Record<s
     customerName,
     customerEmail,
     customerPhone: customerPhone || '',
-    designImages: parseImages(body.designImages),
+    designImages: parseImages(body.designImages, confirmationType !== 'crm_booking'),
     items,
     eventDate: text(body.eventDate, 10),
     eventTime: text(body.eventTime, 60),
@@ -446,9 +469,13 @@ function linkMessage(data: Record<string, unknown>): string {
   return [
     `Hello ${firstName},`,
     '',
-    `Thank you for approving your design "${data.title}" with ${data.divisionName || 'Mahdev'}.`,
+    data.confirmationType === 'crm_booking'
+      ? `Your ${data.title} booking with ${data.divisionName || 'Mahdev'} is ready for your review.`
+      : `Thank you for approving your design "${data.title}" with ${data.divisionName || 'Mahdev'}.`,
     '',
-    'Please review the design and decoration details, enter your details and confirm your order here:',
+    data.confirmationType === 'crm_booking'
+      ? 'Please review the booking details, complete your account details and confirm your booking here:'
+      : 'Please review the design and decoration details, enter your details and confirm your order here:',
     shareUrl(data),
     '',
     `This link is valid until ${expires}.`,
@@ -471,10 +498,10 @@ async function sendLink(body: Record<string, unknown>): Promise<Record<string, u
   const message = linkMessage(data);
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#0f172a;line-height:1.6">${
     escapeHtml(message).replace(/\n/g, '<br>')
-  }<p style="margin-top:24px"><a href="${escapeHtml(shareUrl(data))}" style="display:block;width:240px;max-width:100%;margin:0 auto;background:#6B0F1A;color:#ffffff;padding:14px 24px;border-radius:12px;border:2px solid #6B0F1A;text-align:center;text-decoration:none;font-size:16px;font-weight:800">Review &amp; Confirm My Order</a></p></div>`;
+  }<p style="margin-top:24px"><a href="${escapeHtml(shareUrl(data))}" style="display:block;width:240px;max-width:100%;margin:0 auto;background:#6B0F1A;color:#ffffff;padding:14px 24px;border-radius:12px;border:2px solid #6B0F1A;text-align:center;text-decoration:none;font-size:16px;font-weight:800">${data.confirmationType === 'crm_booking' ? 'Review &amp; Confirm My Booking' : 'Review &amp; Confirm My Order'}</a></p></div>`;
   const sent = await sendCustomerEmail({
     to: String(data.customerEmail),
-    subject: `Please confirm your order: ${data.title}`,
+    subject: `${data.confirmationType === 'crm_booking' ? 'Please confirm your booking' : 'Please confirm your order'}: ${data.title}`,
     html,
     text: message,
   });
@@ -584,12 +611,12 @@ function bookingIdFor(data: Record<string, unknown>): string {
 function bookingFromConfirmation(
   confirmationId: string,
   data: Record<string, unknown>,
-  customer: { uid: string; name: string; email: string; phone: string },
+  customer: { uid: string; name: string; email: string; phone: string; company: string },
   extras: { address: string; notes: string }
 ): Record<string, unknown> {
   const now = new Date().toISOString();
   const bookingId = bookingIdFor(data);
-  const images = data.designImages as string[];
+  const images = Array.isArray(data.designImages) ? data.designImages as string[] : [];
   const venue = String(data.venue || '');
   return {
     id: bookingId,
@@ -597,15 +624,21 @@ function bookingFromConfirmation(
     customerEmail: customer.email,
     customerName: customer.name,
     customerPhone: customer.phone,
-    customer: { fullName: customer.name, email: customer.email, phone: customer.phone, preferredContactMethod: 'whatsapp' },
+    customer: {
+      fullName: customer.name,
+      email: customer.email,
+      phone: customer.phone,
+      ...(customer.company ? { company: customer.company } : {}),
+      preferredContactMethod: 'whatsapp',
+    },
     divisionId: data.divisionId,
     divisionName: data.divisionName,
-    bookingType: 'event',
+    bookingType: data.confirmationType === 'crm_booking' ? data.bookingType || 'event' : 'event',
     serviceId: confirmationId,
     serviceName: data.title,
     serviceImageUrl: images[0] || '',
-    packageId: 'design-confirmation',
-    packageName: 'Custom design',
+    packageId: data.confirmationType === 'crm_booking' ? 'crm-booking' : 'design-confirmation',
+    packageName: data.confirmationType === 'crm_booking' ? 'Custom booking' : 'Custom design',
     date: data.eventDate || '',
     time: data.eventTime || 'To be confirmed',
     location: { type: 'venue', address: extras.address || venue || 'To be confirmed', venueName: venue || undefined },
@@ -625,9 +658,9 @@ function bookingFromConfirmation(
     payments: [],
     invoiceNumber: bookingId.replace(/^BK-/, 'INV-'),
     termsNotes: data.notes || undefined,
-    designTitle: data.title,
-    designImages: images,
-    source: 'design_confirmation',
+    ...(data.confirmationType === 'crm_booking'
+      ? { itemKind: 'service', source: 'crm_booking_confirmation' }
+      : { designTitle: data.title, designImages: images, source: 'design_confirmation' }),
     confirmationId,
     createdAt: now,
     updatedAt: now,
@@ -655,7 +688,7 @@ function receipt(booking: Record<string, unknown>, origin: string, divisionName:
   const textBody = [
     `Hello ${firstName},`,
     '',
-    `Your booking ${booking.id} for "${booking.designTitle}" is confirmed. Thank you!`,
+    `Your booking ${booking.id} for "${booking.designTitle || booking.serviceName}" is confirmed. Thank you!`,
     '',
     ...items.map((item) => `- ${item.name} x${item.quantity}: ${formatLkr(lineTotal(item))}`),
     `Total: ${formatLkr(total)}`,
@@ -670,10 +703,10 @@ function receipt(booking: Record<string, unknown>, origin: string, divisionName:
   const rows = items.map((item) => `<tr><td style="padding:8px;border-bottom:1px solid #e2e8f0">${escapeHtml(item.name)}${
     item.description ? `<br><span style="color:#64748b;font-size:12px">${escapeHtml(item.description)}</span>` : ''
   }</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:center">${item.quantity}</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right">${formatLkr(lineTotal(item))}</td></tr>`).join('');
-  const image = (booking.designImages as string[])[0];
+  const image = (Array.isArray(booking.designImages) ? booking.designImages as string[] : [])[0];
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0f172a;max-width:620px;margin:auto">
 <h2 style="margin:0 0 8px">Your booking is confirmed</h2>
-<p>Hello ${escapeHtml(firstName)}, thank you for confirming <strong>${escapeHtml(String(booking.designTitle))}</strong>. Your booking reference is <strong>${escapeHtml(String(booking.id))}</strong>.</p>
+<p>Hello ${escapeHtml(firstName)}, thank you for confirming <strong>${escapeHtml(String(booking.designTitle || booking.serviceName))}</strong>. Your booking reference is <strong>${escapeHtml(String(booking.id))}</strong>.</p>
 ${image && /^https?:\/\//.test(image) ? `<img src="${escapeHtml(image)}" alt="Your approved design" style="width:100%;border-radius:12px;margin:8px 0">` : ''}
 <table style="width:100%;border-collapse:collapse;margin:12px 0"><thead><tr style="background:#f1f5f9"><th style="padding:8px;text-align:left">Item</th><th style="padding:8px">Qty</th><th style="padding:8px;text-align:right">Amount</th></tr></thead><tbody>${rows}</tbody></table>
 <p style="text-align:right;font-size:16px"><strong>Total: ${formatLkr(total)}</strong>${advance ? `<br><span style="font-size:13px">Advance to reserve the date: ${formatLkr(advance)}</span>` : ''}</p>
@@ -718,12 +751,19 @@ async function confirmOrder(req: IncomingMessage, body: Record<string, unknown>)
     name: text(profile.data.name, 100) || String(data.customerName),
     email: text(profile.data.email, 254).toLowerCase() || identity.email || '',
     phone: text(profile.data.phone, 32),
+    company: text(profile.data.company, 160),
   };
   if (!customer.phone || !profile.data.nic) {
     throw new RequestError('Please add your contact number and NIC to your account, then confirm again.', 409);
   }
+  if (data.confirmationType === 'crm_booking' && customer.email.toLowerCase() !== String(data.customerEmail || '').toLowerCase()) {
+    throw new RequestError('Please sign in with the email address this booking link was sent to.', 403);
+  }
 
   const promoRequested = body.promoCode !== undefined && body.promoCode !== null && body.promoCode !== '';
+  if (data.confirmationType === 'crm_booking' && promoRequested) {
+    throw new RequestError('Promo codes are not available for this assigned booking.');
+  }
   const promo = promoRequested ? await calculateConfirmationPromo(data, body.promoCode) : null;
   const confirmedData = promo
     ? {
@@ -783,8 +823,10 @@ async function confirmOrder(req: IncomingMessage, body: Record<string, unknown>)
       : Promise.resolve({ delivered: false, notice: 'No email on the account.' }),
     sendAdminAlertEmail({
       type: 'admin_new_booking',
-      subject: `Design booking confirmed: ${booking.id} (${data.title})`,
-      message: `${customer.name} confirmed "${data.title}" for ${formatLkr(Number(booking.price))}. Record the advance in Bookings and send the WhatsApp confirmation from Design Confirmations.`,
+      subject: `${data.confirmationType === 'crm_booking' ? 'CRM booking' : 'Design booking'} confirmed: ${booking.id} (${data.title})`,
+      message: data.confirmationType === 'crm_booking'
+        ? `${customer.name} confirmed "${data.title}" for ${formatLkr(Number(booking.price))}.`
+        : `${customer.name} confirmed "${data.title}" for ${formatLkr(Number(booking.price))}. Record the advance in Bookings and send the WhatsApp confirmation from Design Confirmations.`,
       data: { bookingId: booking.id, confirmationId: document.id, customerPhone: customer.phone, eventDate: data.eventDate },
     }).catch((error: unknown) => console.error('[OrderConfirmation] Admin alert failed:', error)),
   ]);
@@ -852,6 +894,9 @@ export default async function handler(req: ConfirmationRequest, res: ServerRespo
       const document = await findByToken(body.token);
       if (effectiveStatus(document.data) !== 'pending') {
         throw new RequestError('This confirmation link is no longer active.', 410);
+      }
+      if (document.data.confirmationType === 'crm_booking') {
+        throw new RequestError('Promo codes are not available for this assigned booking.');
       }
       const promo = await calculateConfirmationPromo(document.data, body.code);
       result = {

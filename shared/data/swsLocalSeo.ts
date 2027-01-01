@@ -48,7 +48,7 @@ export const SWS_PRIMARY_HEADING = 'SWS Event Management – Event Planner in Tr
 
 /** Visible summary under the service headings, naming the searches the page should match. */
 export const SWS_SERVICE_AREA_SUMMARY =
-  'SWS Event Management decorates every kind of event: wedding decoration, birthday decoration, cradle ceremony decoration, puberty ceremony decoration, engagement, homecoming, anniversary, baby shower and corporate event decoration in Trincomalee, Nilaveli, Uppuveli and Colombo, Sri Lanka.';
+  'SWS Event Management plans and decorates weddings, birthdays, cradle and puberty ceremonies, surprise parties, engagements, homecomings, anniversaries, baby showers and corporate events in Trincomalee, Nilaveli, Uppuveli, Colombo and across Sri Lanka.';
 
 export const SWS_TARGET_KEYWORDS = [
   'event planner in Trincomalee',
@@ -142,6 +142,14 @@ export const SWS_FAQS = [
   {
     question: 'Do you offer birthday party decorations in Trincomalee and Colombo?',
     answer: 'Yes. SWS can style first birthdays, children’s themed parties, milestone birthdays and surprise celebrations with balloon arrangements, backdrops, cake tables and themed decor at homes, halls and hotels.',
+  },
+  {
+    question: 'Do you decorate surprise parties in Trincomalee and Colombo?',
+    answer: 'Yes. SWS Event Management can discuss surprise-party decoration with themed backdrops, balloons, cake tables and venue styling in Trincomalee and Colombo. Share the date, venue and theme to check availability.',
+  },
+  {
+    question: 'Does SWS provide event planning in Trincomalee and Colombo?',
+    answer: 'SWS Event Management discusses the occasion, venue, date and requested services, then plans the decoration and setup with you. Event planning and decoration options are available for weddings, birthdays, family ceremonies and corporate events in Trincomalee and Colombo.',
   },
   {
     question: 'Can you recreate a decoration design from a reference photo?',
